@@ -1,0 +1,397 @@
+"""Iteration-level scheduler: strict FCFS admission, chunked prefill, LIFO recompute preemption.
+
+Each engine iteration calls `plan(now)`, hands the plan to a runner, then calls
+`commit(plan, result, now)`.
+
+`plan`:
+1. Cancelled requests leave (their blocks are released; published ones stay cached).
+2. Every running sequence that has finished its prefill gets one decode row. If the row needs a
+   block the pool cannot supply, the most recently admitted running sequence is preempted by
+   recompute (all its blocks released, request pushed to the front of `waiting` with its
+   prompt plus generated tokens), until the allocation succeeds. If the requester is itself the
+   most recently admitted, it preempts itself; if it is alone it finishes with reason `length`
+   (this cannot happen for a request that passed the size check at submit).
+3. Admission, in arrival order, stops at the first request that does not fit (no skip-ahead):
+   it needs `ceil((tokens + 1 + K) / BS) - matched + watermark` blocks beyond what the
+   sequences still in prefill will claim, where `matched` counts prefix-cache hits.
+4. The prefill budget is handed out in admission order, at most `max_prefill_segments`
+   segments per step. A chunk shrinks to what the pool can hold; a sequence that cannot get a
+   single block waits, unless it is the earliest running sequence, which preempts later ones.
+   The chunk that holds the last known token samples it: that is the next output token.
+
+`commit` advances lengths, samples are turned into output tokens (replaced by the recorded
+token under teacher forcing), newly full blocks are published, and finished requests release
+their blocks. Blocks are only ever published at commit, after the runner has written them.
+
+Liveness: the earliest admitted running sequence is never preempted unless it is alone, so it
+always advances, and every request finishes.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+
+from slipstream.core import rng
+from slipstream.core.blocks import BlockAllocator, SeqState
+from slipstream.core.plan import Copy, Segment, StepPlan, StepResult, blocks_for
+from slipstream.core.prefix import PrefixIndex
+
+FINISH_REASONS = ("stop", "length", "forced", "cancelled", "error")
+
+
+class RequestRejected(ValueError):
+    """The request can never run on this pool (too long for `max_seq_len` or the pool)."""
+
+
+@dataclass
+class Request:
+    req_id: int
+    prompt: Sequence[int]
+    max_new_tokens: int
+    temperature: float = 0.0
+    top_p: float = 1.0
+    top_k: int = 0
+    seed: int | None = None
+    eos_ids: frozenset[int] = frozenset()
+    ignore_eos: bool = False
+    forced: Sequence[int] | None = None  # teacher forcing: recorded output tokens
+
+    def __post_init__(self):
+        if len(self.prompt) < 1:
+            raise ValueError("prompt must hold at least one token")
+        if self.max_new_tokens < 1:
+            raise ValueError("max_new_tokens must be at least 1")
+        self.prompt = tuple(self.prompt)
+        self.eos_ids = frozenset(self.eos_ids)
+        if self.forced is not None:
+            self.forced = tuple(self.forced)
+            if not self.forced:
+                raise ValueError("forced output must hold at least one token")
+
+    @property
+    def budget(self) -> int:
+        """Tokens this request will produce at most."""
+        if self.forced is not None:
+            return min(self.max_new_tokens, len(self.forced))
+        return self.max_new_tokens
+
+
+@dataclass
+class SchedulerConfig:
+    num_blocks: int
+    block_size: int = 16
+    max_seqs: int = 32
+    max_seq_len: int = 8192
+    prefill_tokens_per_step: int = 256
+    prefill_tokens_idle: int = 1024  # budget when the step has no decode rows
+    max_prefill_segments: int = 4
+    evict: str = "lru"
+    cache_blocks: int | None = None
+    spec_k: int = 0
+
+    @property
+    def watermark(self) -> int:
+        return max(1, int(0.02 * self.num_blocks))
+
+
+@dataclass
+class Seq:
+    """Scheduler-side state of one request."""
+
+    req: Request
+    tokens: list[int]  # prompt plus generated tokens; the last one has no KV yet once decoding
+    state: SeqState | None = None
+    prefilling: bool = True
+    generated: list[int] = field(default_factory=list)
+    finish_reason: str | None = None
+    # statistics
+    cached_tokens: int = 0  # prompt tokens served from the cache at first admission
+    computed_tokens: int = 0  # prompt tokens prefilled at first admission
+    preemptions: int = 0
+    recomputed_tokens: int = 0
+    admitted_once: bool = False
+    t_submit: float = 0.0
+    t_admit: float | None = None
+    t_first: float | None = None
+    t_finish: float | None = None
+
+    @property
+    def seq_id(self) -> int:
+        return self.req.req_id
+
+    @property
+    def seed(self) -> int:
+        return self.req.seed if self.req.seed is not None else self.req.req_id
+
+
+@dataclass(frozen=True, slots=True)
+class Event:
+    req_id: int
+    token: int | None  # None for a finish without a new token (cancel)
+    finish_reason: str | None
+
+
+class Scheduler:
+    def __init__(
+        self,
+        cfg: SchedulerConfig,
+        salt: bytes = b"",
+        fingerprint: bytes = b"",
+        dtype: str = "",
+    ):
+        if cfg.spec_k != 0:
+            raise NotImplementedError("speculation is not scheduled yet (spec_k must be 0)")
+        self.cfg = cfg
+        self.bs = cfg.block_size
+        self.index = PrefixIndex(cfg.block_size, cfg.evict, fingerprint, dtype)
+        self.alloc = BlockAllocator(cfg.num_blocks, self.index, cfg.cache_blocks)
+        self.root = self.index.root(salt)
+        self.waiting: deque[Seq] = deque()
+        self.running: list[Seq] = []  # admission order
+        self.seqs: dict[int, Seq] = {}  # every request ever submitted, by id
+        self._cancel: set[int] = set()
+        self._segs: dict[int, Segment] = {}
+        self._copies: list[tuple[int, Copy]] = []
+        self._finished_in_plan: list[Event] = []
+        self.steps = 0
+        self.preemptions = 0
+
+    # requests
+    def submit(self, req: Request, now: float = 0.0) -> Seq:
+        if req.req_id in self.seqs:
+            raise ValueError(f"duplicate request id {req.req_id}")
+        total = len(req.prompt) + req.budget
+        if total > self.cfg.max_seq_len:
+            raise RequestRejected(
+                f"prompt plus output is {total} tokens, max_seq_len is {self.cfg.max_seq_len}"
+            )
+        need = blocks_for(total + self.cfg.spec_k, self.bs) + self.cfg.watermark
+        if need > self.cfg.num_blocks:
+            raise RequestRejected(
+                f"request needs {need} blocks with the watermark; "
+                f"the pool has {self.cfg.num_blocks}"
+            )
+        seq = Seq(req, list(req.prompt), t_submit=now)
+        self.seqs[req.req_id] = seq
+        self.waiting.append(seq)
+        return seq
+
+    def cancel(self, req_id: int) -> None:
+        """Takes effect at the next `plan`."""
+        if req_id in self.seqs and self.seqs[req_id].finish_reason is None:
+            self._cancel.add(req_id)
+
+    def fork(self, req_id: int, new_req_id: int, seed: int | None = None) -> Seq:
+        """A running, decoding request splits: the child shares every committed block and
+        continues from the same tokens with its own seed and the parent's remaining budget.
+        The first write into the shared tail block copies it (copy-on-write)."""
+        parent = self.seqs[req_id]
+        if parent not in self.running or parent.prefilling:
+            raise ValueError("only a running request past its prefill can fork")
+        if new_req_id in self.seqs:
+            raise ValueError(f"duplicate request id {new_req_id}")
+        p = parent.req
+        req = Request(
+            new_req_id, p.prompt, p.max_new_tokens, p.temperature, p.top_p, p.top_k,
+            seed, p.eos_ids, p.ignore_eos, p.forced,
+        )
+        child = Seq(req, list(parent.tokens), prefilling=False, generated=list(parent.generated))
+        child.admitted_once = True
+        child.cached_tokens = parent.cached_tokens
+        child.computed_tokens = parent.computed_tokens
+        child.t_submit, child.t_admit, child.t_first = (
+            parent.t_submit, parent.t_admit, parent.t_first,
+        )
+        child.state = self.alloc.fork(parent.state, new_req_id)
+        self.seqs[new_req_id] = child
+        self.running.append(child)
+        return child
+
+    def has_work(self) -> bool:
+        return bool(self.waiting or self.running or self._cancel)
+
+    def live_tables(self) -> list[list[int]]:
+        return [s.state.table for s in self.running]
+
+    # planning
+    def plan(self, now: float = 0.0) -> StepPlan:
+        self._segs = {}
+        self._copies = []
+        self._process_cancels(now)
+        for seq in list(self.running):
+            if seq.prefilling or seq not in self.running:
+                continue
+            st = seq.state
+            if self._make_room(seq, st.len_t + 1 + self.cfg.spec_k, now) is None:
+                continue
+            self._add_segment(seq, "decode", st.len_t, st.len_t + 1)
+        decode_rows = bool(self._segs)
+        self._admit(now)
+        self._plan_prefill(
+            self.cfg.prefill_tokens_per_step if decode_rows else self.cfg.prefill_tokens_idle, now
+        )
+        order = {s.seq_id: i for i, s in enumerate(self.running)}
+        segs = sorted(self._segs.values(), key=lambda g: (g.kind != "decode", order[g.seq_id]))
+        live = {s.seq_id for s in segs}
+        copies = tuple(c for sid, c in self._copies if sid in live)
+        return StepPlan("target", tuple(segs), copies)
+
+    def _process_cancels(self, now: float) -> None:
+        for rid in sorted(self._cancel):
+            seq = self.seqs[rid]
+            if seq in self.running:
+                self.running.remove(seq)
+                self.alloc.release(seq.state)
+            elif seq in self.waiting:
+                self.waiting.remove(seq)
+            seq.finish_reason = "cancelled"
+            seq.t_finish = now
+            self._finished_in_plan.append(Event(rid, None, "cancelled"))
+        self._cancel.clear()
+
+    def _add_segment(self, seq: Seq, kind: str, start: int, end: int) -> None:
+        st = seq.state
+        sample = "last" if end == len(seq.tokens) else "none"
+        u = (rng.uniform(seq.seed, end, rng.STREAM_TOKEN),) if sample == "last" else ()
+        r = seq.req
+        self._segs[seq.seq_id] = Segment(
+            seq.seq_id, kind, start, tuple(seq.tokens[start:end]),
+            tuple(st.table[: blocks_for(end, self.bs)]), sample,
+            r.temperature, r.top_p, r.top_k, u,
+        )
+
+    def _make_room(self, seq: Seq, end: int, now: float) -> list[Copy] | None:
+        """Make positions up to `end` writable for `seq`, preempting from the most recently
+        admitted end. None if `seq` itself was preempted or finished instead."""
+        st = seq.state
+        while (copies := self.alloc.prepare_write(st, end)) is None:
+            victim = self.running[-1]
+            if victim is seq:
+                if len(self.running) == 1:
+                    self._finish(seq, "length", now)
+                else:
+                    self._preempt(seq)
+                return None
+            self._preempt(victim)
+        self._copies.extend((seq.seq_id, c) for c in copies)
+        return copies
+
+    def _preempt(self, seq: Seq) -> None:
+        """Recompute preemption: drop every block (published ones stay cached), forget any rows
+        planned for it this step, and requeue it at the front with prompt plus output."""
+        self.alloc.release(seq.state)
+        self.running.remove(seq)
+        self._segs.pop(seq.seq_id, None)
+        seq.state = None
+        seq.prefilling = True
+        seq.preemptions += 1
+        self.preemptions += 1
+        self.waiting.appendleft(seq)
+
+    def _pending_prefill_blocks(self) -> int:
+        n = 0
+        for s in self.running:
+            if s.prefilling:
+                n += self.alloc.blocks_needed(s.state, len(s.tokens) + 1 + self.cfg.spec_k)
+        return n
+
+    def _admit(self, now: float) -> None:
+        pending = self._pending_prefill_blocks()
+        while self.waiting and len(self.running) < self.cfg.max_seqs:
+            seq = self.waiting[0]
+            n = len(seq.tokens)
+            hits = self.index.lookup(self.root, seq.tokens, (n - 1) // self.bs)
+            revived = sum(1 for b in hits if self.alloc.blocks[b].ref == 0)
+            need = blocks_for(n + 1 + self.cfg.spec_k, self.bs) - len(hits)
+            free = self.alloc.available() - revived - pending
+            if free < need + self.cfg.watermark:
+                break
+            self.waiting.popleft()
+            seq.state = self.alloc.match(seq.seq_id, self.root, seq.tokens)
+            matched = seq.state.len_t
+            if not seq.admitted_once:
+                seq.admitted_once = True
+                seq.cached_tokens = matched
+                seq.computed_tokens = n - matched
+                seq.t_admit = now
+            else:
+                seq.recomputed_tokens += n - matched
+            seq.prefilling = True
+            self.running.append(seq)
+            pending += need
+
+    def _plan_prefill(self, budget: int, now: float) -> None:
+        nseg = 0
+        for seq in list(self.running):
+            if budget <= 0 or nseg >= self.cfg.max_prefill_segments:
+                break
+            if not seq.prefilling or seq not in self.running:
+                continue
+            st = seq.state
+            start = st.len_t
+            end = self._fit(st, start + min(budget, len(seq.tokens) - start))
+            if end <= start:
+                if seq is not self.running[0]:
+                    continue
+                end = start + min(budget, len(seq.tokens) - start)
+                if self._make_room(seq, end, now) is None:
+                    continue
+            elif self._make_room(seq, end, now) is None:
+                continue
+            self._add_segment(seq, "prefill", start, end)
+            budget -= end - start
+            nseg += 1
+
+    def _fit(self, st: SeqState, end: int) -> int:
+        """Largest end <= `end` (a block boundary when shortened) that the pool can hold now."""
+        avail = self.alloc.available()
+        while end > st.len_t and self.alloc.blocks_needed(st, end) > avail:
+            end = ((end - 1) // self.bs) * self.bs
+        return end
+
+    # commit
+    def commit(self, plan: StepPlan, result: StepResult, now: float = 0.0) -> list[Event]:
+        self.steps += 1
+        events = list(self._finished_in_plan)
+        self._finished_in_plan = []
+        for seg in plan.segments:
+            seq = self.seqs[seg.seq_id]
+            if seq.finish_reason is not None or seq not in self.running:
+                continue
+            st = seq.state
+            st.len_t = seg.end
+            reason = None
+            if seg.sample == "last":
+                tok = result.tokens[seg.seq_id][-1]
+                g = len(seq.generated)
+                if seq.req.forced is not None:
+                    tok = seq.req.forced[g]
+                seq.tokens.append(tok)
+                seq.generated.append(tok)
+                seq.prefilling = False
+                if seq.t_first is None:
+                    seq.t_first = now
+                if seq.req.forced is not None:
+                    if len(seq.generated) >= seq.req.budget:
+                        reason = "forced"
+                elif tok in seq.req.eos_ids and not seq.req.ignore_eos:
+                    reason = "stop"
+                elif len(seq.generated) >= seq.req.max_new_tokens:
+                    reason = "length"
+                events.append(Event(seq.seq_id, tok, reason))
+            self.alloc.publish_committed(st, seq.tokens, st.committed())
+            if seg.sample == "last" and reason is not None:
+                self._finish(seq, reason, now, emit=False)
+        return events
+
+    def _finish(self, seq: Seq, reason: str, now: float, emit: bool = True) -> None:
+        if seq in self.running:
+            self.running.remove(seq)
+            self.alloc.release(seq.state)
+        seq.finish_reason = reason
+        seq.t_finish = now
+        self._segs.pop(seq.seq_id, None)
+        if emit:
+            self._finished_in_plan.append(Event(seq.seq_id, None, reason))
