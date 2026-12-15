@@ -217,6 +217,23 @@ def paged_attention(
     return mx.sum(part, axis=3).astype(out_dtype if out_dtype is not None else q.dtype)
 
 
+# Largest query-row count per sequence that goes to the kernel; above it the batched gather is
+# cheaper. Set from the QN sweep of bench/micro/paged_attn.py (results/provisional/
+# paged_attn.json, kernel attention cost against gather summed over B8 T1024 and
+# B8 1x4096+7x256): float16 pool QN 1/2/5/9 at 0.35/0.50/0.83/1.17 of gather, bfloat16 pool
+# at 0.51/0.85/1.25/1.55. To be re-measured on a quiet machine.
+KERNEL_MAX_Q = {"float16": 5, "bfloat16": 2, "float32": 2}
+
+
+def default_kernel_max_q(pool_dtype: mx.Dtype) -> int:
+    """`kernel_max_q` for a pool dtype. float32 was not swept and takes the bfloat16 value
+    (the more conservative of the two)."""
+    name = {mx.float16: "float16", mx.bfloat16: "bfloat16", mx.float32: "float32"}.get(pool_dtype)
+    if name is None:
+        raise ValueError(f"no kernel_max_q for pool dtype {pool_dtype}")
+    return KERNEL_MAX_Q[name]
+
+
 # Gather paths: copy the needed slots out of the pool with `mx.take`, then fused SDPA.
 #
 # The pool [n_kv, slots, D] is read as a flat [n_kv * slots, D] array (a reshape of a row
