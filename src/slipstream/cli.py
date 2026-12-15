@@ -18,7 +18,7 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
         arts = fetch.select(fetch.load_manifest(manifest), args.set)
         total_files = total_bytes = downloaded = 0
         for art in arts:
-            res = fetch.fetch_artifact(art, root, log=print)
+            res = fetch.fetch_artifact(art, root, log=lambda s: print(s, flush=True))
             n = len(art.files)
             total_files += n
             total_bytes += res.bytes

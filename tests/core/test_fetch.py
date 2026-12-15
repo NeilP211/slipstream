@@ -237,3 +237,26 @@ def test_repo_manifest_is_valid():
             paths = {f.path for f in a.files}
             assert {"config.json", "tokenizer.json", "tokenizer_config.json"} <= paths
             assert any(p.endswith(".safetensors") for p in paths)
+
+
+def test_cli_fetch_reports_verified_artifacts_offline(tmp_path: Path, capsys):
+    from slipstream import cli
+
+    data = b"{}"
+    sha = hashlib.sha256(data).hexdigest()
+    manifest = tmp_path / "models.toml"
+    manifest.write_text(
+        MANIFEST.replace("1" * 64, sha)
+        .replace("2" * 64, sha)
+        .replace("size = 5", "size = 2")
+        .replace("size = 3", "size = 2")
+    )
+    cache = tmp_path / "cache"
+    (cache / "models" / "m1").mkdir(parents=True)
+    (cache / "models" / "m1" / "config.json").write_bytes(data)
+    rc = cli.main(["fetch", "--set", "dev", "--manifest", str(manifest), "--cache", str(cache)])
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert rc == 0
+    assert last.startswith("fetch dev: 1 artifacts verified (1 files")
+    assert "0 downloaded" in last
+    assert cli.main(["fetch", "--set", "nope", "--manifest", str(manifest)]) == 1
