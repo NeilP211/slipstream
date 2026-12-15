@@ -10,12 +10,14 @@ from __future__ import annotations
 import contextlib
 from collections.abc import Callable, Iterator
 
+from slipstream.core import plan as planmod
 from slipstream.core.blocks import BlockAllocator
 from slipstream.core.prefix import PrefixIndex
+from slipstream.core.scheduler import Scheduler
 
 
 @contextlib.contextmanager
-def _patched(owner: type, name: str, fn: Callable) -> Iterator[None]:
+def _patched(owner, name: str, fn: Callable) -> Iterator[None]:
     original = owner.__dict__[name]
     setattr(owner, name, fn)
     try:
@@ -82,5 +84,39 @@ ALLOCATOR_MUTANTS: dict[str, Callable[[], contextlib.AbstractContextManager]] = 
     ),
     "hash_entry_left_after_eviction": lambda: _patched(
         PrefixIndex, "evict_one", _evict_leaves_hash_entry
+    ),
+}
+
+
+# scheduler mutants (O9)
+_add_segment = Scheduler.__dict__["_add_segment"]
+_preempt = Scheduler.__dict__["_preempt"]
+
+
+def _publish_before_commit(self: Scheduler, seq, kind, start, end) -> None:
+    # bug: blocks are published when the rows are planned, before the runner has written them
+    _add_segment(self, seq, kind, start, end)
+    self.alloc.publish_committed(seq.state, seq.tokens, end)
+
+
+def _slot_off_by_one_at_boundary(table, t: int, block_size: int) -> int:
+    # bug: the first position of a block is resolved through the previous table entry
+    return table[(t - 1) // block_size if t else 0] * block_size + t % block_size
+
+
+def _preempt_keeps_a_block(self: Scheduler, seq) -> None:
+    # bug: the victim's last block is dropped from its table without a decref
+    if seq.state.table:
+        seq.state.table.pop()
+    _preempt(self, seq)
+
+
+SCHEDULER_MUTANTS: dict[str, Callable[[], contextlib.AbstractContextManager]] = {
+    "publish_before_commit": lambda: _patched(Scheduler, "_add_segment", _publish_before_commit),
+    "wrong_slot_at_block_boundary": lambda: _patched(
+        planmod, "slot_of", _slot_off_by_one_at_boundary
+    ),
+    "preempted_victim_keeps_a_block": lambda: _patched(
+        Scheduler, "_preempt", _preempt_keeps_a_block
     ),
 }
