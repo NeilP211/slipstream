@@ -3,8 +3,10 @@
 A small LLM inference engine written on MLX: its own forward pass over standard safetensors
 checkpoints, a paged KV cache, continuous batching, prefix caching and speculative decoding.
 Work in progress. What exists today: model fetch, a batch-1 reference forward pass (SmolLM2,
-Qwen3) checked against mlx-lm, and greedy generation. The paged cache, scheduler and the rest are
-not built yet, and no performance numbers are reported.
+Qwen3) checked against mlx-lm, greedy generation, the block allocator, prefix index and scheduler
+(simulated only), and the paged KV pool with its block-table attention kernel. The pool and kernel
+are not wired into the forward pass yet. The only performance numbers so far are provisional
+micro-benchmarks, labelled as such below.
 
 ## Setup
 
@@ -49,3 +51,50 @@ noise floor (batch 1 against left-padded batch 4) under `~/.cache/slipstream/ora
 prints the measured deviation, noise floor and near-tie count. Gates: float32 max abs logit diff
 at most 2e-3; bfloat16 at most twice mlx-lm's noise floor. Metal tests run locally with `make test`
 (CI runs only `tests/core` on Linux).
+
+## Paged KV pool and attention kernel
+
+`backend_mlx/kvpool.py` holds one K and one V array per layer, `[n_kv, blocks * block_size,
+head_dim]`, allocated once and written in place by slot index. `paged_attention` in
+`backend_mlx/attention.py` reads K and V through a per-sequence block table with two JIT Metal
+kernels (`mx.fast.metal_kernel`: scores, then a weighted sum of V) and a softmax between them. It
+serves one to a few query rows per sequence (decode, and later speculative verify), does all
+arithmetic in float32, and never touches padding.
+
+Checks (`make test`, local only since hosted runners have no Metal):
+
+- `tests/metal/test_kernel_vs_sdpa.py`: the kernel against fused SDPA on the same data, with ragged
+  lengths, fragmented tables, 1 to 5 query rows, GQA and non-GQA shapes, float32, float16 and
+  bfloat16, and NaN in every slot the kernel must not read. float32 inputs agree within 1e-5;
+  half-precision inputs within 1e-4 before the output cast and within 2 units in the last place
+  after it. A second reference written as float64 loops shares no code with MLX attention.
+- `tests/metal/test_pool_inplace.py`: 40 decode steps on a 64 MB and a 1 GB pool. A pool that gets
+  copied instead of updated in place would show up as step time or peak memory growing with pool
+  size; a control test forces such a copy and checks that the measurement sees it.
+- `tests/metal/test_pool_dtype.py`: what a float16 pool does to bfloat16 K and V captured from
+  qwen3-0.6b.
+
+Pool dtype. Metal has no native bfloat16, and the kernel is slower on a bfloat16 pool than on a
+float16 one. `bench/micro/kernel_dtype.py` times an 8-layer decode step (attention plus the K and V
+write, no linear layers, Qwen3-0.6B attention shape, 200 interleaved steps) for bfloat16 weights:
+
+| Shape | dense SDPA, bf16 | kernel, bf16 pool | kernel, fp16 pool |
+|---|---|---|---|
+| B8 T1024 | 4.02 ms | 7.72 ms (1.92x) | 5.84 ms (1.45x) |
+| B32 T512 | 9.09 ms | 17.16 ms (1.89x) | 12.43 ms (1.37x) |
+| B8, 1x4096 + 7x256 | 9.71 ms | 8.24 ms (0.85x) | 6.55 ms (0.67x) |
+
+Median step time; ratios are against dense. PROVISIONAL: measured on 2026-12-15 on an M2 that was
+running other jobs (load average near 8); see `results/provisional/kernel_dtype.json` for
+quartiles. Dense here is a left-padded contiguous cache, so the paged kernel loses on uniform
+batches and wins on the ragged one, where dense attends over padding.
+
+The float16 pool is faster, but it is not exact: of 102.8 million K and V values captured from
+qwen3-0.6b over 8 wikitext prompts, 1,032 are smaller than 2**-17 in magnitude and change by up to
+3e-8 when stored as float16 (none is out of range). The rule set before measuring was that the
+float16 pool becomes the default only if it changes no value, so the default pool dtype is the
+weight dtype, and `KVPool(..., dtype=mx.float16)` stays available as an option.
+
+```
+uv run python bench/micro/kernel_dtype.py --out results/provisional/kernel_dtype.json
+```

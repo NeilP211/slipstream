@@ -1,0 +1,190 @@
+{
+  "schema": "slipstream.bench.kernel_dtype/v1",
+  "provisional": true,
+  "date": "2026-12-15",
+  "git_sha": "9a1ebe6",
+  "git_dirty": false,
+  "mlx_version": "0.32.5",
+  "chip": "Apple M2",
+  "os": "macOS-26.5.1-arm64-arm-64bit",
+  "loadavg_start": [
+    7.94,
+    7.42,
+    5.32
+  ],
+  "loadavg_end": [
+    7.77,
+    7.41,
+    5.36
+  ],
+  "config": {
+    "layers": 8,
+    "query_heads": 16,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "block_size": 16,
+    "span": 4,
+    "steps": 200,
+    "warmup": 10,
+    "weight_dtype": "bfloat16",
+    "interleaved": true,
+    "step": "per layer: write one K and V row per sequence, one query row per sequence attends over the whole context; one eval per step; no linear layers"
+  },
+  "shapes": [
+    {
+      "name": "B8 T1024",
+      "batch": 8,
+      "lens": [
+        1024
+      ],
+      "context_tokens": 8192,
+      "variants": {
+        "dense_bf16": {
+          "median_ms": 4.0244,
+          "q25_ms": 3.9513,
+          "q75_ms": 4.167,
+          "iqr_ms": 0.2156,
+          "min_ms": 3.8144,
+          "per_layer_median_us": 503.0,
+          "steps": 200
+        },
+        "kernel_bf16_pool": {
+          "median_ms": 7.7187,
+          "q25_ms": 7.6059,
+          "q75_ms": 7.8679,
+          "iqr_ms": 0.262,
+          "min_ms": 7.3094,
+          "per_layer_median_us": 964.8,
+          "steps": 200
+        },
+        "kernel_fp16_pool": {
+          "median_ms": 5.8412,
+          "q25_ms": 5.672,
+          "q75_ms": 6.0118,
+          "iqr_ms": 0.3398,
+          "min_ms": 5.4605,
+          "per_layer_median_us": 730.2,
+          "steps": 200
+        }
+      },
+      "ratios_of_medians": {
+        "kernel_bf16_pool_over_dense": 1.918,
+        "kernel_fp16_pool_over_dense": 1.451,
+        "kernel_fp16_pool_over_kernel_bf16_pool": 0.757
+      },
+      "first_step_last_layer_max_abs_diff_vs_dense": {
+        "kernel_bf16_pool": 3.05e-05,
+        "kernel_fp16_pool": 3.05e-05
+      },
+      "peak_mlx_memory_mb": 916.1,
+      "active_plus_cache_mb_after_timing": 930.4
+    },
+    {
+      "name": "B32 T512",
+      "batch": 32,
+      "lens": [
+        512
+      ],
+      "context_tokens": 16384,
+      "variants": {
+        "dense_bf16": {
+          "median_ms": 9.0888,
+          "q25_ms": 8.4884,
+          "q75_ms": 9.6522,
+          "iqr_ms": 1.1638,
+          "min_ms": 8.0223,
+          "per_layer_median_us": 1136.1,
+          "steps": 200
+        },
+        "kernel_bf16_pool": {
+          "median_ms": 17.1634,
+          "q25_ms": 15.4016,
+          "q75_ms": 19.4985,
+          "iqr_ms": 4.0969,
+          "min_ms": 14.3758,
+          "per_layer_median_us": 2145.4,
+          "steps": 200
+        },
+        "kernel_fp16_pool": {
+          "median_ms": 12.4256,
+          "q25_ms": 11.552,
+          "q75_ms": 13.8114,
+          "iqr_ms": 2.2594,
+          "min_ms": 10.8326,
+          "per_layer_median_us": 1553.2,
+          "steps": 200
+        }
+      },
+      "ratios_of_medians": {
+        "kernel_bf16_pool_over_dense": 1.888,
+        "kernel_fp16_pool_over_dense": 1.367,
+        "kernel_fp16_pool_over_kernel_bf16_pool": 0.724
+      },
+      "first_step_last_layer_max_abs_diff_vs_dense": {
+        "kernel_bf16_pool": 0.000244,
+        "kernel_fp16_pool": 0.000244
+      },
+      "peak_mlx_memory_mb": 1827.5,
+      "active_plus_cache_mb_after_timing": 1829.5
+    },
+    {
+      "name": "B8 1x4096+7x256",
+      "batch": 8,
+      "lens": [
+        4096,
+        256
+      ],
+      "context_tokens": 5888,
+      "variants": {
+        "dense_bf16": {
+          "median_ms": 9.711,
+          "q25_ms": 9.5545,
+          "q75_ms": 9.9501,
+          "iqr_ms": 0.3956,
+          "min_ms": 9.154,
+          "per_layer_median_us": 1213.9,
+          "steps": 200
+        },
+        "kernel_bf16_pool": {
+          "median_ms": 8.2366,
+          "q25_ms": 8.0013,
+          "q75_ms": 8.4144,
+          "iqr_ms": 0.4131,
+          "min_ms": 7.5235,
+          "per_layer_median_us": 1029.6,
+          "steps": 200
+        },
+        "kernel_fp16_pool": {
+          "median_ms": 6.5457,
+          "q25_ms": 6.4195,
+          "q75_ms": 6.7007,
+          "iqr_ms": 0.2812,
+          "min_ms": 5.9965,
+          "per_layer_median_us": 818.2,
+          "steps": 200
+        }
+      },
+      "ratios_of_medians": {
+        "kernel_bf16_pool_over_dense": 0.848,
+        "kernel_fp16_pool_over_dense": 0.674,
+        "kernel_fp16_pool_over_kernel_bf16_pool": 0.795
+      },
+      "first_step_last_layer_max_abs_diff_vs_dense": {
+        "kernel_bf16_pool": 0.000977,
+        "kernel_fp16_pool": 0.000977
+      },
+      "peak_mlx_memory_mb": 1549.2,
+      "active_plus_cache_mb_after_timing": 1617.2
+    }
+  ],
+  "pool_dtype_rule": {
+    "shape": "B8 T1024",
+    "fp16_pool_over_bf16_pool": 0.757,
+    "fp16_pool_faster_by": 0.243,
+    "threshold": 0.1,
+    "speed_criterion_met": true,
+    "note": "the float16 pool also needs the round-trip guard of tests/metal/test_pool_dtype.py before it can be the default"
+  },
+  "peak_mlx_memory_mb": 1829.5,
+  "max_rss_mb_without_metal_buffers": 63.6
+}
