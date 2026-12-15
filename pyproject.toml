@@ -20,6 +20,7 @@ dev = [
     "mlx-lm==0.32.2; sys_platform == 'darwin'",
     "pyarrow>=18 ; sys_platform == 'darwin'",
     "hypothesis>=6.173.4",
+    "scipy>=1.14",
 ]
 
 [build-system]
