@@ -11,35 +11,18 @@ mlx-lm's own noise floor (batch 1 against left-padded batch 4), and tau = 2d.
 """
 
 import json
-import subprocess
-import sys
-from pathlib import Path
 
 import mlx.core as mx
 import numpy as np
 import pytest
-from mhelpers import need_model
+from mhelpers import need_model, oracle_file
 
 from slipstream.backend_mlx import weights
 from slipstream.backend_mlx.model import Model, greedy_generate
 
 pytestmark = [pytest.mark.metal, pytest.mark.weights]
 
-ROOT = Path(__file__).resolve().parents[2]
 FP32_GATE, FP32_TAU = 2e-3, 1e-2
-
-
-def oracle_file(name: str, dtype: str) -> Path:
-    r = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "make_oracle.py"), "--model", name, "--dtype", dtype],
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-    )
-    assert r.returncode == 0, r.stderr[-2000:]
-    last = r.stdout.strip().splitlines()[-1]
-    assert last.startswith("oracle: "), r.stdout
-    return Path(last.removeprefix("oracle: "))
 
 
 def ref_logits(z, i: int, logits_dtype: str) -> mx.array:

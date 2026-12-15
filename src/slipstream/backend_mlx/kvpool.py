@@ -39,11 +39,16 @@ def slots_of(table: Sequence[int], start: int, end: int, block_size: int) -> lis
 def default_pool_dtype(weight_dtype: mx.Dtype) -> mx.Dtype:
     """Pool dtype used when none is asked for: the weight dtype.
 
-    For bfloat16 weights a float16 pool was measured as the alternative (Metal has no native
-    bfloat16, so every pool read in the kernel is converted in software). The rule was: switch
-    to float16 only if the kernel is at least 10% faster at B8 T1024 and bf16 -> fp16 -> bf16
-    changes no captured K or V value. See `bench/micro/kernel_dtype.py` and
-    `tests/metal/test_pool_dtype.py` for the measurement behind the current answer.
+    For bfloat16 weights a float16 pool is the measured alternative (Metal has no native
+    bfloat16, so every pool read in the kernel is converted in software). The rule, fixed
+    before measuring: float16 becomes the default only if the kernel is at least 10% faster at
+    B8 T1024 and bf16 -> fp16 -> bf16 changes no K or V value captured from qwen3-0.6b.
+
+    Outcome: the speed half holds in `results/provisional/kernel_dtype.json`, the exactness
+    half does not. `tests/metal/test_pool_dtype.py` finds that about one captured value in
+    100,000 is smaller than 2**-17 in magnitude, where float16 is coarser than bfloat16, and
+    changes by up to 2**-25. So the float16 pool is not lossless, the default stays bfloat16,
+    and a float16 pool remains available by passing the dtype to `KVPool`.
     """
     return weight_dtype
 
