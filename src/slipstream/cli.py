@@ -38,6 +38,30 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_generate(args: argparse.Namespace) -> int:
+    if args.temperature != 0:
+        print("generate: only --temperature 0 (greedy) is implemented", file=sys.stderr)
+        return 2
+    if args.max_tokens < 1:
+        print("generate: --max-tokens must be at least 1", file=sys.stderr)
+        return 2
+    from slipstream.backend_mlx import weights
+    from slipstream.backend_mlx.model import Model, greedy_generate
+    from slipstream.tokenizer import Tokenizer
+
+    path = weights.model_dir(args.model)
+    cfg = weights.load_config(path)
+    dtype = weights.resolve_dtype(args.dtype, cfg)
+    tok = Tokenizer.from_dir(path)
+    model = Model(cfg, weights.load_weights(path, cfg, dtype))
+    prompt = tok.encode(args.prompt)
+    ids = greedy_generate(model, prompt, args.max_tokens, tok.eos_ids)
+    if args.print_ids:
+        print("ids: " + " ".join(map(str, ids)))
+    print(args.prompt + tok.decode(ids))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="slipstream")
     sub = p.add_subparsers(dest="command", required=True)
@@ -46,6 +70,14 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--manifest", default=None, help="path to models.toml")
     f.add_argument("--cache", default=None, help="cache root (default ~/.cache/slipstream)")
     f.set_defaults(func=_cmd_fetch)
+    g = sub.add_parser("generate", help="generate from one prompt (batch 1, reference path)")
+    g.add_argument("--model", required=True, help="model name from models.toml, or a directory")
+    g.add_argument("--prompt", required=True)
+    g.add_argument("--max-tokens", type=int, default=32)
+    g.add_argument("--temperature", type=float, default=0.0)
+    g.add_argument("--dtype", default="auto", help="auto (checkpoint dtype), float32, bfloat16")
+    g.add_argument("--print-ids", action="store_true", help="also print the generated token ids")
+    g.set_defaults(func=_cmd_generate)
     return p
 
 
