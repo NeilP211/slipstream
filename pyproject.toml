@@ -1,0 +1,40 @@
+[project]
+name = "slipstream"
+version = "0.1.0"
+description = "A small LLM inference engine on MLX: paged KV cache, continuous batching, prefix caching, speculative decoding."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mlx==0.32.5; sys_platform == 'darwin'",
+]
+
+[project.scripts]
+slipstream = "slipstream.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "mlx-lm==0.32.2; sys_platform == 'darwin'",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".scratch"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "metal: needs Apple silicon and MLX",
+    "weights: needs downloaded model weights",
+    "slow: takes more than a few seconds",
+    "mutants: seeded-bug checks on the property tests",
+]
