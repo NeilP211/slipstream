@@ -1,0 +1,219 @@
+"""Download pinned model and data files and verify their size and sha256.
+
+The manifest (`models.toml` at the repository root) pins every artifact to a full
+revision and lists each file with its size and sha256. Files land in
+`~/.cache/slipstream/{models,data}/<name>/` (override with SLIPSTREAM_CACHE).
+Only the Python standard library is used, so this runs before any heavy install.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import tomllib
+import urllib.request
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+from typing import BinaryIO
+
+HF = "https://huggingface.co"
+CHUNK = 1 << 20
+_HEX40 = re.compile(r"^[0-9a-f]{40}$")
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+Opener = Callable[[str, int], BinaryIO]
+
+
+class FetchError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class FileSpec:
+    path: str
+    size: int
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Artifact:
+    name: str
+    set: str
+    kind: str  # "model" or "dataset"
+    repo: str
+    revision: str
+    license: str
+    files: list[FileSpec] = field(default_factory=list)
+
+
+@dataclass
+class FetchResult:
+    artifact: Artifact
+    downloaded: int = 0
+    reused: int = 0
+    bytes: int = 0
+
+
+def default_manifest() -> Path:
+    here = Path(__file__).resolve().parents[2] / "models.toml"
+    return here if here.exists() else Path.cwd() / "models.toml"
+
+
+def cache_root() -> Path:
+    env = os.environ.get("SLIPSTREAM_CACHE")
+    return Path(env).expanduser() if env else Path.home() / ".cache" / "slipstream"
+
+
+def load_manifest(path: Path) -> list[Artifact]:
+    with open(path, "rb") as f:
+        raw = tomllib.load(f)
+    arts = []
+    for entry in raw.get("artifact", []):
+        name = entry["name"]
+        if entry["kind"] not in ("model", "dataset"):
+            raise FetchError(f"{name}: kind must be model or dataset")
+        if not _HEX40.match(entry["revision"]):
+            raise FetchError(f"{name}: revision must be a full 40-character commit id")
+        files = []
+        for fe in entry["files"]:
+            if not _HEX64.match(fe["sha256"]):
+                raise FetchError(f"{name}/{fe['path']}: sha256 must be 64 hex characters")
+            if not isinstance(fe["size"], int) or fe["size"] < 0:
+                raise FetchError(f"{name}/{fe['path']}: bad size")
+            files.append(FileSpec(fe["path"], fe["size"], fe["sha256"]))
+        arts.append(
+            Artifact(
+                name=name,
+                set=entry["set"],
+                kind=entry["kind"],
+                repo=entry["repo"],
+                revision=entry["revision"],
+                license=entry["license"],
+                files=files,
+            )
+        )
+    return arts
+
+
+def select(arts: list[Artifact], set_name: str) -> list[Artifact]:
+    if set_name == "all":
+        return list(arts)
+    chosen = [a for a in arts if a.set == set_name]
+    if not chosen:
+        known = sorted({a.set for a in arts})
+        raise FetchError(f"unknown set {set_name!r}; the manifest defines {known} and 'all'")
+    return chosen
+
+
+def file_url(art: Artifact, path: str) -> str:
+    prefix = f"{HF}/datasets" if art.kind == "dataset" else HF
+    return f"{prefix}/{art.repo}/resolve/{art.revision}/{path}"
+
+
+def artifact_dir(art: Artifact, root: Path) -> Path:
+    return root / ("data" if art.kind == "dataset" else "models") / art.name
+
+
+def _safe_join(base: Path, rel: str) -> Path:
+    p = PurePosixPath(rel)
+    if p.is_absolute() or ".." in p.parts or not p.parts:
+        raise FetchError(f"unsafe file path in manifest: {rel!r}")
+    return base.joinpath(*p.parts)
+
+
+def sha256_file(path: Path, chunk_size: int = CHUNK) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while block := f.read(chunk_size):
+            h.update(block)
+    return h.hexdigest()
+
+
+def verify_file(path: Path, spec: FileSpec) -> str:
+    """Return "ok", "missing", "size_mismatch" or "sha_mismatch". Size is checked first."""
+    if not path.is_file():
+        return "missing"
+    if path.stat().st_size != spec.size:
+        return "size_mismatch"
+    if sha256_file(path) != spec.sha256:
+        return "sha_mismatch"
+    return "ok"
+
+
+def http_open(url: str, offset: int) -> BinaryIO:
+    req = urllib.request.Request(url, headers={"User-Agent": "slipstream-fetch"})
+    if offset:
+        req.add_header("Range", f"bytes={offset}-")
+    resp = urllib.request.urlopen(req, timeout=60)
+    if offset and resp.status == 200:
+        # Server ignored the range: discard the bytes we already have.
+        left = offset
+        while left:
+            got = resp.read(min(left, CHUNK))
+            if not got:
+                break
+            left -= len(got)
+    return resp
+
+
+def download(
+    url: str,
+    dest: Path,
+    spec: FileSpec,
+    opener: Opener = http_open,
+    chunk_size: int = CHUNK,
+) -> None:
+    """Stream url into dest via dest.part, resuming a partial file, then check size and sha256."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    h = hashlib.sha256()
+    offset = 0
+    if part.exists():
+        if part.stat().st_size <= spec.size:
+            with open(part, "rb") as f:
+                while block := f.read(chunk_size):
+                    h.update(block)
+                    offset += len(block)
+        else:
+            part.unlink()
+    with opener(url, offset) as src, open(part, "ab" if offset else "wb") as out:
+        while block := src.read(chunk_size):
+            h.update(block)
+            out.write(block)
+            offset += len(block)
+            if offset > spec.size:
+                break
+    if offset != spec.size:
+        part.unlink(missing_ok=True)
+        raise FetchError(f"{dest.name}: size {offset} != expected {spec.size}")
+    if h.hexdigest() != spec.sha256:
+        part.unlink(missing_ok=True)
+        raise FetchError(f"{dest.name}: sha256 {h.hexdigest()} != expected {spec.sha256}")
+    os.replace(part, dest)
+
+
+def fetch_artifact(
+    art: Artifact,
+    root: Path,
+    opener: Opener = http_open,
+    log: Callable[[str], None] = lambda s: None,
+) -> FetchResult:
+    base = artifact_dir(art, root)
+    result = FetchResult(art)
+    for spec in art.files:
+        dest = _safe_join(base, spec.path)
+        status = verify_file(dest, spec)
+        if status == "ok":
+            result.reused += 1
+        else:
+            if status != "missing":
+                log(f"  {art.name}/{spec.path}: {status}, downloading again")
+                dest.unlink()
+            else:
+                log(f"  {art.name}/{spec.path}: downloading {spec.size / 1e6:.1f} MB")
+            download(file_url(art, spec.path), dest, spec, opener=opener)
+            result.downloaded += 1
+        result.bytes += spec.size
+    return result
