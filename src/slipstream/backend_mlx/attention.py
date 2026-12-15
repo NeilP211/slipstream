@@ -215,3 +215,110 @@ def paged_attention(
         output_dtypes=[mx.float32],
     )
     return mx.sum(part, axis=3).astype(out_dtype if out_dtype is not None else q.dtype)
+
+
+# Gather paths: copy the needed slots out of the pool with `mx.take`, then fused SDPA.
+#
+# The pool [n_kv, slots, D] is read as a flat [n_kv * slots, D] array (a reshape of a row
+# contiguous array, so no copy) with indices `hk * slots + slot`, which gives K and V directly in
+# the [B, n_kv, T, D] layout SDPA wants. Gathered K and V are cast to q's dtype when the pool
+# dtype differs, because SDPA takes one dtype.
+
+
+def slot_matrix(
+    table: mx.array, lens: mx.array, *, block_size: int, width: int | None = None
+) -> mx.array:
+    """[B, width] int32 pool slots: entry (b, t) is the slot of position t of sequence b.
+    Positions at or past lens[b] map to the slot of position 0, so a gather never reads a
+    table padding entry or a block the sequence does not own. Default width: table width
+    times block_size."""
+    if width is None:
+        width = table.shape[1] * block_size
+    pos = mx.arange(width, dtype=mx.int32)[None, :]
+    pos = mx.where(pos < lens[:, None], pos, 0)
+    blocks = mx.take_along_axis(table, pos // block_size, axis=1)
+    return blocks * block_size + pos % block_size
+
+
+def _gather_kv(pool: mx.array, slots: mx.array, dtype: mx.Dtype) -> mx.array:
+    """pool [n_kv, ns, D], slots [..., T] -> [..., n_kv, T, D] in `dtype`."""
+    n_kv, ns, d = pool.shape
+    heads = (mx.arange(n_kv, dtype=mx.int32) * ns)[:, None]
+    idx = slots[..., None, :] + heads  # [..., n_kv, T]
+    out = mx.take(pool.reshape(n_kv * ns, d), idx, axis=0)
+    return out if out.dtype == dtype else out.astype(dtype)
+
+
+def gather_attention(
+    q: mx.array,
+    kpool: mx.array,
+    vpool: mx.array,
+    table: mx.array,
+    lens: mx.array,
+    qlens: mx.array | None = None,
+    *,
+    block_size: int,
+    scale: float,
+    out_dtype: mx.Dtype | None = None,
+) -> mx.array:
+    """Same contract as `paged_attention` (q [B, QN, HQ, D] -> [B, QN, HQ, D]), computed by a
+    batched gather of every sequence's context into a padded [B, n_kv, T, D] copy, T = table
+    width times block_size, then fused SDPA with a bool mask. Row i of sequence b sees
+    positions up to lens[b] - qlens[b] + i. Rows i >= qlens[b] get the mask of the last valid
+    row, so they stay finite; their output has no meaning."""
+    bsz, qn, hq, d = q.shape
+    n_kv = kpool.shape[0]
+    if hq % n_kv or kpool.shape[2] != d or vpool.shape != kpool.shape:
+        raise ValueError(f"q {q.shape} does not fit pools {kpool.shape}, {vpool.shape}")
+    if table.ndim != 2 or table.shape[0] != bsz or lens.shape != (bsz,):
+        raise ValueError(f"table {table.shape} or lens {lens.shape} does not fit batch {bsz}")
+    if kpool.shape[1] % block_size:
+        raise ValueError("pool slots must be a multiple of block_size")
+    if qlens is None:
+        qlens = mx.full((bsz,), qn, dtype=mx.int32)
+    width = table.shape[1] * block_size
+    slots = slot_matrix(table, lens, block_size=block_size, width=width)
+    kg = _gather_kv(kpool, slots, q.dtype)
+    vg = _gather_kv(vpool, slots, q.dtype)
+    i = mx.minimum(mx.arange(qn, dtype=mx.int32)[None, :], qlens[:, None] - 1)  # [B, QN]
+    limit = (lens - qlens)[:, None] + i
+    mask = mx.arange(width, dtype=mx.int32)[None, None, :] <= limit[:, :, None]  # [B, QN, T]
+    out = mx.fast.scaled_dot_product_attention(
+        q.transpose(0, 2, 1, 3), kg, vg, scale=scale, mask=mask[:, None]
+    )
+    out = out.transpose(0, 2, 1, 3)
+    return out if out_dtype is None else out.astype(out_dtype)
+
+
+def prefill_attention(
+    q: mx.array,
+    kpool: mx.array,
+    vpool: mx.array,
+    table: mx.array,
+    start: int,
+    *,
+    block_size: int,
+    scale: float,
+    out_dtype: mx.Dtype | None = None,
+) -> mx.array:
+    """One prefill segment: q [C, HQ, D] holds positions start .. start + C - 1 of a sequence
+    whose block table is `table` [nblocks] int32. Their K and V must already be in the pool
+    (scattered earlier in the same graph is fine). Gathers the start + C context slots, then
+    fused SDPA with mask "causal", which MLX aligns lower right when C < start + C, so row i
+    sees positions 0 .. start + i. Returns [C, HQ, D] in out_dtype (default q's dtype)."""
+    c, hq, d = q.shape
+    n_kv = kpool.shape[0]
+    if hq % n_kv or kpool.shape[2] != d or vpool.shape != kpool.shape:
+        raise ValueError(f"q {q.shape} does not fit pools {kpool.shape}, {vpool.shape}")
+    n = start + c
+    if table.ndim != 1 or start < 0 or n > table.shape[0] * block_size:
+        raise ValueError(f"table {table.shape} does not cover positions [0, {n})")
+    pos = mx.arange(n, dtype=mx.int32)
+    slots = table[pos // block_size] * block_size + pos % block_size
+    kg = _gather_kv(kpool, slots, q.dtype)[None]
+    vg = _gather_kv(vpool, slots, q.dtype)[None]
+    out = mx.fast.scaled_dot_product_attention(
+        q.transpose(1, 0, 2)[None], kg, vg, scale=scale, mask="causal" if c > 1 else None
+    )
+    out = out[0].transpose(1, 0, 2)
+    return out if out_dtype is None else out.astype(out_dtype)
