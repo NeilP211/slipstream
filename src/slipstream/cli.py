@@ -62,6 +62,36 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_replay(args: argparse.Namespace) -> int:
+    from slipstream import replay
+    from slipstream.core.trace import TraceError
+
+    cfg = replay.ReplayConfig(
+        runner=args.runner, model=args.model, kv_blocks=args.kv_blocks,
+        block_size=args.block_size, cache_blocks=args.cache_blocks, evict=args.evict,
+        timing=args.timing, concurrency=args.concurrency, speed=args.speed,
+        ignore_eos=args.ignore_eos, max_seqs=args.max_seqs, prefill_tokens=args.prefill_tokens,
+        salt=args.salt,
+    )
+    try:
+        res = replay.run_replay(args.trace, cfg)
+    except (TraceError, ValueError, NotImplementedError, OSError) as e:
+        print(f"replay failed: {e}", file=sys.stderr)
+        return 1
+    replay.write_outputs(res, args.out, args.summary)
+    s = res.summary
+    t = s["totals"]
+    print(
+        f"replay {s['calls']} calls ({s['errors']} errors, timing {s['timing_resolved']}, "
+        f"runner {args.runner}{', simulated' if s['simulated'] else ''}): "
+        f"prompt {t['prompt_tokens']}, cached {t['cached_tokens']}, "
+        f"computed {t['computed_tokens']}, output {t['output_tokens']}, "
+        f"hit ratio {s['hit_ratio']:.4f}, evictions {s['evictions']}, "
+        f"preemptions {t['preemptions']}, peak live blocks {s['peak_live_blocks']} -> {args.out}"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="slipstream")
     sub = p.add_subparsers(dest="command", required=True)
@@ -78,6 +108,24 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--dtype", default="auto", help="auto (checkpoint dtype), float32, bfloat16")
     g.add_argument("--print-ids", action="store_true", help="also print the generated token ids")
     g.set_defaults(func=_cmd_generate)
+    r = sub.add_parser("replay", help="replay a JSONL trace of LLM calls (slipstream.replay/v1)")
+    r.add_argument("--trace", required=True, help="input JSONL, one call per line")
+    r.add_argument("--out", required=True, help="report JSONL, one row per call")
+    r.add_argument("--summary", default=None, help="summary JSON")
+    r.add_argument("--runner", choices=["fake", "mlx"], default="fake")
+    r.add_argument("--model", default=None, help="model name (mlx runner)")
+    r.add_argument("--kv-blocks", type=int, default=1024, help="blocks in the pool")
+    r.add_argument("--block-size", type=int, default=16, help="tokens per block")
+    r.add_argument("--cache-blocks", type=int, default=None, help="cap on cached blocks")
+    r.add_argument("--evict", choices=["lru", "fifo", "none"], default="lru")
+    r.add_argument("--timing", choices=["auto", "arrival", "closed"], default="auto")
+    r.add_argument("--concurrency", type=int, default=1, help="calls in flight (closed timing)")
+    r.add_argument("--speed", type=float, default=1.0, help="arrival time divisor")
+    r.add_argument("--ignore-eos", action="store_true")
+    r.add_argument("--max-seqs", type=int, default=32)
+    r.add_argument("--prefill-tokens", type=int, default=256, help="prefill tokens per step")
+    r.add_argument("--salt", default="", help="cache namespace")
+    r.set_defaults(func=_cmd_replay)
     return p
 
 
