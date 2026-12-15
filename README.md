@@ -98,3 +98,56 @@ weight dtype, and `KVPool(..., dtype=mx.float16)` stays available as an option.
 ```
 uv run python bench/micro/kernel_dtype.py --out results/provisional/kernel_dtype.json
 ```
+
+## Gather paths and attention micro-benchmark
+
+Two more read paths in `backend_mlx/attention.py`, both `mx.take` of the needed pool slots followed by
+fused SDPA:
+
+- `gather_attention`: batched, for several query rows per sequence. It gathers every sequence's
+  context into a padded `[B, n_kv, T, D]` copy and applies a bool mask. Same contract as
+  `paged_attention`, so it is also the `attn_mode=gather` ablation for decode.
+- `prefill_attention`: one prefill chunk at a time. It gathers the context plus the chunk and
+  uses `mask="causal"`, which MLX aligns lower right when there are fewer queries than keys.
+
+`tests/metal/test_gather_paths.py` checks both through fragmented tables against SDPA on a dense
+copy of the same data, and the causal prefill against an explicit lower-right mask (float32, max
+abs diff at most 1e-6).
+
+`bench/micro/paged_attn.py` times one decode step of a Qwen3-0.6B-shaped stack (q, k, v and output
+projections, K/V write, attention; 8 layers, 4 for the largest padded shape) in five variants
+interleaved round by round: no attention, dense SDPA over a left-padded contiguous cache, gather,
+kernel, and a hybrid that keeps each sequence's partial last block in a contiguous tail buffer.
+The attention-only cost is a variant's step time minus the no-attention step in the same round.
+Median of 200 rounds after 20 warm-ups, attention-only cost relative to dense:
+
+| Shape | fp16 gather | fp16 kernel | fp16 hybrid | bf16 gather | bf16 kernel | bf16 hybrid |
+|---|---|---|---|---|---|---|
+| B1 T1024 | 2.86 | 1.89 | 1.95 | 3.16 | 2.73 | 2.67 |
+| B1 T4096 | 2.92 | 1.56 | 1.59 | 3.02 | 2.94 | 2.85 |
+| B8 T1024 | 2.17 | 1.22 | 1.18 | 2.09 | 1.53 | 1.53 |
+| B8 T2048 | 2.60 | 1.48 | 1.42 | 2.39 | 1.84 | 1.80 |
+| B32 T512 | 2.84 | 1.46 | 1.39 | 2.67 | 2.01 | 1.96 |
+| B8, 1x4096 + 7x256 | 2.28 | 0.65 | 0.58 | 2.35 | 0.84 | 0.78 |
+| B32, 2x2048 + 30x128 | 4.42 | 0.98 | 0.96 | 3.71 | 1.11 | 1.08 |
+
+The pool has the same dtype as the weights in each column. PROVISIONAL: measured on 2026-12-15 on
+an M2 running other jobs (load average 8 at the start and far higher by the end); quartiles and
+absolute times are in `results/provisional/paged_attn.json`. The hybrid's step never flushes a
+full tail block into the pool, so its numbers are a lower bound on its cost.
+
+The same script sweeps query rows per sequence (QN 1, 2, 5, 9) on B8 T1024 and B8 1x4096 + 7x256.
+The kernel's cost grows with QN while the gather is paid once per call. Kernel over gather,
+summed over both shapes:
+
+| Pool dtype | QN 1 | QN 2 | QN 5 | QN 9 |
+|---|---|---|---|---|
+| float16 | 0.35 | 0.50 | 0.83 | 1.17 |
+| bfloat16 | 0.51 | 0.85 | 1.25 | 1.55 |
+
+`kernel_max_q`, the largest row count still sent to the kernel, is therefore 5 for a float16 pool
+and 2 for a bfloat16 pool (`default_kernel_max_q` in attention.py).
+
+```
+uv run python bench/micro/paged_attn.py --out results/provisional/paged_attn.json
+```
