@@ -1,5 +1,8 @@
-"""Attention paths. This module holds the contiguous batch-1 reference: a growing K and V
-per layer and fused SDPA. The paged paths are built on top of it and are checked against it."""
+"""Attention paths.
+
+`ContiguousKV` and `contiguous_attention` are the batch-1 reference: a growing K and V per layer
+and fused SDPA. `paged_attention` reads K and V through a block table from the paged pool
+(`kvpool.py`) with two JIT Metal kernels, and is checked against SDPA on the same data."""
 
 from __future__ import annotations
 
@@ -43,3 +46,172 @@ def contiguous_attention(q: mx.array, k: mx.array, v: mx.array, scale: float) ->
         qt, k, v, scale=scale, mask="causal" if n > 1 else None
     )
     return out[0].transpose(1, 0, 2).reshape(n, -1)
+
+
+# Paged attention through the block table.
+#
+# Two Metal kernels with a softmax between them. Both read K or V straight from the pool array
+# [n_kv, slots, D]: position t of sequence b lives in slot table[b, t / BS] * BS + t % BS.
+# Template constants: G (query heads per KV head), HQ, D, BS, QN (query rows per sequence) and,
+# for the second kernel, SPAN. A new combination compiles once; batch size, table width and
+# pool size are read from the inputs and never recompile.
+
+_SCORES_SRC = """
+    uint t = thread_position_in_grid.x;
+    uint hk = thread_position_in_grid.y;
+    uint b = thread_position_in_grid.z;
+    uint cmax = table_shape[1];
+    uint tpad = cmax * BS;
+    size_t ns = kpool_shape[1];
+    int len = lens[b];
+    int qn = qlens[b];
+    float sc = scale[0];
+    bool live = int(t) < len;
+    size_t base = 0;
+    if (live) base = (size_t(hk) * ns + size_t(table[b * cmax + t / BS]) * BS + (t % BS)) * D;
+    for (int i = 0; i < QN; ++i) {
+        // Row i of sequence b sits at position len - qn + i and sees every t up to itself.
+        bool valid = i < qn;
+        bool vis = live && valid && int(t) <= len - qn + i;
+        for (int g = 0; g < G; ++g) {
+            size_t row = (size_t(b) * QN + i) * HQ + hk * G + g;
+            // Hidden positions get -inf. Rows past qlens[b] get 0 everywhere, so their softmax
+            // stays finite; their output is discarded by the caller.
+            float s = valid ? -INFINITY : 0.0f;
+            if (vis) {
+                size_t qo = row * D;
+                float acc = 0.0f;
+                for (int d = 0; d < D; ++d) acc += float(q[qo + d]) * float(kpool[base + d]);
+                s = acc * sc;
+            }
+            scores[row * tpad + t] = s;
+        }
+    }
+"""
+
+_WSUM_SRC = """
+    uint d = thread_position_in_grid.x;
+    uint c = thread_position_in_grid.y;
+    uint r = thread_position_in_grid.z;  // (b, i, hq) flattened
+    uint hq = r % HQ;
+    uint b = r / (HQ * QN);
+    uint hk = hq / G;
+    uint cmax = table_shape[1];
+    uint tpad = cmax * BS;
+    uint nc = (cmax + SPAN - 1) / SPAN;
+    size_t ns = vpool_shape[1];
+    int len = lens[b];
+    float acc = 0.0f;
+    for (int j = 0; j < SPAN; ++j) {
+        int cb = int(c) * SPAN + j;
+        int n = clamp(len - cb * BS, 0, BS);
+        if (n == 0) break;
+        size_t base = (size_t(hk) * ns + size_t(table[b * cmax + cb]) * BS) * D + d;
+        size_t po = size_t(r) * tpad + cb * BS;
+        for (int t = 0; t < n; ++t) acc += p[po + t] * float(vpool[base + size_t(t) * D]);
+    }
+    part[(size_t(r) * nc + c) * D + d] = acc;
+"""
+
+_scores_kernel = mx.fast.metal_kernel(
+    name="paged_scores",
+    input_names=["q", "kpool", "table", "lens", "qlens", "scale"],
+    output_names=["scores"],
+    source=_SCORES_SRC,
+)
+_wsum_kernel = mx.fast.metal_kernel(
+    name="paged_wsum",
+    input_names=["p", "vpool", "table", "lens"],
+    output_names=["part"],
+    source=_WSUM_SRC,
+)
+_scale_arrays: dict[float, mx.array] = {}
+
+
+def _scale_array(scale: float) -> mx.array:
+    a = _scale_arrays.get(scale)
+    if a is None:
+        a = _scale_arrays[scale] = mx.array([scale], dtype=mx.float32)
+    return a
+
+
+def check_block_tables(table, lens, qlens, block_size: int, num_slots: int) -> None:
+    """Validate kernel inputs given as nested lists or numpy arrays. The kernels do no bounds
+    checks, and a bad table reads other sequences' slots without any error, so callers that
+    build tables by hand (tests, benchmarks, debug runs) call this first."""
+    num_blocks = num_slots // block_size
+    if len(table) != len(lens) or len(lens) != len(qlens):
+        raise ValueError("table, lens and qlens must have one entry per sequence")
+    for b, (row, n, qn) in enumerate(zip(table, lens, qlens, strict=True)):
+        n, qn = int(n), int(qn)
+        if not 1 <= qn <= n:
+            raise ValueError(f"sequence {b}: need 1 <= qlen <= len, got qlen {qn}, len {n}")
+        used = -(-n // block_size)
+        if used > len(row):
+            raise ValueError(f"sequence {b}: len {n} needs {used} blocks, table has {len(row)}")
+        for c in range(used):
+            if not 0 <= int(row[c]) < num_blocks:
+                raise ValueError(f"sequence {b}: block {int(row[c])} outside the pool")
+
+
+def paged_attention(
+    q: mx.array,
+    kpool: mx.array,
+    vpool: mx.array,
+    table: mx.array,
+    lens: mx.array,
+    qlens: mx.array | None = None,
+    *,
+    block_size: int,
+    scale: float,
+    span: int = 4,
+    out_dtype: mx.Dtype | None = None,
+) -> mx.array:
+    """Causal attention for the last rows of B sequences, read through the block table.
+
+    q      [B, QN, HQ, D], any float dtype: up to QN query rows per sequence.
+    kpool, vpool  [n_kv, slots, D], the pool arrays themselves (rule R4), any float dtype.
+    table  [B, cmax] int32: block ids per sequence. Entries past a sequence's last block are
+           never read.
+    lens   [B] int32: context length of each sequence, counting its query rows, whose K and V
+           must already be in the pool (scattered earlier in the same graph is fine).
+    qlens  [B] int32: valid query rows per sequence, 1 <= qlens[b] <= QN (default: all QN).
+           Row i of sequence b is position lens[b] - qlens[b] + i and sees positions up to and
+           including itself.
+
+    Returns [B, QN, HQ, D] in `out_dtype` (default: q's dtype). Rows i >= qlens[b] hold finite
+    values with no meaning. All arithmetic is float32 whatever the input dtypes are; with
+    `out_dtype=mx.float32` nothing is rounded on the way out.
+    """
+    bsz, qn, hq, d = q.shape
+    n_kv = kpool.shape[0]
+    if hq % n_kv or kpool.shape[2] != d or vpool.shape != kpool.shape:
+        raise ValueError(f"q {q.shape} does not fit pools {kpool.shape}, {vpool.shape}")
+    if table.ndim != 2 or table.shape[0] != bsz or lens.shape != (bsz,):
+        raise ValueError(f"table {table.shape} or lens {lens.shape} does not fit batch {bsz}")
+    if kpool.shape[1] % block_size or span < 1:
+        raise ValueError("pool slots must be a multiple of block_size and span positive")
+    if qlens is None:
+        qlens = mx.full((bsz,), qn, dtype=mx.int32)
+    cmax = table.shape[1]
+    tpad = cmax * block_size
+    nc = (cmax + span - 1) // span
+    template = [("G", hq // n_kv), ("HQ", hq), ("D", d), ("BS", block_size), ("QN", qn)]
+    (scores,) = _scores_kernel(
+        inputs=[q.astype(mx.float32), kpool, table, lens, qlens, _scale_array(scale)],
+        template=template,
+        grid=(tpad, n_kv, bsz),
+        threadgroup=(64, 1, 1),
+        output_shapes=[(bsz, qn, hq, tpad)],
+        output_dtypes=[mx.float32],
+    )
+    p = mx.softmax(scores, axis=-1)
+    (part,) = _wsum_kernel(
+        inputs=[p, vpool, table, lens],
+        template=[*template, ("SPAN", span)],
+        grid=(d, nc, bsz * qn * hq),
+        threadgroup=(128, 1, 1),
+        output_shapes=[(bsz, qn, hq, nc, d)],
+        output_dtypes=[mx.float32],
+    )
+    return mx.sum(part, axis=3).astype(out_dtype if out_dtype is not None else q.dtype)
