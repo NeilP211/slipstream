@@ -1,0 +1,86 @@
+"""Seeded bugs for checking that the property tests can fail.
+
+Each mutant is a small monkeypatch of one method. `test_mutants.py` runs the property tests
+with each mutant applied and fails if any mutant survives. Run them alone with
+`uv run pytest -q tests/core -m mutants`.
+"""
+
+from __future__ import annotations
+
+import contextlib
+from collections.abc import Callable, Iterator
+
+from slipstream.core.blocks import BlockAllocator
+from slipstream.core.prefix import PrefixIndex
+
+
+@contextlib.contextmanager
+def _patched(owner: type, name: str, fn: Callable) -> Iterator[None]:
+    original = owner.__dict__[name]
+    setattr(owner, name, fn)
+    try:
+        yield
+    finally:
+        setattr(owner, name, original)
+
+
+def _release_without_decref(self: BlockAllocator, seq) -> None:
+    # bug: a finishing sequence drops its table but never decrefs its head block
+    for b in reversed(seq.table[1:]):
+        self.decref(b)
+    seq.table.clear()
+
+
+def _incref_keeps_cached_block_in_queue(self: BlockAllocator, b: int) -> None:
+    # bug: reviving a cached block leaves it evictable, so eviction can take a live block
+    self.blocks[b].ref += 1
+
+
+def _publish_partial_block(self: BlockAllocator, seq, tokens, upto: int) -> int:
+    # bug: the last block is published as soon as it holds any committed token
+    bs = self.block_size
+    done = 0
+    while seq.published * bs < upto:
+        i = seq.published
+        chunk = list(tokens[i * bs : min((i + 1) * bs, upto)])
+        chunk += [0] * (bs - len(chunk))
+        h = self.index.chain(seq.chain, chunk)
+        b = seq.table[i]
+        if self.blocks[b].hash is None:
+            self.publish(b, h)
+        seq.chain = h
+        seq.published += 1
+        done += 1
+    return done
+
+
+def _evict_leaves_hash_entry(self: PrefixIndex) -> int | None:
+    # bug: the evicted block forgets its hash but the hash still maps to it
+    import heapq
+
+    while self._heap:
+        key, b = heapq.heappop(self._heap)
+        if self._queue.get(b) != key:
+            continue
+        del self._queue[b]
+        self._hash.pop(b)
+        del self._pub_seq[b]
+        self.evictions += 1
+        return b
+    return None
+
+
+ALLOCATOR_MUTANTS: dict[str, Callable[[], contextlib.AbstractContextManager]] = {
+    "missing_decref_on_finish": lambda: _patched(
+        BlockAllocator, "release", _release_without_decref
+    ),
+    "evicts_live_block": lambda: _patched(
+        BlockAllocator, "incref", _incref_keeps_cached_block_in_queue
+    ),
+    "publishes_partial_block": lambda: _patched(
+        BlockAllocator, "publish_committed", _publish_partial_block
+    ),
+    "hash_entry_left_after_eviction": lambda: _patched(
+        PrefixIndex, "evict_one", _evict_leaves_hash_entry
+    ),
+}

@@ -1,7 +1,20 @@
 """Shared pytest options: `--runslow` enables tests marked slow; tests can add report lines
 that are printed in the terminal summary (shown even under -q and without -s)."""
 
+import os
+
 import pytest
+
+try:
+    from hypothesis import settings
+except ImportError:  # hypothesis is a dev dependency
+    settings = None
+
+if settings is not None:
+    # ci: the default, also used on hosted runners; deep: HYPOTHESIS_PROFILE=deep for local runs
+    settings.register_profile("ci", max_examples=500, deadline=None)
+    settings.register_profile("deep", max_examples=5000, deadline=None)
+    settings.load_profile(os.getenv("HYPOTHESIS_PROFILE", "ci"))
 
 REPORT_LINES: list[str] = []
 
