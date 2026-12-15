@@ -7,7 +7,7 @@ mlx-lm version. It holds, for 8 wikitext-2 test prompts of 64 to 512 tokens:
   tokens_i      int32 [T]          prompt token ids (mlx-lm tokenizer, no special tokens)
   logits_i      [T, V]             mlx-lm batch-1 logits at every position (float32, or the
                                    raw bfloat16 bits as uint16 when the dtype is bfloat16)
-  gen_i         int32 [G]          mlx-lm greedy continuation of the whole prompt
+  gen_i         int32 [G]          mlx-lm greedy continuation (generate_step) of the prompt
   gen_margin_i  float32 [G]        top-2 logit margin at each of those greedy steps
   noise_i       float32 scalar     max abs logit diff of mlx-lm batch 1 against mlx-lm
                                    left-padded batch 4 (prompts 0-3 and 4-7 batched)
@@ -36,7 +36,7 @@ from slipstream import fetch
 PROMPT_LENGTHS = (64, 96, 128, 160, 192, 256, 384, 512)
 PROMPT_STRIDE = 4096  # token offset between prompt windows in the tokenized test split
 GEN_TOKENS = 16
-FORMAT = "v1"
+FORMAT = "v2"
 DTYPE_NAMES = ("float32", "bfloat16", "float16")
 
 
@@ -96,7 +96,8 @@ def top2_margin(logits) -> float:
 
 def build(name: str, dtype: str, out: Path) -> None:
     import mlx.core as mx
-    from mlx_lm.models.cache import BatchKVCache, make_prompt_cache
+    from mlx_lm.generate import generate_step
+    from mlx_lm.models.cache import BatchKVCache
 
     t0 = time.perf_counter()
     model, tok = load_mlx_lm(name, dtype)
@@ -112,15 +113,21 @@ def build(name: str, dtype: str, out: Path) -> None:
             store[f"logits_{i}"] = np.array(logits.view(mx.uint16))
         else:
             store[f"logits_{i}"] = np.array(logits.astype(mx.float32))
-        # Greedy free run with mlx-lm's own cache: one prefill, then one token per step.
-        cache = make_prompt_cache(model)
-        last = model(mx.array(p, dtype=mx.int32)[None], cache=cache)[0, -1]
-        gen, margins = [], []
-        for _ in range(GEN_TOKENS):
-            t = int(mx.argmax(last).item())
-            gen.append(t)
-            margins.append(top2_margin(last))
-            last = model(mx.array([[t]], dtype=mx.int32), cache=cache)[0, -1]
+        # Greedy free run through mlx-lm's generate_step; a logits processor records the
+        # top-2 margin of the raw logits at each step.
+        margins: list[float] = []
+
+        def record(_tokens, logits, margins=margins):
+            margins.append(top2_margin(logits[0]))
+            return logits
+
+        steps = generate_step(
+            mx.array(p, dtype=mx.int32), model, max_tokens=GEN_TOKENS, logits_processors=[record]
+        )
+        gen = [int(t) for t, _ in steps]
+        # generate_step computes one step ahead, so the processor may run once more.
+        assert len(gen) == GEN_TOKENS and len(margins) >= GEN_TOKENS
+        del margins[GEN_TOKENS:]
         store[f"gen_{i}"] = np.array(gen, dtype=np.int32)
         store[f"gen_margin_{i}"] = np.array(margins, dtype=np.float32)
     for g in range(0, len(prompts), 4):
