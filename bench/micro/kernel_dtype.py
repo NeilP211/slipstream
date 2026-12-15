@@ -269,7 +269,9 @@ def main() -> None:
         "provisional": True,
         "date": date.today().isoformat(),
         "git_sha": sh("git", "-C", str(root), "rev-parse", "--short", "HEAD"),
-        "git_dirty": bool(sh("git", "-C", str(root), "status", "--porcelain")),
+        "git_dirty": bool(
+            sh("git", "-C", str(root), "status", "--porcelain", "--untracked-files=no")
+        ),
         "mlx_version": mx.__version__,
         "chip": sh("sysctl", "-n", "machdep.cpu.brand_string"),
         "os": platform.platform(),
