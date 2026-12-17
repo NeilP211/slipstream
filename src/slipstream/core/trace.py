@@ -112,9 +112,9 @@ def parse_call(obj, lineno: int) -> TraceCall:
     call_id = obj.get("call_id", f"L{lineno}")
     if not isinstance(call_id, str):
         raise TraceError(f"{where}: call_id must be a string")
-    out = obj.get("output_token_ids")
-    if out is not None:
-        out = _token_ids(out, "output_token_ids", where, allow_empty=True)
+    out = None
+    if "output_token_ids" in obj:
+        out = _token_ids(obj["output_token_ids"], "output_token_ids", where, allow_empty=True)
     return TraceCall(
         lineno, call_id, sid, prompt, mnt, tok,
         float(arrival) if arrival is not None else None, out,

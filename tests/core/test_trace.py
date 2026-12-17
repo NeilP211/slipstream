@@ -89,6 +89,15 @@ def test_empty_output_ids_are_distinct_from_omitted_output():
     assert free.output_token_ids is None
 
 
+def test_rejects_explicit_null_output_token_ids():
+    raw = (
+        '{"session_id": "s0", "prompt_token_ids": [7], "max_new_tokens": 2, '
+        '"tokenizer": "toy", "output_token_ids": null}'
+    )
+    with pytest.raises(TraceError, match="output_token_ids must be an array of int"):
+        parse_lines([raw])
+
+
 # report validator
 
 
