@@ -91,6 +91,16 @@ def test_peak_live_blocks_tracked():
     assert eng.peak_live_blocks == 4
 
 
+def test_peak_live_blocks_includes_allocation_before_same_plan_preemption():
+    eng, _ = make_engine(num_blocks=5, bs=2)
+    for rid in (0, 1):
+        eng.submit(Request(rid, [rid], 7))
+    eng.run_until_idle()
+    assert eng.scheduler.preemptions == 1
+    assert eng.peak_live_blocks == 5
+    assert eng.scheduler.alloc.live_count() == 0
+
+
 def test_on_event_callback_sees_every_event():
     got = []
     eng, _ = make_engine()

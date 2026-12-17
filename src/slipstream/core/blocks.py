@@ -48,6 +48,7 @@ class BlockAllocator:
         if cache_blocks is not None and cache_blocks < 0:
             raise ValueError("cache_blocks must be non-negative")
         self.num_blocks = num_blocks
+        self.peak_live_blocks = 0
         self.index = index
         self.cache_blocks = cache_blocks
         self.blocks = [Block(i) for i in range(num_blocks)]
@@ -65,6 +66,10 @@ class BlockAllocator:
     def live_count(self) -> int:
         return self.num_blocks - self.available()
 
+    def _record_peak(self) -> None:
+        # A later preemption in the same plan can hide this peak from the engine.
+        self.peak_live_blocks = max(self.peak_live_blocks, self.live_count())
+
     # single-block operations
     def alloc(self) -> int | None:
         """A block with ref 1 and no hash: from the free list, else by evicting a cached block."""
@@ -76,6 +81,7 @@ class BlockAllocator:
                 return None
             self.blocks[b].hash = None
         self.blocks[b].ref = 1
+        self._record_peak()
         return b
 
     def incref(self, b: int) -> None:
@@ -85,6 +91,8 @@ class BlockAllocator:
                 raise AssertionError(f"incref of free block {b}")
             self.index.dequeue(b)  # a cached block is revived
         blk.ref += 1
+        if blk.ref == 1:
+            self._record_peak()
 
     def decref(self, b: int) -> None:
         blk = self.blocks[b]

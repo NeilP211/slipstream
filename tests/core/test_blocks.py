@@ -25,6 +25,19 @@ def test_fresh_pool():
     a.check([])
 
 
+def test_peak_live_blocks_counts_revival_once():
+    a = make(3)
+    b = a.alloc()
+    a.publish(b, b"cached")
+    a.decref(b)
+    other = a.alloc()
+    assert a.live_count() == 1
+    a.incref(b)
+    a.incref(b)
+    a.check([[other], [b], [b]])
+    assert a.peak_live_blocks == a.live_count() == 2
+
+
 def test_alloc_until_empty_then_none():
     a = make(3)
     got = [a.alloc() for _ in range(3)]

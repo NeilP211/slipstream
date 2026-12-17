@@ -58,9 +58,12 @@ class Engine:
         self.inbox: queue.SimpleQueue = queue.SimpleQueue()
         self.errors: dict[int, str] = {}  # req_id -> reason the request was rejected
         self.steps = 0
-        self.peak_live_blocks = 0
         self._sim_now = 0.0
         self._t0 = time.perf_counter()
+
+    @property
+    def peak_live_blocks(self) -> int:
+        return self.scheduler.alloc.peak_live_blocks
 
     # time
     @property
@@ -113,7 +116,6 @@ class Engine:
         events = self._drain(now)
         sched = self.scheduler
         plan = sched.plan(now)
-        self.peak_live_blocks = max(self.peak_live_blocks, sched.alloc.live_count())
         if plan.segments:
             result = self.runner.execute(plan)
             if self.clock == "sim":
