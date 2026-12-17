@@ -9,8 +9,8 @@ Input: UTF-8 JSONL, one LLM call per line. Blank lines are ignored and so are un
     arrival_s         number >= 0         seconds from trace start; on all lines or on none
     call_id           string              echoed in the report; default `L<line>`, zero based
     output_token_ids  int array           teacher forcing: exactly min(max_new_tokens, len)
-                                          tokens are decoded and these are fed; an empty array
-                                          means free running
+                                          tokens are decoded and these are fed. An empty array
+                                          produces an error row. Omit for free generation.
 
 Report: one JSON object per call, in input order, with the keys of `REPORT_KEYS`. Timing fields
 are seconds; a call that never ran (`finish_reason` "error") has null timings.
@@ -114,7 +114,7 @@ def parse_call(obj, lineno: int) -> TraceCall:
         raise TraceError(f"{where}: call_id must be a string")
     out = obj.get("output_token_ids")
     if out is not None:
-        out = _token_ids(out, "output_token_ids", where, allow_empty=True) or None
+        out = _token_ids(out, "output_token_ids", where, allow_empty=True)
     return TraceCall(
         lineno, call_id, sid, prompt, mnt, tok,
         float(arrival) if arrival is not None else None, out,

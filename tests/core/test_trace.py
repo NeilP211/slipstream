@@ -83,9 +83,10 @@ def test_empty_trace_rejected():
         parse_lines(["", "\n"])
 
 
-def test_empty_output_ids_mean_free_running():
-    (c,) = parse_lines([line(output_token_ids=[])])
-    assert c.output_token_ids is None
+def test_empty_output_ids_are_distinct_from_omitted_output():
+    empty, free = parse_lines([line(output_token_ids=[]), line()])
+    assert empty.output_token_ids == ()
+    assert free.output_token_ids is None
 
 
 # report validator
