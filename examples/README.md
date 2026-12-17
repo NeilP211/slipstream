@@ -20,3 +20,8 @@ uv run python -m slipstream.core.trace validate .scratch/r.jsonl
 
 With `--runner fake` the model is a toy LM and every time in the report comes from a cost model
 (`simulated: true`): token counts are exact, times are not measurements.
+
+Omit `output_token_ids` for free generation. An empty array produces an error row because
+the runner requires at least one output token. Rejected calls contribute no cache entries
+and are excluded from summary totals. Replay writes the reports and exits 0 if any call ran.
+If all calls were rejected, it exits 1 and prints `hit ratio n/a`. The JSON ratio is then null.

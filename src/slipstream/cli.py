@@ -81,15 +81,16 @@ def _cmd_replay(args: argparse.Namespace) -> int:
     replay.write_outputs(res, args.out, args.summary)
     s = res.summary
     t = s["totals"]
+    ratio = "n/a" if s["hit_ratio"] is None else f"{s['hit_ratio']:.4f}"
     print(
         f"replay {s['calls']} calls ({s['errors']} errors, timing {s['timing_resolved']}, "
         f"runner {args.runner}{', simulated' if s['simulated'] else ''}): "
         f"prompt {t['prompt_tokens']}, cached {t['cached_tokens']}, "
         f"computed {t['computed_tokens']}, output {t['output_tokens']}, "
-        f"hit ratio {s['hit_ratio']:.4f}, evictions {s['evictions']}, "
+        f"hit ratio {ratio}, evictions {s['evictions']}, "
         f"preemptions {t['preemptions']}, peak live blocks {s['peak_live_blocks']} -> {args.out}"
     )
-    return 0
+    return 1 if s["errors"] == s["calls"] else 0
 
 
 def build_parser() -> argparse.ArgumentParser:

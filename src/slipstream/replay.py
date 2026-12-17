@@ -4,9 +4,8 @@ report, per call, how much of each prompt the prefix cache served. Schema `slips
 
 Timing:
 - `arrival`: open loop; call i is released at `arrival_s / speed` whatever is still running.
-- `closed`: at most `concurrency` calls in flight, calls of one session strictly sequential.
-  When a slot frees, the earliest call in file order whose session is idle is released (a
-  busy session does not block other sessions).
+- `closed`: release in file order with at most `concurrency` calls in flight. If the next
+  call belongs to a busy session, wait for that session before releasing any more calls.
 - `auto`: `arrival` when the trace carries `arrival_s`, else `closed`.
 
 With `runner="fake"` the model is the toy LM of `core/fake.py` and every time is simulated by
@@ -117,7 +116,10 @@ def _hardware() -> dict:
 
 def _build_fake(cfg: ReplayConfig, sched_cfg: SchedulerConfig) -> tuple[Engine, frozenset[int]]:
     sched = Scheduler(sched_cfg, salt=cfg.salt.encode(), fingerprint=FAKE_MODEL.encode())
-    runner = FakeRunner(cfg.kv_blocks, cfg.block_size, ToyLM(FAKE_VOCAB))
+    runner = FakeRunner(
+        cfg.kv_blocks, cfg.block_size, ToyLM(FAKE_VOCAB),
+        expected_tokens=lambda rid: sched.seqs[rid].tokens,
+    )
     return Engine(sched, runner, clock="sim"), frozenset()
 
 
@@ -147,9 +149,9 @@ def run_replay(trace_path: str | Path, cfg: ReplayConfig) -> ReplaySummary:
     t_wall = time.perf_counter()
     release: dict[int, float] = {}
 
-    def submit(i: int) -> None:
+    def submit(i: int, released_at: float) -> None:
         c = calls[i]
-        release[i] = engine.now
+        release[i] = released_at
         engine.submit(Request(
             i, c.prompt_token_ids, c.max_new_tokens, temperature=0.0, eos_ids=eos_ids,
             ignore_eos=cfg.ignore_eos, forced=c.output_token_ids,
@@ -170,8 +172,12 @@ def _drive_arrival(engine: Engine, calls: list[TraceCall], speed: float, submit)
     order = sorted(range(len(calls)), key=lambda i: (calls[i].arrival_s, i))
     k = 0
     while k < len(order) or engine.has_work():
-        while k < len(order) and calls[order[k]].arrival_s / speed <= engine.now:
-            submit(order[k])
+        while k < len(order):
+            i = order[k]
+            scheduled = calls[i].arrival_s / speed
+            if scheduled > engine.now:
+                break
+            submit(i, scheduled)
             k += 1
         if not engine.has_work():
             engine.wait_until(calls[order[k]].arrival_s / speed)
@@ -180,26 +186,19 @@ def _drive_arrival(engine: Engine, calls: list[TraceCall], speed: float, submit)
 
 
 def _drive_closed(engine: Engine, calls: list[TraceCall], concurrency: int, submit) -> None:
-    unreleased = list(range(len(calls)))
-    in_flight: set[int] = set()
+    i = 0
     busy: set[str] = set()
-    while unreleased or in_flight:
-        blocked: set[str] = set()
-        for i in list(unreleased):
-            if len(in_flight) >= concurrency:
-                break
+    while i < len(calls) or busy:
+        while i < len(calls) and len(busy) < concurrency:
             sid = calls[i].session_id
-            if sid in busy or sid in blocked:
-                blocked.add(sid)  # an earlier call of this session goes first
-                continue
-            unreleased.remove(i)
-            in_flight.add(i)
+            if sid in busy:
+                break
             busy.add(sid)
-            submit(i)
+            submit(i, engine.now)
+            i += 1
         for ev in engine.step():
-            if ev.finish_reason is not None and ev.req_id in in_flight:
-                in_flight.discard(ev.req_id)
-                busy.discard(calls[ev.req_id].session_id)
+            if ev.finish_reason is not None:
+                busy.remove(calls[ev.req_id].session_id)
 
 
 def _row(i: int, c: TraceCall, engine: Engine, rel: float, simulated: bool) -> dict:

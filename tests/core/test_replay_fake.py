@@ -4,9 +4,11 @@ import json
 from pathlib import Path
 
 import pytest
+from mutants import drop_replay_salt
 
-from slipstream import cli
+from slipstream import cli, replay
 from slipstream.core import trace
+from slipstream.core.fake import ToyLM
 from slipstream.replay import ReplayConfig, run_replay
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "trace_small.jsonl"
@@ -89,6 +91,22 @@ def test_teacher_forced_output_is_reused_by_the_next_call(tmp_path):
     assert forced[1]["cached_tokens"] > forced[0]["prompt_tokens"]
 
 
+def test_empty_recorded_output_is_rejected_without_caching_a_continuation(tmp_path):
+    call = {"session_id": "s", "tokenizer": "t", "max_new_tokens": 2}
+    continuation = ToyLM().generate([7], 2)
+    path = write_trace(tmp_path / "empty.jsonl", [
+        call | {"prompt_token_ids": [7], "output_token_ids": []},
+        call | {"prompt_token_ids": [7, *continuation]},
+    ])
+    res = run_replay(path, ReplayConfig(block_size=2))
+    rejected, free = res.rows
+    assert rejected["finish_reason"] == "error" and "empty" in rejected["error"]
+    assert rejected["output_tokens"] == 0 and rejected["ttft_s"] is None
+    assert free["cached_tokens"] == 0 and free["output_tokens"] == 2
+    assert res.summary["totals"]["output_tokens"] == 2
+    assert trace.validate_report_rows(res.rows, block_size=2) == []
+
+
 def test_example_forced_sessions_reuse_output_blocks():
     calls = example_calls()
     res = run_replay(EXAMPLE, ReplayConfig(kv_blocks=64, block_size=BS, timing="closed"))
@@ -133,6 +151,19 @@ def test_arrival_timing_releases_at_scaled_arrival():
     assert res.summary["timing_resolved"] == "arrival"
 
 
+def test_arrival_during_step_includes_wait_until_next_step(tmp_path):
+    call = {"session_id": "s", "tokenizer": "t", "max_new_tokens": 1, "prompt_token_ids": [1]}
+    path = write_trace(tmp_path / "a.jsonl", [call | {"arrival_s": t} for t in (0, 0.002)])
+    res = run_replay(path, ReplayConfig(speed=2))
+    first, second = res.rows
+    step = first["total_s"]
+    assert step > 0.001
+    assert second["arrival_s"] == 0.001
+    assert second["queue_s"] == pytest.approx(step - 0.001)
+    assert second["ttft_s"] == second["total_s"] == pytest.approx(2 * step - 0.001)
+    assert res.summary["ttft_s"]["p50"] == pytest.approx((3 * step - 0.001) / 2)
+
+
 def test_closed_timing_keeps_sessions_sequential(tmp_path):
     recs = []
     for k in range(5):
@@ -150,6 +181,33 @@ def test_closed_timing_keeps_sessions_sequential(tmp_path):
         assert peak <= conc
         if conc > 1:
             assert peak > 1
+
+
+def test_closed_replay_waits_for_file_order_before_releasing_shared_prompts(tmp_path):
+    shared = [1, 2, 3, 4, 5]
+    calls = [
+        {"session_id": sid, "tokenizer": "t", "prompt_token_ids": p, "max_new_tokens": 1}
+        for sid, p in [("a", [9]), ("a", shared), ("b", shared)]
+    ]
+    cfg = ReplayConfig(timing="closed", concurrency=2, block_size=2)
+    res = run_replay(write_trace(tmp_path / "order.jsonl", calls), cfg)
+    a1, a2, b1 = res.rows
+    assert [row["cached_tokens"] for row in res.rows] == [0, 0, 0]
+    assert a2["arrival_s"] == b1["arrival_s"] == a1["total_s"]
+
+
+def test_replay_counts_evicted_rows_but_excludes_the_pending_token(tmp_path):
+    calls = [
+        {"session_id": str(i), "tokenizer": "t", "arrival_s": 0, "max_new_tokens": 7,
+         "prompt_token_ids": [i]}
+        for i in range(2)
+    ]
+    cfg = ReplayConfig(kv_blocks=5, block_size=2)
+    res = run_replay(write_trace(tmp_path / "pending.jsonl", calls), cfg)
+    # Both have committed four rows. The victim retains its first block only.
+    assert [r["recomputed_tokens"] for r in res.rows] == [0, 2]
+    assert res.summary["totals"]["recomputed_tokens"] == 2
+    assert res.summary["peak_live_blocks"] == 5
 
 
 def test_tiny_pool_preempts_and_still_finishes(tmp_path):
@@ -187,10 +245,33 @@ def test_cache_blocks_cap_limits_reuse():
     assert capped["totals"]["cached_tokens"] == 0 < full["totals"]["cached_tokens"]
 
 
-def test_salt_isolates_namespaces():
-    a = run_replay(EXAMPLE, ReplayConfig(kv_blocks=64, salt="x")).rows
-    b = run_replay(EXAMPLE, ReplayConfig(kv_blocks=64)).rows
-    assert [r["cached_tokens"] for r in a] == [r["cached_tokens"] for r in b]
+def check_salt_isolation(monkeypatch):
+    build = replay._build_fake
+    indexes = []
+
+    def capture_index(cfg, sched_cfg):
+        engine, eos = build(cfg, sched_cfg)
+        indexes.append(engine.scheduler.index)
+        return engine, eos
+
+    monkeypatch.setattr(replay, "_build_fake", capture_index)
+    run_replay(EXAMPLE, ReplayConfig(kv_blocks=64, salt="x"))
+    (index,) = indexes
+    prompt = example_calls()[0].prompt_token_ids
+    assert index.lookup(index.root(b"x"), prompt, 1), "replay salt did not populate its namespace"
+    assert index.lookup(index.root(b""), prompt, 1) == []
+    assert index.lookup(index.root(b"y"), prompt, 1) == []
+
+
+def test_salt_isolates_namespaces(monkeypatch):
+    check_salt_isolation(monkeypatch)
+
+
+@pytest.mark.mutants
+def test_salt_check_detects_dropped_salt(monkeypatch):
+    with drop_replay_salt():
+        with pytest.raises(AssertionError, match="replay salt"):
+            check_salt_isolation(monkeypatch)
 
 
 def test_bad_config_and_runner():
@@ -211,7 +292,7 @@ def test_cli_replay_writes_a_valid_report(tmp_path, capsys):
     out, summ = tmp_path / "r.jsonl", tmp_path / "s.json"
     rc = cli.main(["replay", "--trace", str(EXAMPLE), "--runner", "fake", "--kv-blocks", "64",
                    "--block-size", "16", "--evict", "lru", "--out", str(out),
-                   "--summary", str(summ)])
+                   "--summary", str(summ), "--salt", "x"])
     assert rc == 0
     assert "12 calls" in capsys.readouterr().out
     assert trace.main(["validate", str(out), "--block-size", "16"]) == 0
@@ -226,6 +307,19 @@ def test_cli_replay_writes_a_valid_report(tmp_path, capsys):
     assert s["simulated"] is True and s["provisional"] is True
     assert set(s["ttft_s"]) == {"p50", "p90", "p99"}
     assert s["config"]["kv_blocks"] == 64
+    assert s["config"]["salt"] == "x"
+
+
+def test_cli_all_rejected_writes_reports_and_returns_failure(tmp_path, capsys):
+    out, summ = tmp_path / "r.jsonl", tmp_path / "s.json"
+    rc = cli.main(["replay", "--trace", str(EXAMPLE), "--kv-blocks", "1",
+                   "--out", str(out), "--summary", str(summ)])
+    assert rc == 1
+    assert "hit ratio n/a" in capsys.readouterr().out
+    assert trace.validate_report(out, block_size=BS, simulated=True) == []
+    summary = json.loads(summ.read_text())
+    assert summary["errors"] == summary["calls"] == 12
+    assert summary["hit_ratio"] is None
 
 
 def test_cli_replay_reports_bad_trace(tmp_path, capsys):
