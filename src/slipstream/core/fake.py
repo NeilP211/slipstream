@@ -10,7 +10,8 @@ which whole prefix produced it. For each segment the runner:
    there, sits at the right position, chains onto the record before it, matches the row's
    input token for this step's rows, and was written in an earlier step for positions before
    the segment (a sequence may only read KV that was committed before the step, or its own
-   rows);
+   rows). With an expected token history it also checks every position against that request,
+   so even a consistent chain from a different request fails;
 4. samples the next token from the toy LM at the last row's prefix hash.
 
 The toy LM's next-token distribution is a function of the prefix hash alone, so a corrupted
@@ -22,7 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import struct
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -128,11 +129,14 @@ class FakeRunner:
         block_size: int,
         lm: ToyLM | None = None,
         cost: CostModel | None = None,
+        *,
+        expected_tokens: Callable[[int], Sequence[int]] | None = None,
     ):
         self.num_blocks = num_blocks
         self.block_size = block_size
         self.lm = lm or ToyLM()
         self.cost = cost or CostModel()
+        self.expected_tokens = expected_tokens
         self.geometry = KVGeometry(1, 1, 1, 4, self.lm.vocab)
         self.slots: dict[str, dict[int, Record]] = {"target": {}, "draft": {}}
         self.step = 0
@@ -201,12 +205,15 @@ class FakeRunner:
 
     def _check_reads(self, pool: dict[int, Record], seg: Segment) -> None:
         h = self.lm.root()
+        expected = self.expected_tokens(seg.seq_id) if self.expected_tokens is not None else None
         for t in range(seg.end):
             rec = pool.get(self._slot(seg, t))
             if rec is None:
                 self._fail(seg, f"position {t} reads an empty slot")
             if rec.pos != t:
                 self._fail(seg, f"position {t} reads a record of position {rec.pos}")
+            if expected is not None and (t >= len(expected) or rec.token != expected[t]):
+                self._fail(seg, f"position {t} disagrees with the request's token history")
             h = self.lm.advance(h, rec.token)
             if rec.phash != h:
                 self._fail(seg, f"position {t} reads a record of another prefix")

@@ -7,6 +7,7 @@ import random
 from collections import Counter
 
 import pytest
+from mutants import substitute_prefix
 from schedsim import VOCAB, Expect, expected_output, run_sim
 
 from slipstream.core.fake import FakeRunner, KVIntegrityError, ToyLM
@@ -42,7 +43,7 @@ def test_o9_random_workloads(report):
     report(
         f"O9 sim {SEEDS} seeds: {total['requests']} requests ({total['finished']} finished, "
         f"{total['cancelled']} cancelled), {total['preemptions']} preemptions, "
-        f"{total['forks']} forks, "
+        f"{total['forks']} forks ({total['inherited_tokens']} inherited KV tokens), "
         f"{total['copies']} block copies, {total['cached_tokens']} cached prompt tokens, "
         f"{total['kv_reads_checked']} KV reads checked, 0 integrity violations"
     )
@@ -164,6 +165,45 @@ def test_preemption_takes_the_most_recently_admitted_and_never_the_earliest():
     assert sum(s.seqs[r].recomputed_tokens for r in range(3)) > 0
 
 
+@pytest.mark.parametrize(
+    "bs, prompt_len, budget, positions, repeated",
+    [
+        # Interrupted prefill: four of eight committed positions survive.
+        (4, 11, 1, [*range(8), *range(4, 11)], 4),
+        # Decode: the pending token at position four has never been run.
+        (2, 1, 7, [*range(4), *range(2, 7)], 2),
+    ],
+)
+def test_recomputation_counts_only_repeated_rows(bs, prompt_len, budget, positions, repeated):
+    s = Scheduler(SchedulerConfig(
+        num_blocks=5, block_size=bs, prefill_tokens_idle=1, prefill_tokens_per_step=1,
+    ))
+    s.submit(Request(0, [0], 4 * bs - 1))
+    victim = s.submit(Request(1, [1] * prompt_len, budget))
+    plans = drive(s, FakeRunner(5, bs))
+    assert victim.preemptions == 1
+    assert [g.pos for p in plans for g in p.segments if g.seq_id == 1] == positions
+    assert victim.recomputed_tokens == repeated
+
+
+def test_repeated_preemption_charges_only_committed_work_and_keeps_high_water_mark():
+    s = Scheduler(SchedulerConfig(num_blocks=5, block_size=2, prefill_tokens_idle=2,
+                                  evict="none"))
+    runner = FakeRunner(5, 2)
+    seq = s.submit(Request(0, [1] * 5, 1))
+    for _ in range(2):
+        s.commit(p := s.plan(), runner.execute(p))
+    assert seq.state.len_t == 4
+    s._preempt(seq)
+    plan = s.plan()
+    assert seq.recomputed_tokens == 0
+    s.commit(plan, runner.execute(plan))
+    assert seq.recomputed_tokens == 2
+    s._preempt(seq)
+    drive(s, runner)
+    assert seq.recomputed_tokens == 2 + 4
+
+
 def test_cancel_releases_blocks_and_keeps_published_ones_cached():
     cfg = SchedulerConfig(num_blocks=16, block_size=2)
     s = Scheduler(cfg)
@@ -187,6 +227,15 @@ def test_teacher_forcing_replaces_sampled_tokens():
     assert s.seqs[0].finish_reason == "forced"
 
 
+def test_fork_does_not_repeat_the_parents_cache_admission():
+    cfg = SchedulerConfig(num_blocks=8, block_size=2)
+    calls = [(0, Request(0, [1, 2], 1)), (1, Request(1, [1, 2, 3], 2))]
+    stats = run_sim(0, cfg, calls, cancels=0.0, forks=1.0)
+    assert stats["forks"] == 1
+    assert stats["cached_tokens"] == 2
+    assert stats["inherited_tokens"] == 3
+
+
 def test_fork_shares_blocks_and_the_first_write_copies_once():
     bs = 4
     cfg = SchedulerConfig(num_blocks=16, block_size=bs)
@@ -197,6 +246,8 @@ def test_fork_shares_blocks_and_the_first_write_copies_once():
     parent = s.seqs[0]
     child = s.fork(0, 1, seed=2)
     assert child.state.table == parent.state.table
+    assert child.computed_tokens == child.cached_tokens == 0
+    assert child.inherited_tokens == 6
     plan = s.plan()
     assert len(plan.copies) == 1  # parent's write into the shared tail block
     s.commit(plan, runner.execute(plan))
@@ -207,6 +258,21 @@ def test_fork_shares_blocks_and_the_first_write_copies_once():
     prefix = [parent.generated[0]]
     assert s.seqs[1].generated == expected_output(lm, Expect(s.seqs[1].req, prefix))
     assert s.seqs[0].generated == expected_output(lm, Expect(s.seqs[0].req))
+
+
+@pytest.mark.mutants
+def test_fake_runner_rejects_another_requests_valid_prefix():
+    # Both full blocks exist. A wrong hit has a coherent hash chain and teacher
+    # forcing hides any change in the sampled token from the output comparison.
+    calls = [
+        (0, Request(0, [1, 2], 1)),
+        (0, Request(1, [3, 4], 1)),
+        (1, Request(2, [3, 4, 7], 1, forced=[5])),
+    ]
+    cfg = SchedulerConfig(num_blocks=8, block_size=2)
+    with substitute_prefix((3, 4, 7), (1, 2, 7)):
+        with pytest.raises(KVIntegrityError, match="seq 2 .*position 0 disagrees"):
+            run_sim(0, cfg, calls, cancels=0.0, forks=0.0)
 
 
 def test_fake_runner_rejects_a_read_through_a_wrong_table():

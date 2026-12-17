@@ -42,7 +42,7 @@ FINISH_REASONS = ("stop", "length", "forced", "cancelled", "error")
 
 
 class RequestRejected(ValueError):
-    """The request can never run on this pool (too long for `max_seq_len` or the pool)."""
+    """The request cannot run on this scheduler."""
 
 
 @dataclass
@@ -67,8 +67,6 @@ class Request:
         self.eos_ids = frozenset(self.eos_ids)
         if self.forced is not None:
             self.forced = tuple(self.forced)
-            if not self.forced:
-                raise ValueError("forced output must hold at least one token")
 
     @property
     def budget(self) -> int:
@@ -109,8 +107,10 @@ class Seq:
     # statistics
     cached_tokens: int = 0  # prompt tokens served from the cache at first admission
     computed_tokens: int = 0  # prompt tokens prefilled at first admission
+    inherited_tokens: int = 0  # committed KV shared at fork, without an admission
     preemptions: int = 0
     recomputed_tokens: int = 0
+    max_committed: int = 0  # longest committed KV prefix, retained across preemptions
     admitted_once: bool = False
     t_submit: float = 0.0
     t_admit: float | None = None
@@ -162,6 +162,8 @@ class Scheduler:
     def submit(self, req: Request, now: float = 0.0) -> Seq:
         if req.req_id in self.seqs:
             raise ValueError(f"duplicate request id {req.req_id}")
+        if req.budget == 0:
+            raise RequestRejected("empty output_token_ids: zero-token decoding is unsupported")
         total = len(req.prompt) + req.budget
         if total > self.cfg.max_seq_len:
             raise RequestRejected(
@@ -199,8 +201,8 @@ class Scheduler:
         )
         child = Seq(req, list(parent.tokens), prefilling=False, generated=list(parent.generated))
         child.admitted_once = True
-        child.cached_tokens = parent.cached_tokens
-        child.computed_tokens = parent.computed_tokens
+        child.inherited_tokens = parent.state.committed()
+        child.max_committed = child.inherited_tokens
         child.t_submit, child.t_admit, child.t_first = (
             parent.t_submit, parent.t_admit, parent.t_first,
         )
@@ -311,13 +313,12 @@ class Scheduler:
             self.waiting.popleft()
             seq.state = self.alloc.match(seq.seq_id, self.root, seq.tokens)
             matched = seq.state.len_t
+            seq.max_committed = max(seq.max_committed, matched)
             if not seq.admitted_once:
                 seq.admitted_once = True
                 seq.cached_tokens = matched
                 seq.computed_tokens = n - matched
                 seq.t_admit = now
-            else:
-                seq.recomputed_tokens += n - matched
             seq.prefilling = True
             self.running.append(seq)
             pending += need
@@ -362,6 +363,9 @@ class Scheduler:
                 continue
             st = seq.state
             st.len_t = seg.end
+            # Only rows actually run inside the old prefix are recomputation.
+            seq.recomputed_tokens += max(0, min(seg.end, seq.max_committed) - seg.pos)
+            seq.max_committed = max(seq.max_committed, st.committed())
             reason = None
             if seg.sample == "last":
                 tok = result.tokens[seg.seq_id][-1]

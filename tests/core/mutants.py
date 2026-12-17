@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 from collections.abc import Callable, Iterator
 
+from slipstream import replay
 from slipstream.core import plan as planmod
 from slipstream.core.blocks import BlockAllocator
 from slipstream.core.prefix import PrefixIndex
@@ -120,3 +121,23 @@ SCHEDULER_MUTANTS: dict[str, Callable[[], contextlib.AbstractContextManager]] = 
         Scheduler, "_preempt", _preempt_keeps_a_block
     ),
 }
+
+
+def substitute_prefix(prompt, other):
+    """Return another prompt's valid, populated blocks for this lookup."""
+    lookup = PrefixIndex.lookup
+
+    def wrong_hit(index, root, tokens, max_blocks):
+        if tuple(tokens) == prompt:
+            tokens = other
+        return lookup(index, root, tokens, max_blocks)
+
+    return _patched(PrefixIndex, "lookup", wrong_hit)
+
+
+def drop_replay_salt():
+    def without_salt(cfg, **kwargs):
+        kwargs.pop("salt", None)
+        return Scheduler(cfg, **kwargs)
+
+    return _patched(replay, "Scheduler", without_salt)
