@@ -11,6 +11,10 @@ jumps forward over idle gaps through `wait_until`. Simulated times are never mea
 
 The inbox is a `queue.SimpleQueue` of plain Python objects, so other threads may call `submit`
 and `cancel`; `step` must run on the one thread that owns the runner.
+
+With a draft runner (and `spec_k >= 1` in the scheduler config) each step is one speculative
+iteration: `scheduler.plan_spec`, `SpecController.execute` (draft steps, verify, accept),
+`scheduler.commit_spec`.
 """
 
 from __future__ import annotations
@@ -21,8 +25,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from slipstream.core.plan import Runner, StepResult
+from slipstream.core.plan import Runner, SpecResult, StepResult
 from slipstream.core.scheduler import Event, Request, RequestRejected, Scheduler, Seq
+from slipstream.spec import SpecController
 
 ClockKind = Literal["wall", "sim"]
 
@@ -48,11 +53,15 @@ class Engine:
         runner: Runner,
         clock: ClockKind = "wall",
         on_event: Callable[[Event], None] | None = None,
+        draft: Runner | None = None,
     ):
         if clock not in ("wall", "sim"):
             raise ValueError(f"unknown clock {clock!r}")
+        if (draft is None) != (scheduler.k == 0):
+            raise ValueError("a draft runner and spec_k >= 1 go together")
         self.scheduler = scheduler
         self.runner = runner
+        self.spec = SpecController(runner, draft) if draft is not None else None
         self.clock = clock
         self.on_event = on_event
         self.inbox: queue.SimpleQueue = queue.SimpleQueue()
@@ -115,6 +124,8 @@ class Engine:
         now = self.now
         events = self._drain(now)
         sched = self.scheduler
+        if self.spec is not None:
+            return self._finish_step(events + self._spec_step(now))
         plan = sched.plan(now)
         if plan.segments:
             result = self.runner.execute(plan)
@@ -125,6 +136,22 @@ class Engine:
         else:
             result = StepResult({})
         events += sched.commit(plan, result, self.now)
+        return self._finish_step(events)
+
+    def _spec_step(self, now: float) -> list[Event]:
+        sched = self.scheduler
+        sp = sched.plan_spec(now)
+        if not sp.empty:
+            res = self.spec.execute(sp)
+            if self.clock == "sim":
+                self._sim_now = now + res.t_s
+        elif sched.waiting and not sched.running:
+            raise EngineStall(f"{len(sched.waiting)} requests wait and nothing was planned")
+        else:
+            res = SpecResult.empty()
+        return sched.commit_spec(sp, res, self.now)
+
+    def _finish_step(self, events: list[Event]) -> list[Event]:
         self.steps += 1
         if self.on_event is not None:
             for ev in events:
