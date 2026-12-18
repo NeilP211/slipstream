@@ -3,12 +3,13 @@
 A small LLM inference engine written on MLX: its own forward pass over standard safetensors
 checkpoints, a paged KV cache, continuous batching, prefix caching and speculative decoding.
 Work in progress. What exists today: model fetch, a batch-1 reference forward pass (SmolLM2,
-Qwen3) checked against mlx-lm, greedy generation, the block allocator, prefix index and scheduler
-(simulated only), the paged KV pool with its block-table attention kernel, and the runner that
-executes one scheduler step on the pool (flat-batch forward pass plus in-graph sampling). The
-scheduler does not drive the runner yet, so `slipstream generate` still uses the batch-1 reference
-path. The only performance numbers so far are provisional micro-benchmarks, labelled as such
-below.
+Qwen3) checked against mlx-lm, the block allocator, prefix index and scheduler, the paged KV pool
+with its block-table attention kernel, the runner that executes one scheduler step on the pool
+(flat-batch forward pass plus in-graph sampling), and the engine loop that joins them: continuous
+batching with chunked prefill, recompute preemption and prefix reuse on real models, used by
+`slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding and the HTTP
+server are not built yet. The only performance numbers so far are provisional micro-benchmarks,
+labelled as such below.
 
 ## Setup
 
@@ -41,10 +42,11 @@ uv run slipstream generate --model smol135 --prompt "The capital of France is" -
 ```
 
 `backend_mlx/model.py` runs the transformer on a flat `[N, hidden]` token batch with per-row RoPE
-positions; this version serves one sequence over a contiguous K and V cache (`attention.py`) and
-is the reference the paged paths will be tested against. Weights are the original safetensors,
-loaded with `mx.load` into a plain dict; a stored tied head is checked equal to the embedding and
-dropped. Only `--temperature 0` is implemented so far.
+positions; its reference entry point serves one sequence over a contiguous K and V cache
+(`attention.py`), and the paged paths are tested against it. Weights are the original
+safetensors, loaded with `mx.load` into a plain dict; a stored tied head is checked equal to the
+embedding and dropped. `generate` now runs through the engine (next section); `--reference`
+selects this batch-1 path (greedy only).
 
 Logits oracle (O1): `tools/make_oracle.py` runs mlx-lm in a subprocess on 8 wikitext-2 test prompts
 (64 to 512 tokens) and caches its logits at every position, its greedy continuations, and its own
@@ -199,3 +201,49 @@ free list:
 
 Not measured yet: speed of a full step against mlx-lm, and correctness gates in bf16 for the
 paged path (the checks above are float32).
+
+## Engine: continuous batching and prefix reuse on real models
+
+`engine.py` runs the step loop: drain submitted and cancelled requests, ask the scheduler for a
+step plan, execute it, commit the sampled tokens. The same loop drives the toy runner of the
+simulator and `MLXRunner`; `backend_mlx/loader.py` builds the real one (`load_model`,
+`build_engine`). The prefix cache is keyed by a fingerprint of the checkpoint (repo, revision and
+safetensors sha256 from `models.toml`) and the weight and pool dtypes, so two models never share
+cached blocks.
+
+```
+uv run slipstream generate --model smol135 --prompt "The capital of France is" --max-tokens 8 --print-ids
+uv run slipstream replay --trace examples/trace_small.jsonl --runner mlx --model smol135 \
+    --kv-blocks 256 --timing closed --concurrency 1 --out .scratch/rm.jsonl
+```
+
+`generate` accepts `--temperature`, `--top-p`, `--top-k` and `--seed`. `replay --runner mlx`
+checks the trace's `tokenizer` against the model before loading it: a model accepts its own
+repository id and that of every pinned model with an identical `tokenizer.json` (the SmolLM2
+sizes share one). Times in a real replay report are wall-clock times on whatever else the machine
+was doing; nothing here is a benchmark.
+
+Checks (float32, teacher forced with the contiguous reference's greedy continuation, every output
+position compared; gate as above: max abs logit diff 1e-3, argmax equal outside near-ties):
+
+- `tests/metal/test_batched_vs_unbatched.py` (O3): 12 requests of 23 to 200 prompt tokens, each
+  alone and all together with staggered arrivals, at most 6 running, a 64-token prefill budget
+  (prompts are chunked and share steps with decode rows) and a 24-block pool that forces 2
+  recompute preemptions (282 rows recomputed). Largest difference, together against alone:
+  6.44e-5 on both smol135 and smol360. A free-running greedy run of the same configuration with
+  the prefix cache on matches the reference continuation on 12 of 12 requests.
+- `tests/metal/test_prefix_cached.py` (O4): 9 requests sharing a 100-token prefix, one of them a
+  second turn that reuses blocks its first turn filled while decoding. With the cache on,
+  requests hit 96 and 128 tokens; with it off, 0; cached and uncached logits differ by at most 8.54e-5. Under eviction
+  pressure (at most 3 cached blocks, or a 16-block pool) hits are partial and logits still agree.
+  After a fork inside a shared, partly filled block, with parent and child forced along different
+  continuations, exactly one block is copied and both match their own reference.
+- `tests/metal/test_replay_mlx.py`: the example trace on smol135 gives the same `cached_tokens`,
+  `computed_tokens` and `output_tokens` per call as the simulated runner (closed timing,
+  concurrency 1), with `simulated: false`; `generate` through the engine prints the same ids as
+  the batch-1 reference path.
+
+Seeded bugs used to check these tests have power (each made a test fail): skipping the block copy
+of copy-on-write (fork logits off by 8.87), a block hash that covers only part of a block (wrong
+cache hits, logits off by 7.76), sampled tokens handed to the wrong sequence (free run diverges),
+and a preempted request resuming one token short (a position sampled twice).
