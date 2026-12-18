@@ -8,8 +8,8 @@ with its block-table attention kernel, the runner that executes one scheduler st
 (flat-batch forward pass plus in-graph sampling), and the engine loop that joins them: continuous
 batching with chunked prefill, recompute preemption and prefix reuse on real models, used by
 `slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding and the HTTP
-server are not built yet. The only performance numbers so far are provisional micro-benchmarks,
-labelled as such below.
+server are not built yet. The only performance numbers so far are provisional: micro-benchmarks
+and one early in-process comparison with mlx-lm, labelled as such below.
 
 ## Setup
 
@@ -248,3 +248,39 @@ Seeded bugs used to check these tests have power (each made a test fail): skippi
 of copy-on-write (fork logits off by 8.87), a block hash that covers only part of a block (wrong
 cache hits, logits off by 7.76), sampled tokens handed to the wrong sequence (free run diverges),
 and a preempted request resuming one token short (a position sampled twice).
+
+## Early head-to-head against mlx-lm (provisional)
+
+`bench/inproc.py checkpoint` runs closed-loop batches through slipstream's engine and through
+mlx-lm's `BatchGenerator` (0.32.2, default batching settings), each engine in its own process,
+in the order mlx-lm, slipstream, slipstream, mlx-lm. Model: Qwen3-0.6B, bf16 weights (slipstream's
+pool is bf16 too). Every request gets a disjoint window of the wikitext-2 test split as its
+prompt, the same token ids for both engines, and decodes 64 tokens greedily with EOS ignored.
+slipstream runs with its default scheduler settings and the prefix cache off.
+
+```
+uv run python bench/inproc.py checkpoint --model qwen3-0.6b --out results/provisional/checkpoint.json
+```
+
+Decode step: median gap between consecutive steps in which every request produced a token, first
+4 gaps dropped. Batch TTFT: submission to the first token of the batch's last request. Held KV:
+slipstream's peak live blocks times bytes per block; mlx-lm's peak summed size of its KV cache
+arrays. Medians of the two repetitions (each repetition is in the JSON), from
+`results/provisional/checkpoint.json`. The machine was running other work, so all of these are
+provisional.
+
+| Shape | mlx-lm decode ms | slipstream decode ms | mlx-lm batch TTFT s | slipstream batch TTFT s | mlx-lm held KV MB | slipstream held KV MB |
+|---|---|---|---|---|---|---|
+| B1 T128 | 16.82 | 19.73 | 0.116 | 0.074 | 28.0 | 21.0 |
+| B8 T128 | 38.17 | 41.92 | 0.553 | 0.599 | 224.0 | 168.0 |
+| B8 T1024 | 50.62 | 63.78 | 4.801 | 6.050 | 1120.0 | 945.0 |
+| B8, 1x1024 + 7x128 | 42.17 | 45.44 | 4.950 | 1.189 | 1120.0 | 266.0 |
+
+What it shows, and only this: slipstream's decode step is slower than mlx-lm's at every shape
+measured, by 1.08x to 1.26x (1.26x at B8 T1024). On the ragged batch slipstream reaches the last
+first token in 1.19 s against 4.95 s; on eight 1,024-token prompts it is slower (6.05 s against
+4.80 s), since once one request decodes its chunked prefill hands out 256 prompt tokens per step.
+mlx-lm's batch cache is left-padded to the longest prompt and grows in 256-token steps, which is
+visible in its held bytes being the same on the ragged batch as on 8x1024. Measured at a 1-minute
+load average of 2.3 to 2.6; mlx-lm's numbers came out 12% to 16% slower than in an earlier
+measurement on this machine (reference values and ratios under `probe_r1_check` in the JSON).
