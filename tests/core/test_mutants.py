@@ -3,7 +3,7 @@
 import pytest
 from hypothesis import HealthCheck, Phase, settings
 from hypothesis.stateful import run_state_machine_as_test
-from mutants import ALLOCATOR_MUTANTS, SCHEDULER_MUTANTS
+from mutants import ALLOCATOR_MUTANTS, SCHEDULER_MUTANTS, SPEC_MUTANTS
 from schedsim import SimFailure, run_sim
 from test_blocks_stateful import AllocatorMachine
 
@@ -31,6 +31,10 @@ SCHEDULER_FAILURES = {
     "publish_before_commit": (SimFailure, r"^I5: seq \d+ writes block"),
     "wrong_slot_at_block_boundary": (KVIntegrityError, r"slot \d+ written twice in one step"),
     "preempted_victim_keeps_a_block": (AssertionError, REF_MISMATCH),
+}
+SPEC_K = 1  # with K = 1 the first failure is the publish check; larger K trips the index guard
+SPEC_FAILURES = {
+    "publishes_tentative_rows": (SimFailure, r"^tentative rows published: seq \d+"),
 }
 
 
@@ -64,6 +68,23 @@ def check_scheduler_mutant(name):
         with pytest.raises(error, match=pattern):
             for seed in range(SIM_SEEDS):
                 run_sim(seed)
+
+
+@pytest.mark.mutants
+@pytest.mark.parametrize("name", sorted(SPEC_MUTANTS))
+def test_spec_mutant_is_caught(name):
+    """Each seeded speculation bug must fail the O9 simulation with speculation."""
+    error, pattern = SPEC_FAILURES[name]
+    with SPEC_MUTANTS[name]():
+        with pytest.raises(error, match=pattern):
+            for seed in range(SIM_SEEDS):
+                run_sim(seed, spec_k=SPEC_K)
+
+
+@pytest.mark.mutants
+def test_spec_simulation_passes_without_mutants():
+    for seed in range(SIM_SEEDS):
+        run_sim(seed, spec_k=SPEC_K)
 
 
 @pytest.mark.mutants

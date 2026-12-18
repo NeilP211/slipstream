@@ -123,6 +123,21 @@ SCHEDULER_MUTANTS: dict[str, Callable[[], contextlib.AbstractContextManager]] = 
 }
 
 
+# speculation mutant (O9 with speculation)
+
+
+def _publish_tentative_rows(self: Scheduler, seq, written: int) -> int:
+    # bug: blocks are published through every row the step wrote, accepted or not
+    return written
+
+
+SPEC_MUTANTS: dict[str, Callable[[], contextlib.AbstractContextManager]] = {
+    "publishes_tentative_rows": lambda: _patched(
+        Scheduler, "_publish_bound", _publish_tentative_rows
+    ),
+}
+
+
 def substitute_prefix(prompt, other):
     """Return another prompt's valid, populated blocks for this lookup."""
     lookup = PrefixIndex.lookup
