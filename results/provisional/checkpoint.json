@@ -1,0 +1,1393 @@
+{
+ "provisional": true,
+ "benchmark": "checkpoint",
+ "date": "2026-12-18",
+ "command": "uv run python bench/inproc.py checkpoint --model qwen3-0.6b --out results/provisional/checkpoint.json",
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "workload": {
+  "shapes": {
+   "B1 T128": [
+    128
+   ],
+   "B8 T128": [
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128
+   ],
+   "B8 T1024": [
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024,
+    1024
+   ],
+   "B8 1x1024+7x128": [
+    1024,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128
+   ]
+  },
+  "ttft_shapes": [
+   "B8 T1024",
+   "B8 1x1024+7x128"
+  ],
+  "new_tokens": 64,
+  "warmup": {
+   "lens": [
+    128,
+    128
+   ],
+   "new_tokens": 16
+  },
+  "skip_gaps": 4,
+  "sampling": "greedy",
+  "eos": "ignored (every request runs to new_tokens)",
+  "prompts": "wikitext-2 raw test split, model tokenizer, windows 1100 tokens apart",
+  "prompts_sha256": "121464fe525512404230141e04567a2810e0d52b064c6c23d1bec974a95d6b75",
+  "order": [
+   "mlx_lm",
+   "slipstream",
+   "slipstream",
+   "mlx_lm"
+  ],
+  "seed": null
+ },
+ "environment": {
+  "static": {
+   "git_sha": "79b50d9",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797623392.567,
+   "loadavg": [
+    2.56,
+    3.29,
+    4.5
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 3480.75,
+    "free_mb": 615.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 307652132,
+    "pageouts": 3032080,
+    "swapins": 88748077,
+    "swapouts": 104050767
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797623480.286,
+   "loadavg": [
+    2.36,
+    3.06,
+    4.29
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 3480.75,
+    "free_mb": 615.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 307793801,
+    "pageouts": 3032368,
+    "swapins": 88748081,
+    "swapouts": 104050767
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "engines": {
+  "mlx_lm": {
+   "weight_dtype": "bfloat16",
+   "config": {
+    "prefill_batch_size": 8,
+    "completion_batch_size": 32,
+    "prefill_step_size": 2048,
+    "stop_tokens": null,
+    "cache_mb": 512
+   },
+   "decode_ms": {
+    "B1 T128": 16.820812481455505,
+    "B8 T128": 38.1697915145196,
+    "B8 T1024": 50.61927097267471,
+    "B8 1x1024+7x128": 42.16704145073891
+   },
+   "decode_ms_per_rep": {
+    "B1 T128": [
+     16.7523329728283,
+     16.88929199008271
+    ],
+    "B8 T128": [
+     38.34650001954287,
+     37.99308300949633
+    ],
+    "B8 T1024": [
+     50.53849995601922,
+     50.7000419893302
+    ],
+    "B8 1x1024+7x128": [
+     42.07499994663522,
+     42.2590829548426
+    ]
+   },
+   "batch_ttft_s": {
+    "B1 T128": 0.11580320849316195,
+    "B8 T128": 0.552919395500794,
+    "B8 T1024": 4.800945458526257,
+    "B8 1x1024+7x128": 4.950049500010209
+   },
+   "batch_ttft_s_per_rep": {
+    "B1 T128": [
+     0.10874945798423141,
+     0.12285695900209248
+    ],
+    "B8 T128": [
+     0.5441759580280632,
+     0.5616628329735249
+    ],
+    "B8 T1024": [
+     4.799482959031593,
+     4.802407958020922
+    ],
+    "B8 1x1024+7x128": [
+     5.07283370802179,
+     4.8272652919986285
+    ]
+   },
+   "held_kv_bytes_peak": {
+    "B1 T128": 29360128,
+    "B8 T128": 234881024,
+    "B8 T1024": 1174405120,
+    "B8 1x1024+7x128": 1174405120
+   },
+   "max_rss_bytes": 1706229760,
+   "mlx_peak_bytes": 2690385848
+  },
+  "slipstream": {
+   "weight_dtype": "bfloat16",
+   "config": {
+    "block_size": 16,
+    "max_seqs": 32,
+    "prefill_tokens_per_step": 256,
+    "prefill_tokens_idle": 1024,
+    "max_prefill_segments": 4,
+    "evict": "none",
+    "attn_mode": "kernel",
+    "kernel_max_q": 2,
+    "pool_dtype": "bfloat16",
+    "pool": "sized per shape: batch blocks plus the 2% watermark",
+    "cache_mb": 512
+   },
+   "decode_ms": {
+    "B1 T128": 19.727438018890098,
+    "B8 T128": 41.91687499405816,
+    "B8 T1024": 63.780916505493224,
+    "B8 1x1024+7x128": 45.439874986186624
+   },
+   "decode_ms_per_rep": {
+    "B1 T128": [
+     19.57516703987494,
+     19.879708997905254
+    ],
+    "B8 T128": [
+     41.48437501862645,
+     42.34937496948987
+    ],
+    "B8 T1024": [
+     63.7526250211522,
+     63.80920798983425
+    ],
+    "B8 1x1024+7x128": [
+     45.17929197754711,
+     45.70045799482614
+    ]
+   },
+   "batch_ttft_s": {
+    "B1 T128": 0.0743612294900231,
+    "B8 T128": 0.5985199794813525,
+    "B8 T1024": 6.050476895470638,
+    "B8 1x1024+7x128": 1.1891845210047904
+   },
+   "batch_ttft_s_per_rep": {
+    "B1 T128": [
+     0.07464166701538488,
+     0.07408079196466133
+    ],
+    "B8 T128": [
+     0.59893054200802,
+     0.598109416954685
+    ],
+    "B8 T1024": [
+     6.039575207978487,
+     6.061378582962789
+    ],
+    "B8 1x1024+7x128": [
+     1.1889136669924483,
+     1.1894553750171326
+    ]
+   },
+   "held_kv_bytes_peak": {
+    "B1 T128": 22020096,
+    "B8 T128": 176160768,
+    "B8 T1024": 990904320,
+    "B8 1x1024+7x128": 278921216
+   },
+   "max_rss_bytes": 1978482688,
+   "mlx_peak_bytes": 2580331108
+  }
+ },
+ "probe_r1_check": [
+  {
+   "metric": "decode_ms",
+   "shape": "B1 T128",
+   "probe": [
+    14.6,
+    15.5
+   ],
+   "probe_mean": 15.05,
+   "measured": 16.820812481455505,
+   "ratio": 1.117661958900698,
+   "within": true
+  },
+  {
+   "metric": "decode_ms",
+   "shape": "B8 T128",
+   "probe": [
+    33.7,
+    34.7
+   ],
+   "probe_mean": 34.2,
+   "measured": 38.1697915145196,
+   "ratio": 1.1160757752783508,
+   "within": true
+  },
+  {
+   "metric": "decode_ms",
+   "shape": "B8 T1024",
+   "probe": [
+    43.8,
+    46.1
+   ],
+   "probe_mean": 44.95,
+   "measured": 50.61927097267471,
+   "ratio": 1.1261239371006608,
+   "within": true
+  },
+  {
+   "metric": "decode_ms",
+   "shape": "B8 1x1024+7x128",
+   "probe": [
+    36.9,
+    37.7
+   ],
+   "probe_mean": 37.3,
+   "measured": 42.16704145073891,
+   "ratio": 1.130483685006405,
+   "within": true
+  },
+  {
+   "metric": "batch_ttft_s",
+   "shape": "B8 T1024",
+   "probe": [
+    4.15,
+    4.2
+   ],
+   "probe_mean": 4.175000000000001,
+   "measured": 4.800945458526257,
+   "ratio": 1.1499270559344328,
+   "within": true
+  },
+  {
+   "metric": "batch_ttft_s",
+   "shape": "B8 1x1024+7x128",
+   "probe": [
+    4.26,
+    4.24
+   ],
+   "probe_mean": 4.25,
+   "measured": 4.950049500010209,
+   "ratio": 1.164717529414167,
+   "within": true
+  }
+ ],
+ "k4": {
+  "decode_shape": "B8 T1024",
+  "decode_ms_slipstream": 63.780916505493224,
+  "decode_ms_mlx_lm": 50.61927097267471,
+  "decode_ratio": 1.260012546208408,
+  "decode_limit": 1.3,
+  "decode_trips": false,
+  "ttft_shape": "B8 1x1024+7x128",
+  "ttft_s_slipstream": 1.1891845210047904,
+  "ttft_s_mlx_lm": 4.950049500010209,
+  "ttft_ratio": 0.24023689480324142,
+  "ttft_trips": false,
+  "c1_unlikely": false
+ },
+ "memory": {
+  "limit_bytes": 3221225472,
+  "max_process_bytes": 2690385848,
+  "under_limit": true
+ },
+ "runs": [
+  {
+   "engine": "mlx_lm",
+   "model": "qwen3-0.6b",
+   "weight_dtype": "bfloat16",
+   "config": {
+    "prefill_batch_size": 8,
+    "completion_batch_size": 32,
+    "prefill_step_size": 2048,
+    "stop_tokens": null,
+    "cache_mb": 512
+   },
+   "load_s": 1.7518582500051707,
+   "kv_bytes_per_token": 114688,
+   "prompts_sha256": "121464fe525512404230141e04567a2810e0d52b064c6c23d1bec974a95d6b75",
+   "shapes": {
+    "B1 T128": {
+     "lens": [
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 16.7523329728283,
+      "min_ms": 15.7504589878954,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 0.10874945798423141,
+      "per_request_s": [
+       0.10874945798423141
+      ]
+     },
+     "held_kv_bytes_peak": 29360128,
+     "needed_kv_bytes_max": 22020096,
+     "output_tokens": [
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1386365605,
+     "wall_s": 1.160372041980736
+    },
+    "B8 T128": {
+     "lens": [
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 38.34650001954287,
+      "min_ms": 36.62208403693512,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 0.5441759580280632,
+      "per_request_s": [
+       0.5441759580280632,
+       0.5441759580280632,
+       0.5441759580280632,
+       0.5441759580280632,
+       0.5441759580280632,
+       0.5441759580280632,
+       0.5441759580280632,
+       0.5441759580280632
+      ]
+     },
+     "held_kv_bytes_peak": 234881024,
+     "needed_kv_bytes_max": 176160768,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1864046472,
+     "wall_s": 2.9522899169824086
+    },
+    "B8 T1024": {
+     "lens": [
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 50.53849995601922,
+      "min_ms": 48.41441701864824,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 4.799482959031593,
+      "per_request_s": [
+       4.799482959031593,
+       4.799482959031593,
+       4.799482959031593,
+       4.799482959031593,
+       4.799482959031593,
+       4.799482959031593,
+       4.799482959031593,
+       4.799482959031593
+      ]
+     },
+     "held_kv_bytes_peak": 1174405120,
+     "needed_kv_bytes_max": 998244352,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2690385848,
+     "wall_s": 7.982550542044919
+    },
+    "B8 1x1024+7x128": {
+     "lens": [
+      1024,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 42.07499994663522,
+      "min_ms": 40.254499996080995,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 5.07283370802179,
+      "per_request_s": [
+       5.07283370802179,
+       5.07283370802179,
+       5.07283370802179,
+       5.07283370802179,
+       5.07283370802179,
+       5.07283370802179,
+       5.07283370802179,
+       5.07283370802179
+      ]
+     },
+     "held_kv_bytes_peak": 1174405120,
+     "needed_kv_bytes_max": 278921216,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2690344380,
+     "wall_s": 7.699002458015457
+    }
+   },
+   "process": {
+    "max_rss_bytes": 1672675328,
+    "mlx_peak_bytes_last_shape": 2690344380
+   },
+   "env_before": {
+    "time_unix": 1797623392.808,
+    "loadavg": [
+     2.56,
+     3.29,
+     4.5
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307652339,
+     "pageouts": 3032080,
+     "swapins": 88748077,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   },
+   "env_after": {
+    "time_unix": 1797623415.88,
+    "loadavg": [
+     2.58,
+     3.25,
+     4.45
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307686640,
+     "pageouts": 3032203,
+     "swapins": 88748081,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   }
+  },
+  {
+   "engine": "slipstream",
+   "model": "qwen3-0.6b",
+   "weight_dtype": "bfloat16",
+   "config": {
+    "block_size": 16,
+    "max_seqs": 32,
+    "prefill_tokens_per_step": 256,
+    "prefill_tokens_idle": 1024,
+    "max_prefill_segments": 4,
+    "evict": "none",
+    "attn_mode": "kernel",
+    "kernel_max_q": 2,
+    "pool_dtype": "bfloat16",
+    "pool": "sized per shape: batch blocks plus the 2% watermark",
+    "cache_mb": 512
+   },
+   "load_s": 0.4604814579943195,
+   "kv_bytes_per_token": 114688,
+   "prompts_sha256": "121464fe525512404230141e04567a2810e0d52b064c6c23d1bec974a95d6b75",
+   "shapes": {
+    "B1 T128": {
+     "lens": [
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 19.57516703987494,
+      "min_ms": 18.48004199564457,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 0.07464166701538488,
+      "per_request_s": [
+       0.07464166701538488
+      ]
+     },
+     "held_kv_bytes_peak": 22020096,
+     "needed_kv_bytes_max": 22020096,
+     "output_tokens": [
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1320153488,
+     "wall_s": 1.311652457981836,
+     "peak_live_blocks": 12,
+     "pool_blocks": 14,
+     "steps": 64
+    },
+    "B8 T128": {
+     "lens": [
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 41.48437501862645,
+      "min_ms": 39.74841703893617,
+      "steps": 57
+     },
+     "ttft": {
+      "batch_s": 0.59893054200802,
+      "per_request_s": [
+       0.26041716698091477,
+       0.26041716698091477,
+       0.26041716698091477,
+       0.26041716698091477,
+       0.4303322500200011,
+       0.4303322500200011,
+       0.59893054200802,
+       0.59893054200802
+      ]
+     },
+     "held_kv_bytes_peak": 176160768,
+     "needed_kv_bytes_max": 176160768,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1517944740,
+     "wall_s": 3.214589959010482,
+     "peak_live_blocks": 96,
+     "pool_blocks": 106,
+     "steps": 66
+    },
+    "B8 T1024": {
+     "lens": [
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 63.7526250211522,
+      "min_ms": 62.78174999170005,
+      "steps": 31
+     },
+     "ttft": {
+      "batch_s": 6.039575207978487,
+      "per_request_s": [
+       0.5556762079941109,
+       1.2871494999853894,
+       2.04476199997589,
+       2.8194201659644023,
+       3.6013039579847828,
+       4.3992976659792475,
+       5.213213540962897,
+       6.039575207978487
+      ]
+     },
+     "held_kv_bytes_peak": 990904320,
+     "needed_kv_bytes_max": 998244352,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2580331108,
+     "wall_s": 9.616723707993515,
+     "peak_live_blocks": 540,
+     "pool_blocks": 563,
+     "steps": 92
+    },
+    "B8 1x1024+7x128": {
+     "lens": [
+      1024,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 45.17929197754711,
+      "min_ms": 43.3942920062691,
+      "steps": 55
+     },
+     "ttft": {
+      "batch_s": 1.1889136669924483,
+      "per_request_s": [
+       0.5609828340238892,
+       0.7319794590002857,
+       0.7319794590002857,
+       0.9047098340233788,
+       0.9047098340233788,
+       1.0781219589989632,
+       1.0781219589989632,
+       1.1889136669924483
+      ]
+     },
+     "held_kv_bytes_peak": 278921216,
+     "needed_kv_bytes_max": 278921216,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2004008592,
+     "wall_s": 4.003747250011656,
+     "peak_live_blocks": 152,
+     "pool_blocks": 163,
+     "steps": 68
+    }
+   },
+   "process": {
+    "max_rss_bytes": 1960804352,
+    "mlx_peak_bytes_last_shape": 2004008592
+   },
+   "env_before": {
+    "time_unix": 1797623416.225,
+    "loadavg": [
+     2.58,
+     3.25,
+     4.45
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307686671,
+     "pageouts": 3032203,
+     "swapins": 88748081,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   },
+   "env_after": {
+    "time_unix": 1797623436.27,
+    "loadavg": [
+     2.51,
+     3.2,
+     4.4
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307728962,
+     "pageouts": 3032286,
+     "swapins": 88748081,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   }
+  },
+  {
+   "engine": "slipstream",
+   "model": "qwen3-0.6b",
+   "weight_dtype": "bfloat16",
+   "config": {
+    "block_size": 16,
+    "max_seqs": 32,
+    "prefill_tokens_per_step": 256,
+    "prefill_tokens_idle": 1024,
+    "max_prefill_segments": 4,
+    "evict": "none",
+    "attn_mode": "kernel",
+    "kernel_max_q": 2,
+    "pool_dtype": "bfloat16",
+    "pool": "sized per shape: batch blocks plus the 2% watermark",
+    "cache_mb": 512
+   },
+   "load_s": 0.35120883298804983,
+   "kv_bytes_per_token": 114688,
+   "prompts_sha256": "121464fe525512404230141e04567a2810e0d52b064c6c23d1bec974a95d6b75",
+   "shapes": {
+    "B1 T128": {
+     "lens": [
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 19.879708997905254,
+      "min_ms": 18.58820900088176,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 0.07408079196466133,
+      "per_request_s": [
+       0.07408079196466133
+      ]
+     },
+     "held_kv_bytes_peak": 22020096,
+     "needed_kv_bytes_max": 22020096,
+     "output_tokens": [
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1320153488,
+     "wall_s": 1.3223904590122402,
+     "peak_live_blocks": 12,
+     "pool_blocks": 14,
+     "steps": 64
+    },
+    "B8 T128": {
+     "lens": [
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 42.34937496948987,
+      "min_ms": 39.51154195237905,
+      "steps": 57
+     },
+     "ttft": {
+      "batch_s": 0.598109416954685,
+      "per_request_s": [
+       0.2596252089715563,
+       0.2596252089715563,
+       0.2596252089715563,
+       0.2596252089715563,
+       0.42891333397710696,
+       0.42891333397710696,
+       0.598109416954685,
+       0.598109416954685
+      ]
+     },
+     "held_kv_bytes_peak": 176160768,
+     "needed_kv_bytes_max": 176160768,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1517944740,
+     "wall_s": 3.2554698339663446,
+     "peak_live_blocks": 96,
+     "pool_blocks": 106,
+     "steps": 66
+    },
+    "B8 T1024": {
+     "lens": [
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 63.80920798983425,
+      "min_ms": 62.68012500368059,
+      "steps": 31
+     },
+     "ttft": {
+      "batch_s": 6.061378582962789,
+      "per_request_s": [
+       0.55205462500453,
+       1.292687291977927,
+       2.0641431669937447,
+       2.834853916952852,
+       3.618240916985087,
+       4.419314041966572,
+       5.232729749986902,
+       6.061378582962789
+      ]
+     },
+     "held_kv_bytes_peak": 990904320,
+     "needed_kv_bytes_max": 998244352,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2580331108,
+     "wall_s": 9.720437916985247,
+     "peak_live_blocks": 540,
+     "pool_blocks": 563,
+     "steps": 92
+    },
+    "B8 1x1024+7x128": {
+     "lens": [
+      1024,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 45.70045799482614,
+      "min_ms": 44.325249968096614,
+      "steps": 55
+     },
+     "ttft": {
+      "batch_s": 1.1894553750171326,
+      "per_request_s": [
+       0.5631173750152811,
+       0.7345388340181671,
+       0.7345388340181671,
+       0.9042132920003496,
+       0.9042132920003496,
+       1.0773620840045623,
+       1.0773620840045623,
+       1.1894553750171326
+      ]
+     },
+     "held_kv_bytes_peak": 278921216,
+     "needed_kv_bytes_max": 278921216,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2004008592,
+     "wall_s": 4.036794000014197,
+     "peak_live_blocks": 152,
+     "pool_blocks": 163,
+     "steps": 68
+    }
+   },
+   "process": {
+    "max_rss_bytes": 1978482688,
+    "mlx_peak_bytes_last_shape": 2004008592
+   },
+   "env_before": {
+    "time_unix": 1797623436.607,
+    "loadavg": [
+     2.51,
+     3.2,
+     4.4
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307728988,
+     "pageouts": 3032286,
+     "swapins": 88748081,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   },
+   "env_after": {
+    "time_unix": 1797623456.814,
+    "loadavg": [
+     2.33,
+     3.12,
+     4.34
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307737126,
+     "pageouts": 3032304,
+     "swapins": 88748081,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   }
+  },
+  {
+   "engine": "mlx_lm",
+   "model": "qwen3-0.6b",
+   "weight_dtype": "bfloat16",
+   "config": {
+    "prefill_batch_size": 8,
+    "completion_batch_size": 32,
+    "prefill_step_size": 2048,
+    "stop_tokens": null,
+    "cache_mb": 512
+   },
+   "load_s": 1.8194178749690764,
+   "kv_bytes_per_token": 114688,
+   "prompts_sha256": "121464fe525512404230141e04567a2810e0d52b064c6c23d1bec974a95d6b75",
+   "shapes": {
+    "B1 T128": {
+     "lens": [
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 16.88929199008271,
+      "min_ms": 15.207249962259084,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 0.12285695900209248,
+      "per_request_s": [
+       0.12285695900209248
+      ]
+     },
+     "held_kv_bytes_peak": 29360128,
+     "needed_kv_bytes_max": 22020096,
+     "output_tokens": [
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1386365605,
+     "wall_s": 1.1881849999772385
+    },
+    "B8 T128": {
+     "lens": [
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 37.99308300949633,
+      "min_ms": 36.22579202055931,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 0.5616628329735249,
+      "per_request_s": [
+       0.5616628329735249,
+       0.5616628329735249,
+       0.5616628329735249,
+       0.5616628329735249,
+       0.5616628329735249,
+       0.5616628329735249,
+       0.5616628329735249,
+       0.5616628329735249
+      ]
+     },
+     "held_kv_bytes_peak": 234881024,
+     "needed_kv_bytes_max": 176160768,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 1864046472,
+     "wall_s": 2.947340999962762
+    },
+    "B8 T1024": {
+     "lens": [
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024,
+      1024
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 50.7000419893302,
+      "min_ms": 48.57366700889543,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 4.802407958020922,
+      "per_request_s": [
+       4.802407958020922,
+       4.802407958020922,
+       4.802407958020922,
+       4.802407958020922,
+       4.802407958020922,
+       4.802407958020922,
+       4.802407958020922,
+       4.802407958020922
+      ]
+     },
+     "held_kv_bytes_peak": 1174405120,
+     "needed_kv_bytes_max": 998244352,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2665056200,
+     "wall_s": 7.981049125024583
+    },
+    "B8 1x1024+7x128": {
+     "lens": [
+      1024,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128,
+      128
+     ],
+     "new_tokens": 64,
+     "decode": {
+      "median_ms": 42.2590829548426,
+      "min_ms": 40.111291978973895,
+      "steps": 59
+     },
+     "ttft": {
+      "batch_s": 4.8272652919986285,
+      "per_request_s": [
+       4.8272652919986285,
+       4.8272652919986285,
+       4.8272652919986285,
+       4.8272652919986285,
+       4.8272652919986285,
+       4.8272652919986285,
+       4.8272652919986285,
+       4.8272652919986285
+      ]
+     },
+     "held_kv_bytes_peak": 1174405120,
+     "needed_kv_bytes_max": 278921216,
+     "output_tokens": [
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64
+     ],
+     "full_length": true,
+     "mlx_peak_bytes": 2690327992,
+     "wall_s": 7.457464584033005
+    }
+   },
+   "process": {
+    "max_rss_bytes": 1706229760,
+    "mlx_peak_bytes_last_shape": 2690327992
+   },
+   "env_before": {
+    "time_unix": 1797623457.124,
+    "loadavg": [
+     2.33,
+     3.12,
+     4.34
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307737147,
+     "pageouts": 3032304,
+     "swapins": 88748081,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   },
+   "env_after": {
+    "time_unix": 1797623480.123,
+    "loadavg": [
+     2.36,
+     3.06,
+     4.29
+    ],
+    "swap": {
+     "total_mb": 4096.0,
+     "used_mb": 3480.75,
+     "free_mb": 615.25
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 307793786,
+     "pageouts": 3032368,
+     "swapins": 88748081,
+     "swapouts": 104050767
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   }
+  }
+ ]
+}
