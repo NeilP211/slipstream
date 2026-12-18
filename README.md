@@ -7,8 +7,9 @@ Qwen3) checked against mlx-lm, the block allocator, prefix index and scheduler, 
 with its block-table attention kernel, the runner that executes one scheduler step on the pool
 (flat-batch forward pass plus in-graph sampling), and the engine loop that joins them: continuous
 batching with chunked prefill, recompute preemption and prefix reuse on real models, used by
-`slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding and the HTTP
-server are not built yet. The only performance numbers so far are provisional: micro-benchmarks
+`slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding is scheduled and
+checked in simulation (draft steps, verify rows, acceptance, two KV lengths per sequence); its
+MLX side (two KV pools, in-graph acceptance) and the HTTP server are not built yet. The only performance numbers so far are provisional: micro-benchmarks
 and one early in-process comparison with mlx-lm, labelled as such below.
 
 ## Setup
@@ -248,6 +249,43 @@ Seeded bugs used to check these tests have power (each made a test fail): skippi
 of copy-on-write (fork logits off by 8.87), a block hash that covers only part of a block (wrong
 cache hits, logits off by 7.76), sampled tokens handed to the wrong sequence (free run diverges),
 and a preempted request resuming one token short (a position sampled twice).
+
+## Speculative decoding: scheduling and simulation
+
+With a draft model, every sequence has two KV spaces, target and draft, that share one block
+table, so sharing, eviction, copy-on-write and preemption apply to both at once. Each engine step
+is one iteration (`scheduler.plan_spec`, `spec.SpecController.execute`,
+`scheduler.commit_spec`). For a sequence with pending token `x` at position `L`, the draft runs
+`K` steps batched over all speculating sequences and proposes `d_1 .. d_K`, the target scores
+`[x, d_1 .. d_K]` in one step next to the iteration's prefill chunks, and the rejection rule
+(arXiv 2211.17192 and 2302.01318; the numpy reference is `core/specmath.py`) accepts `a`
+drafts and draws one more token. Randomness is keyed by (seed, position, stream), so the output of
+a request does not depend on what else is in the batch.
+
+The target then holds `L + a + 1` committed positions and the draft `min(L + a + 1, L + K)`: after
+a fully accepted iteration the draft is one position behind and its next first step has two rows.
+Rows past those lengths are tentative; a block is published to the prefix cache only when all of
+its rows are committed in both spaces, and copy-on-write copies each space up to its own length.
+A preempted sequence that already has output resumes by prefilling every token except the pending
+one, then speculates from the same position. Under teacher forcing the drafts are the recorded
+tokens, so a forced request commits up to `K + 1` tokens per iteration.
+
+The simulator runs this with two toy runners (`core/fake.py`): the draft model is the toy target
+plus seeded noise. Checks, all in `tests/core` (they also run on Linux CI):
+
+- `test_spec_sim.py` (O9 with speculation): 200 random workloads for each of K = 1, 4 and 7, with
+  tiny pools, preemptions (also while the draft is one behind), cancels, forks, shared prefixes,
+  EOS and teacher forcing. Both runners check that every KV position a row reads resolves through
+  the table to the right record, the harness checks the allocator invariants and that no write
+  lands in a shared or published block after every step, and every output must equal the same
+  request run alone through the reference iteration (`spec_expected`). Greedy speculation equals
+  plain greedy decoding for every draft noise level tried.
+- The same file runs 100,000 sampled requests (vocabulary 12, temperature 1, K = 1) through the
+  scheduler and controller and tests output tokens 2 to 4, which are produced by speculative
+  iterations including catch-up ones, against the exact joint distribution of the target alone:
+  chi-square p = 0.61 on 989 pooled bins. The same test with a wrong acceptance rule (after a
+  rejection, draw from `p` instead of the residual) gives p = 0 on 20,000 requests.
+- `test_mutants.py`: a seeded bug that publishes blocks holding tentative rows is caught.
 
 ## Early head-to-head against mlx-lm (provisional)
 
