@@ -162,7 +162,9 @@ class BlockAllocator:
         """Make every slot from the committed length up to `end` writable by `seq`: extend the
         table and replace shared or published blocks by private copies. All or nothing:
         returns None, changing nothing, if the pool cannot supply the blocks. Otherwise
-        returns the block copies to run before the step writes."""
+        returns the block copies to run before the step writes. A copy covers the slots that
+        hold target KV (below `len_t`); with a draft space one behind, the caller trims the
+        draft pool's copy to `len_d`."""
         bs = self.block_size
         if end <= seq.committed():
             return []
@@ -178,7 +180,7 @@ class BlockAllocator:
                 continue
             new = self.alloc()
             assert new is not None
-            filled = min(bs, start - i * bs)
+            filled = min(bs, seq.len_t - i * bs)
             if filled > 0:
                 copies.append((old, new, filled))
             seq.table[i] = new
@@ -206,8 +208,9 @@ class BlockAllocator:
         return done
 
     def fork(self, seq: SeqState, new_id: int) -> SeqState:
-        """A sibling sharing every block of `seq` that holds committed positions."""
-        nb = -(-seq.committed() // self.block_size)
+        """A sibling sharing every block of `seq` that holds committed positions in some KV
+        space (the target can be one position ahead of the draft)."""
+        nb = -(-seq.len_t // self.block_size)
         table = seq.table[:nb]
         for b in table:
             self.incref(b)
