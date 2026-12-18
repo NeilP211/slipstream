@@ -234,8 +234,9 @@ position compared; gate as above: max abs logit diff 1e-3, argmax equal outside 
   the prefix cache on matches the reference continuation on 12 of 12 requests.
 - `tests/metal/test_prefix_cached.py` (O4): 9 requests sharing a 100-token prefix, one of them a
   second turn that reuses blocks its first turn filled while decoding. With the cache on,
-  requests hit 96 and 128 tokens; with it off, 0; cached and uncached logits differ by at most 8.54e-5. Under eviction
-  pressure (at most 3 cached blocks, or a 16-block pool) hits are partial and logits still agree.
+  requests hit 96 and 128 tokens; with it off, 0; cached and uncached logits differ by at most
+  8.54e-5. Under eviction pressure (at most 3 cached blocks, or a 16-block pool) hits are
+  partial and logits still agree.
   After a fork inside a shared, partly filled block, with parent and child forced along different
   continuations, exactly one block is copied and both match their own reference.
 - `tests/metal/test_replay_mlx.py`: the example trace on smol135 gives the same `cached_tokens`,
