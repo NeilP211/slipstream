@@ -4,9 +4,11 @@ A small LLM inference engine written on MLX: its own forward pass over standard 
 checkpoints, a paged KV cache, continuous batching, prefix caching and speculative decoding.
 Work in progress. What exists today: model fetch, a batch-1 reference forward pass (SmolLM2,
 Qwen3) checked against mlx-lm, greedy generation, the block allocator, prefix index and scheduler
-(simulated only), and the paged KV pool with its block-table attention kernel. The pool and kernel
-are not wired into the forward pass yet. The only performance numbers so far are provisional
-micro-benchmarks, labelled as such below.
+(simulated only), the paged KV pool with its block-table attention kernel, and the runner that
+executes one scheduler step on the pool (flat-batch forward pass plus in-graph sampling). The
+scheduler does not drive the runner yet, so `slipstream generate` still uses the batch-1 reference
+path. The only performance numbers so far are provisional micro-benchmarks, labelled as such
+below.
 
 ## Setup
 
@@ -151,3 +153,49 @@ and 2 for a bfloat16 pool (`default_kernel_max_q` in attention.py).
 ```
 uv run python bench/micro/paged_attn.py --out results/provisional/paged_attn.json
 ```
+
+## Flat-batch forward pass and runner
+
+`backend_mlx/runner.py` turns one step plan (a list of segments: rows of one sequence at
+consecutive positions, with that sequence's block table) into one lazy graph and one `mx.eval`.
+All rows of all sequences are packed into a single `[N, hidden]` array, so every linear layer runs
+once per step and nothing is padded. In each layer the rows' K and V are scattered into the pool
+first, then each row reads its context back through one of three paths:
+
+| Rows | Path |
+|---|---|
+| one row per sequence (decode) | block-table kernel, one query row |
+| 2 to `kernel_max_q` rows per sequence (verify) | the same kernel with a per-sequence row count |
+| more rows than that per sequence | batched gather plus fused SDPA with a mask |
+| prefill segments | per-segment gather plus fused SDPA with a causal mask |
+
+`attn_mode="gather"` sends the first two rows of the table to the batched gather as well (the
+ablation). Logits are computed only for sampled rows. Sampling runs in the same graph
+(`backend_mlx/sampling.py`): softmax at the row's temperature, top-k then top-p, and the token is
+read off the cumulative distribution at a uniform that depends only on the request's seed and the
+token's position, so a request's tokens do not depend on what else is in the batch. A plan is
+validated before anything is written (the kernels do no bounds checks).
+
+Checks, all in float32 on a pool whose slots start as NaN and whose blocks come from a shuffled
+free list:
+
+- `tests/metal/test_paged_vs_contiguous.py`: the 8 wikitext prompts (1,792 positions), fed as
+  uneven prefill chunks, one-row decode steps and 2 to 6 row verify segments with staggered
+  starts, against the same sequences run alone through the contiguous reference. smol135 and
+  smol360, kernel and gather modes, block sizes 4, 16 and 64. Largest logit difference:
+  1.24e-4 (smol135) and 2.99e-4 (smol360), gate 1e-3; one position is a near-tie (reference top-2
+  margin under 2e-3) and no argmax differs; the 16-token greedy continuation matches on 8 of 8
+  prompts in every configuration.
+- `tests/metal/test_flat_batch.py`: one plan mixing 3 decode rows, a 3-row verify segment and 2
+  prefill segments; every sampled row is within 5.9e-5 of the same row run alone (gate 1e-3).
+- `tests/metal/test_sampling.py`: 100,000 draws over a 50-token distribution pass a chi-square
+  test against the exact distribution (p = 0.50 at T 1.0, p = 0.32 at T 0.7) and fail it against
+  a temperature 10% lower (the control); 1,515 rows with mixed temperature, top-k and top-p
+  settings pick the same token as a float64 reference; four requests on smol135 give the same 24
+  tokens alone and inside a batch.
+- `tests/metal/test_pool_inplace.py`: with the runner in the loop the pool is still written in
+  place. Peak minus active memory over 40 decode steps on a 1 GB pool stays under 4 MB (gate 64),
+  and holding a stale reader of one pool array on purpose raises it to 257 MB.
+
+Not measured yet: speed of a full step against mlx-lm, and correctness gates in bf16 for the
+paged path (the checks above are float32).
