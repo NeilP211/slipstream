@@ -160,18 +160,23 @@ def generate_greedy(target: LM, ctx: Sequence[int], n: int) -> tuple[int, ...]:
     return cur[len(ctx):]
 
 
+def spec_iteration_greedy(target: LM, draft: LM, ctx: tuple[int, ...], k: int) -> list[int]:
+    """One greedy iteration after `ctx`: greedy drafts, `accept_greedy` on the target rows."""
+    drafts: list[int] = []
+    for _ in range(k):
+        drafts.append(int(np.argmax(draft(ctx + tuple(drafts)))))
+    p = np.stack([target(ctx + tuple(drafts[:i])) for i in range(k + 1)])
+    a, nxt = accept_greedy(p, drafts)
+    return drafts[:a] + [nxt]
+
+
 def generate_spec_greedy(target: LM, draft: LM, ctx: Sequence[int], n: int,
                          k: int) -> tuple[int, ...]:
     """Greedy speculation: greedy drafts, `accept_greedy` on the target rows."""
     cur = tuple(ctx)
     out: list[int] = []
     while len(out) < n:
-        drafts: list[int] = []
-        for _ in range(k):
-            drafts.append(int(np.argmax(draft(cur + tuple(drafts)))))
-        p = np.stack([target(cur + tuple(drafts[:i])) for i in range(k + 1)])
-        a, nxt = accept_greedy(p, drafts)
-        toks = drafts[:a] + [nxt]
+        toks = spec_iteration_greedy(target, draft, cur, k)
         out.extend(toks)
         cur = cur + tuple(toks)
     return tuple(out[:n])
