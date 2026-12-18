@@ -1,17 +1,33 @@
 """Forward pass on a flat token batch `[N, hidden]` for Llama-family models.
 
-This milestone runs batch 1 over `ContiguousKV`. Rows are positions of one sequence; RoPE
-takes a per-row position array so the same code serves packed multi-sequence batches later.
+Every row is one token of some sequence, with its own position. All linear layers run once on
+the flat array, so nothing is padded. Two entry points share the same projections and MLP:
+
+- `Model.forward` / `Model.extend`: one sequence over `ContiguousKV` (the reference).
+- `Model.step`: rows of many sequences over the paged pool. The rows' K and V are scattered into
+  the pool first, then each row group reads its context back through one of three attention
+  paths (`TableGroup` by the block-table kernel or the batched gather, `PrefillGroup` by a
+  per-segment gather with a causal mask). The caller packs the rows group by group and ends the
+  step with one eval of the outputs and the pool arrays.
+
 Logits are computed only for the rows asked for.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from functools import partial
 
 import mlx.core as mx
 
-from slipstream.backend_mlx.attention import ContiguousKV, contiguous_attention
+from slipstream.backend_mlx.attention import (
+    ContiguousKV,
+    contiguous_attention,
+    gather_attention,
+    paged_attention,
+    prefill_attention,
+)
+from slipstream.backend_mlx.kvpool import KVPool
 from slipstream.backend_mlx.weights import ModelConfig
 
 
@@ -29,6 +45,32 @@ def _linear(x: mx.array, w: mx.array, b: mx.array | None = None) -> mx.array:
     if b is None:
         return x @ w.T
     return mx.addmm(b, x, w.T)
+
+
+@dataclass(frozen=True, slots=True)
+class TableGroup:
+    """Consecutive flat rows that are the last `qlens[b]` positions of B sequences, packed
+    sequence by sequence, and attend through their block tables (kernel or batched gather)."""
+
+    rows: int  # sum of qlens
+    qn: int  # largest qlens
+    table: mx.array  # [B, cmax] int32
+    lens: mx.array  # [B] int32, context length counting the query rows
+    qlens: mx.array  # [B] int32
+    gather: bool  # batched gather instead of the kernel
+    # Ragged groups only (some qlens below qn): `pad` [B, qn] maps a padded cell to a row of the
+    # group (cells past qlens repeat the sequence's last row), `unpad` [rows] maps back.
+    pad: mx.array | None = None
+    unpad: mx.array | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PrefillGroup:
+    """Consecutive flat rows that are positions start .. start + rows - 1 of one sequence."""
+
+    rows: int
+    table: mx.array  # [nblocks] int32, covering [0, start + rows)
+    start: int
 
 
 class Model:
@@ -67,39 +109,110 @@ class Model:
             x = x[-1:]
         else:
             x = mx.take(x, logit_rows, axis=0)
+        return self.logits(x)
+
+    def _qkv(self, L: dict, x: mx.array, pos: mx.array) -> tuple[mx.array, mx.array, mx.array]:
+        """Pre-norm, projections, per-head norm (Qwen3) and RoPE for N rows.
+        Returns q [N, HQ, D] and k, v [N, n_kv, D]."""
+        c = self.cfg
+        n = x.shape[0]
+        eps = c.rms_norm_eps
+        h = mx.fast.rms_norm(x, L["input_layernorm.weight"], eps)
+        q = _linear(h, L["self_attn.q_proj.weight"], L.get("self_attn.q_proj.bias"))
+        k = _linear(h, L["self_attn.k_proj.weight"], L.get("self_attn.k_proj.bias"))
+        v = _linear(h, L["self_attn.v_proj.weight"], L.get("self_attn.v_proj.bias"))
+        q = q.reshape(n, c.n_heads, c.head_dim)
+        k = k.reshape(n, c.n_kv_heads, c.head_dim)
+        v = v.reshape(n, c.n_kv_heads, c.head_dim)
+        if c.qk_norm:
+            q = mx.fast.rms_norm(q, L["self_attn.q_norm.weight"], eps)
+            k = mx.fast.rms_norm(k, L["self_attn.k_norm.weight"], eps)
+        return self._rope(q, pos), self._rope(k, pos), v
+
+    def _residual(self, L: dict, x: mx.array, o: mx.array) -> mx.array:
+        """Add the attention output o [N, HQ * D] and the MLP to the stream."""
+        x = x + _linear(o, L["self_attn.o_proj.weight"])
+        h = mx.fast.rms_norm(x, L["post_attention_layernorm.weight"], self.cfg.rms_norm_eps)
+        g = _linear(h, L["mlp.gate_proj.weight"])
+        u = _linear(h, L["mlp.up_proj.weight"])
+        return x + _linear(_swiglu(g, u), L["mlp.down_proj.weight"])
+
+    def logits(self, x: mx.array) -> mx.array:
+        """Final norm and output head for hidden rows x [R, hidden]. Returns float32 [R, V]."""
         x = mx.fast.rms_norm(x, self.norm, self.cfg.rms_norm_eps)
         return _linear(x, self.head).astype(mx.float32)
 
     def extend(self, tokens: mx.array, kv: ContiguousKV) -> mx.array:
         """Run the layers over the next N positions, appending their K and V to `kv`.
         Returns the final hidden states [N, hidden] before the last norm."""
-        c = self.cfg
         n = tokens.shape[0]
         pos = mx.arange(kv.length, kv.length + n, dtype=mx.int32)
-        eps = c.rms_norm_eps
         x = self.embed[tokens]
         for i, L in enumerate(self.layers):
-            h = mx.fast.rms_norm(x, L["input_layernorm.weight"], eps)
-            q = _linear(h, L["self_attn.q_proj.weight"], L.get("self_attn.q_proj.bias"))
-            k = _linear(h, L["self_attn.k_proj.weight"], L.get("self_attn.k_proj.bias"))
-            v = _linear(h, L["self_attn.v_proj.weight"], L.get("self_attn.v_proj.bias"))
-            q = q.reshape(n, c.n_heads, c.head_dim)
-            k = k.reshape(n, c.n_kv_heads, c.head_dim)
-            v = v.reshape(n, c.n_kv_heads, c.head_dim)
-            if c.qk_norm:
-                q = mx.fast.rms_norm(q, L["self_attn.q_norm.weight"], eps)
-                k = mx.fast.rms_norm(k, L["self_attn.k_norm.weight"], eps)
-            q = self._rope(q, pos)
-            k = self._rope(k, pos)
+            q, k, v = self._qkv(L, x, pos)
             K, V = kv.append(i, k, v)
-            o = contiguous_attention(q, K, V, self.scale)
-            x = x + _linear(o, L["self_attn.o_proj.weight"])
-            h = mx.fast.rms_norm(x, L["post_attention_layernorm.weight"], eps)
-            g = _linear(h, L["mlp.gate_proj.weight"])
-            u = _linear(h, L["mlp.up_proj.weight"])
-            x = x + _linear(_swiglu(g, u), L["mlp.down_proj.weight"])
+            x = self._residual(L, x, contiguous_attention(q, K, V, self.scale))
         kv.advance(n)
         return x
+
+    def step(
+        self,
+        tokens: mx.array,
+        pos: mx.array,
+        slots: mx.array,
+        pool: KVPool,
+        groups: list[TableGroup | PrefillGroup],
+        logit_rows: mx.array | None = None,
+        *,
+        span: int = 4,
+    ) -> mx.array | None:
+        """One step on the paged pool, built lazily.
+
+        tokens, pos, slots: [N] int32, one entry per row: input token, position in its
+        sequence, and the pool slot that position owns. Slots must be unique.
+        groups: the attention path of every row; the groups' row counts add up to N and the
+        rows are packed in group order.
+        logit_rows: flat rows to compute logits for (None: no logits).
+
+        Every layer scatters all N rows into the pool before any row reads, so a row sees the
+        rows of its own segment through the pool. Returns float32 logits [R, V] or None. The
+        caller must evaluate the result together with `pool.arrays()`, once, and keep nothing
+        else derived from the pool."""
+        c = self.cfg
+        n = tokens.shape[0]
+        if sum(g.rows for g in groups) != n:
+            raise ValueError("attention groups do not cover the rows")
+        bs = pool.block_size
+        x = self.embed[tokens]
+        for i, L in enumerate(self.layers):
+            q, k, v = self._qkv(L, x, pos)
+            pool.write(i, slots, k, v)
+            kp, vp = pool.k(i), pool.v(i)
+            outs = []
+            r = 0
+            for g in groups:
+                qg = q[r : r + g.rows]
+                r += g.rows
+                if isinstance(g, PrefillGroup):
+                    o = prefill_attention(qg, kp, vp, g.table, g.start, block_size=bs,
+                                          scale=self.scale)  # fmt: skip
+                else:
+                    b = g.table.shape[0]
+                    qb = qg[g.pad] if g.pad is not None else qg.reshape(b, g.qn, *qg.shape[1:])
+                    if g.gather:
+                        o = gather_attention(qb, kp, vp, g.table, g.lens, g.qlens,
+                                             block_size=bs, scale=self.scale)  # fmt: skip
+                    else:
+                        o = paged_attention(qb, kp, vp, g.table, g.lens, g.qlens,
+                                            block_size=bs, scale=self.scale, span=span)  # fmt: skip
+                    o = o.reshape(b * g.qn, c.n_heads, c.head_dim)
+                    if g.unpad is not None:
+                        o = o[g.unpad]
+                outs.append(o.reshape(g.rows, c.n_heads * c.head_dim))
+            x = self._residual(L, x, outs[0] if len(outs) == 1 else mx.concatenate(outs, axis=0))
+        if logit_rows is None:
+            return None
+        return self.logits(mx.take(x, logit_rows, axis=0))
 
 
 def greedy_generate(
