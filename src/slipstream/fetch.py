@@ -107,6 +107,28 @@ def select(arts: list[Artifact], set_name: str) -> list[Artifact]:
     return chosen
 
 
+def _file_sha(art: Artifact, path: str) -> str | None:
+    return next((f.sha256 for f in art.files if f.path == path), None)
+
+
+def model_identity(name: str, manifest: Path | None = None) -> tuple[bytes, frozenset[str]]:
+    """Prefix-cache fingerprint and accepted trace tokenizer ids of a model.
+
+    A pinned model is fingerprinted by repo, revision and the sha256 of every safetensors file,
+    so two checkpoints never share cached blocks. It accepts its own repo id and the repo id of
+    every other pinned model whose tokenizer.json has the same sha256. A model that is not in
+    the manifest (a plain directory) is fingerprinted by its resolved path and accepts no id."""
+    arts = [a for a in load_manifest(manifest or default_manifest()) if a.kind == "model"]
+    art = next((a for a in arts if a.name == name), None)
+    if art is None:
+        return f"path:{Path(name).expanduser().resolve()}".encode(), frozenset()
+    shas = sorted(f.sha256 for f in art.files if f.path.endswith(".safetensors"))
+    digest = hashlib.blake2b("\n".join([art.repo, art.revision, *shas]).encode(), digest_size=16)
+    tok = _file_sha(art, "tokenizer.json")
+    ids = {art.repo} | {a.repo for a in arts if tok and _file_sha(a, "tokenizer.json") == tok}
+    return f"{art.repo}@{digest.hexdigest()}".encode(), frozenset(ids)
+
+
 def file_url(art: Artifact, path: str) -> str:
     prefix = f"{HF}/datasets" if art.kind == "dataset" else HF
     return f"{prefix}/{art.repo}/resolve/{art.revision}/{path}"

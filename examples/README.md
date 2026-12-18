@@ -1,8 +1,10 @@
 # Examples
 
 `trace_small.jsonl` is a format example for `slipstream replay` (schema `slipstream.replay/v1`).
-It is hand-built, not recorded: the token ids are made up and belong to no real tokenizer
-(the `tokenizer` field says `example/made-up-ids`). It holds 12 calls in 3 sessions of 4 turns.
+It is hand-built, not recorded: the token ids are made up (100 to 5235) and do not encode real
+text. The `tokenizer` field names SmolLM2's tokenizer only so that `--runner mlx` accepts the
+file with the SmolLM2 models (every id is inside their vocabulary of 49,152). It holds 12 calls
+in 3 sessions of 4 turns.
 
 - Every session starts with the same 32-token system prompt (ids 100 to 131), so first calls of
   later sessions hit the cache across sessions.
@@ -20,6 +22,16 @@ uv run python -m slipstream.core.trace validate .scratch/r.jsonl
 
 With `--runner fake` the model is a toy LM and every time in the report comes from a cost model
 (`simulated: true`): token counts are exact, times are not measurements.
+
+The same trace runs on a real model with `--runner mlx --model smol135` (`simulated: false`,
+wall-clock times). With `--timing closed --concurrency 1` the token columns (`cached_tokens`,
+`computed_tokens`, `output_tokens`) equal the fake runner's on this file:
+
+```
+uv run slipstream replay --trace examples/trace_small.jsonl --runner mlx --model smol135 \
+    --kv-blocks 256 --timing closed --concurrency 1 --out .scratch/rm.jsonl
+uv run python -m slipstream.core.trace validate .scratch/rm.jsonl --real
+```
 
 Omit `output_token_ids` for free generation. An empty array produces an error row because
 the runner requires at least one output token. Rejected calls contribute no cache entries

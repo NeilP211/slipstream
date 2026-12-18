@@ -274,11 +274,19 @@ def test_salt_check_detects_dropped_salt(monkeypatch):
             check_salt_isolation(monkeypatch)
 
 
-def test_bad_config_and_runner():
+def test_bad_config_and_runner(tmp_path):
     with pytest.raises(ValueError):
         run_replay(EXAMPLE, ReplayConfig(evict="random"))
-    with pytest.raises(NotImplementedError):
-        run_replay(EXAMPLE, ReplayConfig(runner="mlx", model="smol135"))
+    with pytest.raises(ValueError, match="needs --model"):
+        run_replay(EXAMPLE, ReplayConfig(runner="mlx"))
+    # the tokenizer check runs before any model is loaded (also without mlx)
+    other = tmp_path / "qwen.jsonl"
+    smol = "HuggingFaceTB/SmolLM2-135M-Instruct"
+    other.write_text(EXAMPLE.read_text().replace(smol, "Qwen/Qwen3-0.6B"))
+    with pytest.raises(trace.TraceError, match="does not match model 'smol135'"):
+        run_replay(other, ReplayConfig(runner="mlx", model="smol135"))
+    with pytest.raises(trace.TraceError, match="not in models.toml"):
+        run_replay(EXAMPLE, ReplayConfig(runner="mlx", model=str(tmp_path)))
 
 
 def test_arrival_timing_needs_arrival_field(tmp_path):

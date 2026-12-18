@@ -39,26 +39,41 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
 
 
 def _cmd_generate(args: argparse.Namespace) -> int:
-    if args.temperature != 0:
-        print("generate: only --temperature 0 (greedy) is implemented", file=sys.stderr)
-        return 2
     if args.max_tokens < 1:
         print("generate: --max-tokens must be at least 1", file=sys.stderr)
         return 2
-    from slipstream.backend_mlx import weights
-    from slipstream.backend_mlx.model import Model, greedy_generate
-    from slipstream.tokenizer import Tokenizer
+    if args.temperature < 0:
+        print("generate: --temperature must be >= 0", file=sys.stderr)
+        return 2
+    if args.reference and args.temperature != 0:
+        print("generate: --reference is greedy only (--temperature 0)", file=sys.stderr)
+        return 2
+    from slipstream.backend_mlx.loader import build_engine, load_model
+    from slipstream.backend_mlx.model import greedy_generate
+    from slipstream.core.plan import blocks_for
+    from slipstream.core.scheduler import Request
 
-    path = weights.model_dir(args.model)
-    cfg = weights.load_config(path)
-    dtype = weights.resolve_dtype(args.dtype, cfg)
-    tok = Tokenizer.from_dir(path)
-    model = Model(cfg, weights.load_weights(path, cfg, dtype))
-    prompt = tok.encode(args.prompt)
-    ids = greedy_generate(model, prompt, args.max_tokens, tok.eos_ids)
+    lm = load_model(args.model, args.dtype)
+    prompt = lm.tokenizer.encode(args.prompt)
+    if args.reference:
+        ids = greedy_generate(lm.model, prompt, args.max_tokens, lm.tokenizer.eos_ids)
+    else:
+        need = blocks_for(len(prompt) + args.max_tokens, args.block_size)
+        engine = build_engine(lm, need + 2 + need // 25, block_size=args.block_size)
+        req = Request(
+            0, prompt, args.max_tokens, temperature=args.temperature, top_p=args.top_p,
+            top_k=args.top_k, seed=args.seed, eos_ids=lm.eos_ids,
+        )  # fmt: skip
+        (seq,) = engine.generate([req])
+        if seq is None:
+            print(f"generate: {engine.errors[0]}", file=sys.stderr)
+            return 1
+        ids = list(seq.generated)
+        if seq.finish_reason == "stop":
+            ids = ids[:-1]  # the EOS token is not printed
     if args.print_ids:
         print("ids: " + " ".join(map(str, ids)))
-    print(args.prompt + tok.decode(ids))
+    print(args.prompt + lm.tokenizer.decode(ids))
     return 0
 
 
@@ -101,13 +116,21 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--manifest", default=None, help="path to models.toml")
     f.add_argument("--cache", default=None, help="cache root (default ~/.cache/slipstream)")
     f.set_defaults(func=_cmd_fetch)
-    g = sub.add_parser("generate", help="generate from one prompt (batch 1, reference path)")
+    g = sub.add_parser("generate", help="generate from one prompt through the engine")
     g.add_argument("--model", required=True, help="model name from models.toml, or a directory")
     g.add_argument("--prompt", required=True)
     g.add_argument("--max-tokens", type=int, default=32)
     g.add_argument("--temperature", type=float, default=0.0)
+    g.add_argument("--top-p", type=float, default=1.0)
+    g.add_argument("--top-k", type=int, default=0, help="0 means no top-k filter")
+    g.add_argument("--seed", type=int, default=None)
+    g.add_argument("--block-size", type=int, default=16, help="tokens per KV block")
     g.add_argument("--dtype", default="auto", help="auto (checkpoint dtype), float32, bfloat16")
     g.add_argument("--print-ids", action="store_true", help="also print the generated token ids")
+    g.add_argument(
+        "--reference", action="store_true",
+        help="batch-1 contiguous reference path instead of the engine (greedy only)",
+    )  # fmt: skip
     g.set_defaults(func=_cmd_generate)
     r = sub.add_parser("replay", help="replay a JSONL trace of LLM calls (slipstream.replay/v1)")
     r.add_argument("--trace", required=True, help="input JSONL, one call per line")

@@ -260,3 +260,28 @@ def test_cli_fetch_reports_verified_artifacts_offline(tmp_path: Path, capsys):
     assert last.startswith("fetch dev: 1 artifacts verified (1 files")
     assert "0 downloaded" in last
     assert cli.main(["fetch", "--set", "nope", "--manifest", str(manifest)]) == 1
+
+
+def test_model_identity_from_the_repo_manifest():
+    fp135, ids135 = fetch.model_identity("smol135")
+    fp360, ids360 = fetch.model_identity("smol360")
+    _, qwen = fetch.model_identity("qwen3-0.6b")
+    # different checkpoints never share a fingerprint, even with one tokenizer
+    assert fp135 != fp360 and fp135.startswith(b"HuggingFaceTB/SmolLM2-135M-Instruct@")
+    assert fp135 == fetch.model_identity("smol135")[0]
+    # a model accepts the ids of every pinned model with the same tokenizer.json
+    assert "HuggingFaceTB/SmolLM2-135M-Instruct" in ids360 and ids135 == ids360
+    assert "Qwen/Qwen3-0.6B" in qwen and not qwen & ids135
+
+
+def test_model_identity_tracks_checksums_and_unknown_models(tmp_path: Path):
+    base = Path(fetch.default_manifest()).read_text()
+    m = tmp_path / "models.toml"
+    m.write_text(base)
+    fp, _ = fetch.model_identity("smol135", m)
+    sha = "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c"
+    assert sha in base
+    m.write_text(base.replace(sha, "0" * 64))
+    assert fetch.model_identity("smol135", m)[0] != fp
+    fp_dir, ids = fetch.model_identity(str(tmp_path), m)
+    assert fp_dir == f"path:{tmp_path.resolve()}".encode() and ids == frozenset()

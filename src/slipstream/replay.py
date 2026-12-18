@@ -10,6 +10,11 @@ Timing:
 
 With `runner="fake"` the model is the toy LM of `core/fake.py` and every time is simulated by
 its cost model: token columns are exact, times are not measurements (`simulated: true`).
+
+With `runner="mlx"` the calls run on the real model named by `model` (a name from
+`models.toml`) with a wall clock (`simulated: false`). The trace's `tokenizer` must be one the
+model accepts (`fetch.model_identity`), checked before the model is loaded. Decoding is
+greedy; free-running calls stop at the model's EOS ids unless `ignore_eos` is set.
 """
 
 from __future__ import annotations
@@ -23,6 +28,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from slipstream import fetch
 from slipstream.core import trace as tracemod
 from slipstream.core.fake import FakeRunner, ToyLM
 from slipstream.core.scheduler import Request, Scheduler, SchedulerConfig
@@ -123,6 +129,28 @@ def _build_fake(cfg: ReplayConfig, sched_cfg: SchedulerConfig) -> tuple[Engine, 
     return Engine(sched, runner, clock="sim"), frozenset()
 
 
+def _build_mlx(cfg: ReplayConfig, tokenizer: str) -> tuple[Engine, frozenset[int]]:
+    if not cfg.model:
+        raise ValueError("--runner mlx needs --model")
+    _, accepted = fetch.model_identity(cfg.model)
+    if tokenizer not in accepted:
+        want = ", ".join(sorted(accepted)) or "none (model is not in models.toml)"
+        raise TraceError(
+            f"trace tokenizer {tokenizer!r} does not match model {cfg.model!r} (accepts: {want})"
+        )
+    try:
+        from slipstream.backend_mlx.loader import build_engine, load_model
+    except ImportError as e:
+        raise NotImplementedError("--runner mlx needs mlx (macOS on Apple silicon)") from e
+    lm = load_model(cfg.model)
+    engine = build_engine(
+        lm, cfg.kv_blocks, block_size=cfg.block_size, max_seqs=cfg.max_seqs,
+        prefill_tokens=cfg.prefill_tokens, evict=cfg.evict, cache_blocks=cfg.cache_blocks,
+        salt=cfg.salt,
+    )  # fmt: skip
+    return engine, lm.eos_ids
+
+
 def run_replay(trace_path: str | Path, cfg: ReplayConfig) -> ReplaySummary:
     cfg.check()
     calls = tracemod.load_trace(trace_path)
@@ -132,8 +160,6 @@ def run_replay(trace_path: str | Path, cfg: ReplayConfig) -> ReplaySummary:
         timing = "arrival" if has_arrival else "closed"
     if timing == "arrival" and not has_arrival:
         raise TraceError("timing arrival needs arrival_s on every line")
-    if cfg.runner != "fake":
-        raise NotImplementedError("only --runner fake is available in this version")
     sched_cfg = SchedulerConfig(
         num_blocks=cfg.kv_blocks,
         block_size=cfg.block_size,
@@ -143,8 +169,11 @@ def run_replay(trace_path: str | Path, cfg: ReplayConfig) -> ReplaySummary:
         evict=cfg.evict,
         cache_blocks=cfg.cache_blocks,
     )
-    engine, eos_ids = _build_fake(cfg, sched_cfg)
-    simulated = True
+    if cfg.runner == "fake":
+        engine, eos_ids = _build_fake(cfg, sched_cfg)
+    else:
+        engine, eos_ids = _build_mlx(cfg, calls[0].tokenizer)
+    simulated = cfg.runner == "fake"
 
     t_wall = time.perf_counter()
     release: dict[int, float] = {}

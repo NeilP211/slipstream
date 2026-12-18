@@ -131,6 +131,14 @@ class Engine:
                 self.on_event(ev)
         return events
 
+    def generate(self, reqs: list[Request]) -> list[Seq]:
+        """Submit `reqs`, step until the engine is idle, and return their sequences in order.
+        A rejected request has no sequence; its reason is in `errors`."""
+        for r in reqs:
+            self.submit(r)
+        self.run_until_idle()
+        return [self.seq(r.req_id) for r in reqs]
+
     def run_until_idle(self, max_steps: int = 10_000_000) -> list[Event]:
         events: list[Event] = []
         for _ in range(max_steps):
