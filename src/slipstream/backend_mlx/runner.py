@@ -1,0 +1,264 @@
+"""MLXRunner: executes a `StepPlan` on the paged pool as one lazy graph and one eval.
+
+Packing. The rows of all segments go into one flat batch, ordered by attention path:
+
+- A  segments of one row (decode rows, and one-row prefill tails): one `TableGroup` with one
+     query row per sequence, read by the block-table kernel.
+- B  decode or verify segments of 2 or more rows: up to `kernel_max_q` rows per sequence go to
+     the kernel with a per-sequence row count, longer ones to the batched gather.
+- C  prefill segments of 2 or more rows: one `PrefillGroup` each.
+
+With `attn_mode="gather"` paths A and B all use the batched gather (the ablation).
+
+Sampled rows are numbered in plan order (segment by segment, row by row), whatever the packing
+order is, so `StepResult.tokens[seq_id]` lines up with the segment's rows.
+
+The kernels do no bounds checks and duplicate scatter slots have no defined order, so `execute`
+validates every plan first: a table that does not cover its segment, a block outside the pool,
+two segments of one sequence, or two rows landing on one slot raise `ValueError` before
+anything is written.
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from typing import Literal
+
+import mlx.core as mx
+
+from slipstream.backend_mlx import sampling
+from slipstream.backend_mlx.attention import default_kernel_max_q
+from slipstream.backend_mlx.kvpool import KVPool, default_pool_dtype
+from slipstream.backend_mlx.model import Model, PrefillGroup, TableGroup
+from slipstream.core.plan import KVGeometry, Segment, StepPlan, StepResult, blocks_for
+
+AttnMode = Literal["kernel", "gather"]
+
+
+@dataclass(slots=True)
+class Packed:
+    """A plan turned into the arrays of one step."""
+
+    tokens: mx.array  # [N] int32
+    pos: mx.array  # [N] int32
+    slots: mx.array  # [N] int32
+    groups: list[TableGroup | PrefillGroup]
+    logit_rows: mx.array | None  # [R] int32 flat rows, in plan order
+    sampled: list[tuple[int, int]]  # (seq_id, position) of each sampled row, in plan order
+    counts: list[tuple[int, int]]  # (seq_id, sampled rows) per sampling segment, in plan order
+    temperature: list[float]
+    top_k: list[int]
+    top_p: list[float]
+    u: list[float]
+
+
+class MLXRunner:
+    def __init__(
+        self,
+        model: Model,
+        num_blocks: int,
+        block_size: int = 16,
+        *,
+        pool_dtype: mx.Dtype | None = None,
+        attn_mode: AttnMode = "kernel",
+        kernel_max_q: int | None = None,
+        span: int = 4,
+        space: Literal["target", "draft"] = "target",
+        keep_dists: bool = False,
+    ):
+        if attn_mode not in ("kernel", "gather"):
+            raise ValueError(f"attn_mode must be kernel or gather, got {attn_mode!r}")
+        c = model.cfg
+        dtype = pool_dtype if pool_dtype is not None else default_pool_dtype(model.dtype)
+        self.model = model
+        self.pool = KVPool(c.n_layers, c.n_kv_heads, c.head_dim, num_blocks, block_size, dtype)
+        self.block_size = block_size
+        self.attn_mode = attn_mode
+        if kernel_max_q is None:
+            kernel_max_q = default_kernel_max_q(dtype)
+        self.kernel_max_q = kernel_max_q
+        if self.kernel_max_q < 1:
+            raise ValueError("kernel_max_q must be at least 1")
+        self.span = span
+        self.space = space
+        self.keep_dists = keep_dists
+        self.geometry = KVGeometry(c.n_layers, c.n_kv_heads, c.head_dim, dtype.size, c.vocab_size)
+
+    # packing
+
+    def _check(self, plan: StepPlan) -> None:
+        if plan.space != self.space:
+            raise ValueError(f"plan for the {plan.space} space sent to the {self.space} runner")
+        bs, nb = self.block_size, self.pool.num_blocks
+        seen: set[int] = set()
+        for s in plan.segments:
+            n = len(s.tokens)
+            if n == 0 or s.pos < 0:
+                raise ValueError(f"seq {s.seq_id}: empty segment or negative position")
+            if s.seq_id in seen:
+                raise ValueError(f"seq {s.seq_id}: two segments in one step")
+            seen.add(s.seq_id)
+            need = blocks_for(s.end, bs)
+            if len(s.table) < need:
+                raise ValueError(f"seq {s.seq_id}: table of {len(s.table)} blocks, needs {need}")
+            used = s.table[:need]
+            if min(used) < 0 or max(used) >= nb:
+                raise ValueError(f"seq {s.seq_id}: block outside the pool of {nb}")
+            if s.sample not in ("none", "last", "all"):
+                raise ValueError(f"seq {s.seq_id}: unknown sample mode {s.sample!r}")
+            if s.sample != "none":
+                if s.temperature < 0 or s.top_k < 0 or not 0.0 < s.top_p <= 1.0:
+                    raise ValueError(f"seq {s.seq_id}: bad sampling parameters")
+                rows = 1 if s.sample == "last" else n
+                if s.temperature > 0 and len(s.u) != rows:
+                    raise ValueError(f"seq {s.seq_id}: {rows} sampled rows but {len(s.u)} uniforms")
+
+    def _table_group(self, segs: list[Segment], gather: bool) -> TableGroup:
+        bs = self.block_size
+        need = [blocks_for(s.end, bs) for s in segs]
+        cmax = max(need)
+        table = [list(s.table[:c]) + [0] * (cmax - c) for s, c in zip(segs, need, strict=True)]
+        qlens = [len(s.tokens) for s in segs]
+        qn = max(qlens)
+        pad = unpad = None
+        if min(qlens) != qn:
+            pad_py, unpad_py, off = [], [], 0
+            for b, n in enumerate(qlens):
+                pad_py.append([off + min(i, n - 1) for i in range(qn)])
+                unpad_py.extend(b * qn + i for i in range(n))
+                off += n
+            pad, unpad = mx.array(pad_py, dtype=mx.int32), mx.array(unpad_py, dtype=mx.int32)
+        return TableGroup(
+            rows=sum(qlens),
+            qn=qn,
+            table=mx.array(table, dtype=mx.int32),
+            lens=mx.array([s.end for s in segs], dtype=mx.int32),
+            qlens=mx.array(qlens, dtype=mx.int32),
+            gather=gather,
+            pad=pad,
+            unpad=unpad,
+        )
+
+    def pack(self, plan: StepPlan) -> Packed:
+        self._check(plan)
+        bs = self.block_size
+        use_kernel = self.attn_mode == "kernel"
+        single: list[Segment] = []
+        multi_kernel: list[Segment] = []
+        multi_gather: list[Segment] = []
+        prefill: list[Segment] = []
+        for s in plan.segments:
+            n = len(s.tokens)
+            if n == 1:
+                single.append(s)
+            elif s.kind == "prefill":
+                prefill.append(s)
+            elif use_kernel and n <= self.kernel_max_q:
+                multi_kernel.append(s)
+            else:
+                multi_gather.append(s)
+        groups: list[TableGroup | PrefillGroup] = []
+        order: list[Segment] = []
+        for segs, gather in (
+            (single, not use_kernel),
+            (multi_kernel, False),
+            (multi_gather, True),
+        ):
+            if segs:
+                groups.append(self._table_group(segs, gather))
+                order.extend(segs)
+        for s in prefill:
+            table = mx.array(s.table[: blocks_for(s.end, bs)], dtype=mx.int32)
+            groups.append(PrefillGroup(rows=len(s.tokens), table=table, start=s.pos))
+            order.append(s)
+
+        tokens: list[int] = []
+        pos: list[int] = []
+        slots: list[int] = []
+        first_row: dict[int, int] = {}
+        for s in order:
+            first_row[s.seq_id] = len(tokens)
+            tokens.extend(s.tokens)
+            pos.extend(range(s.pos, s.end))
+            slots.extend(s.slots(bs))
+        if len(set(slots)) != len(slots):
+            raise ValueError("two rows of one step map to the same pool slot")
+
+        rows: list[int] = []
+        sampled: list[tuple[int, int]] = []
+        counts: list[tuple[int, int]] = []
+        temperature: list[float] = []
+        top_k: list[int] = []
+        top_p: list[float] = []
+        u: list[float] = []
+        for s in plan.segments:
+            if s.sample == "none":
+                continue
+            n = len(s.tokens)
+            local = [n - 1] if s.sample == "last" else list(range(n))
+            base = first_row[s.seq_id]
+            rows.extend(base + i for i in local)
+            sampled.extend((s.seq_id, s.pos + i) for i in local)
+            counts.append((s.seq_id, len(local)))
+            temperature.extend([s.temperature] * len(local))
+            top_k.extend([s.top_k] * len(local))
+            top_p.extend([s.top_p] * len(local))
+            u.extend(s.u if s.temperature > 0 else [0.0] * len(local))
+        return Packed(
+            tokens=mx.array(tokens, dtype=mx.int32),
+            pos=mx.array(pos, dtype=mx.int32),
+            slots=mx.array(slots, dtype=mx.int32),
+            groups=groups,
+            logit_rows=mx.array(rows, dtype=mx.int32) if rows else None,
+            sampled=sampled,
+            counts=counts,
+            temperature=temperature,
+            top_k=top_k,
+            top_p=top_p,
+            u=u,
+        )
+
+    def _forward(self, plan: StepPlan) -> tuple[Packed, mx.array | None]:
+        self.pool.copy_blocks(plan.copies)
+        p = self.pack(plan)
+        logits = self.model.step(
+            p.tokens, p.pos, p.slots, self.pool, p.groups, p.logit_rows, span=self.span
+        )
+        return p, logits
+
+    # running
+
+    def execute(self, plan: StepPlan) -> StepResult:
+        """Write the plan's rows into the pool and sample its sampled rows. One eval."""
+        t0 = time.perf_counter()
+        if not plan.segments:
+            self.pool.copy_blocks(plan.copies)
+            return StepResult({}, None, time.perf_counter() - t0, 0.0)
+        p, logits = self._forward(plan)
+        tok = probs = None
+        if logits is not None:
+            tok, probs = sampling.sample(
+                logits, p.temperature, p.top_k, p.top_p, p.u, want_probs=self.keep_dists
+            )
+        outputs = [a for a in (tok, probs) if a is not None]
+        t1 = time.perf_counter()
+        mx.eval(*outputs, *self.pool.arrays())
+        flat = tok.tolist() if tok is not None else []
+        del logits, outputs
+        tokens: dict[int, tuple[int, ...]] = {}
+        i = 0
+        for seq_id, n in p.counts:
+            tokens[seq_id] = tuple(flat[i : i + n])
+            i += n
+        t2 = time.perf_counter()
+        return StepResult(tokens, probs, t1 - t0, t2 - t1)
+
+    def logits(self, plan: StepPlan) -> tuple[list[tuple[int, int]], mx.array | None]:
+        """Run the step exactly as `execute` does (the pool is written), but return the
+        evaluated float32 logits of the sampled rows and the (seq_id, position) of each row
+        instead of sampling. For tests and oracles."""
+        p, logits = self._forward(plan)
+        outputs = [logits] if logits is not None else []
+        mx.eval(*outputs, *self.pool.arrays())
+        return p.sampled, logits
