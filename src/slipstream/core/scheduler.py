@@ -116,7 +116,7 @@ class SchedulerConfig:
         return max(1, int(0.02 * self.num_blocks))
 
 
-@dataclass
+@dataclass(eq=False)  # identity: `seq in self.running` must not compare every field
 class Seq:
     """Scheduler-side state of one request."""
 
