@@ -49,10 +49,24 @@ def poisoned_runner(model: Model, num_blocks: int, block_size: int, **kw) -> MLX
 _loaded: dict[str, tuple] = {}
 
 
+_draft: dict[str, Model] = {}
+
+
+def fp32_draft(name: str) -> Model:
+    """float32 draft model, kept beside the model of `fp32_model` until that one changes."""
+    if name not in _draft:
+        _draft.clear()
+        path = need_model(name)
+        cfg = weights.load_config(path)
+        _draft[name] = Model(cfg, weights.load_weights(path, cfg, mx.float32))
+    return _draft[name]
+
+
 def fp32_model(name: str) -> tuple[Model, list[list[int]]]:
     """float32 model and the 8 oracle prompts (token lists). One model is kept at a time."""
     if name not in _loaded:
         _loaded.clear()
+        _draft.clear()
         mx.clear_cache()
         path = need_model(name)
         z = np.load(oracle_file(name, "float32"))

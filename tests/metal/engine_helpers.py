@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 import mlx.core as mx
 import numpy as np
 from mhelpers import need_model
-from runner_helpers import contiguous_logits, fp32_model, top2_margin
+from runner_helpers import contiguous_logits, fp32_draft, fp32_model, top2_margin
 
 from slipstream import fetch
 from slipstream.backend_mlx.loader import LoadedModel, build_engine
@@ -84,6 +84,16 @@ def fp32_loaded(name: str) -> tuple[LoadedModel, list[list[int]]]:
             name, path, model, Tokenizer.from_dir(path), mx.float32, fp, ids
         )
     return _loaded[name], prompts
+
+
+def spec_pair(target: str = "smol360", draft: str = "smol135"):
+    """The speculation test pair in float32: (target, draft, the 8 oracle prompts). Both
+    models share one tokenizer, so the prompts are valid for both."""
+    lm, prompts = fp32_loaded(target)
+    path = need_model(draft)
+    fp, ids = fetch.model_identity(draft)
+    dm = LoadedModel(draft, path, fp32_draft(draft), lm.tokenizer, mx.float32, fp, ids)
+    return lm, dm, prompts
 
 
 def tapped_engine(lm: LoadedModel, kv_blocks: int, shuffle: int | None = 0, **kw) -> Engine:
