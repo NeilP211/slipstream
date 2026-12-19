@@ -225,7 +225,11 @@ def test_load_manifest_rejects_bad_entries(tmp_path: Path):
 def test_repo_manifest_is_valid():
     arts = fetch.load_manifest(fetch.default_manifest())
     names = [a.name for a in arts]
-    assert names == ["smol135", "smol360", "qwen3-0.6b", "wikitext2-test", "qwen3-1.7b", "smol1.7b"]
+    assert names == [
+        "smol135", "smol360", "qwen3-0.6b", "wikitext2-test", "qwen3-1.7b", "smol1.7b",
+        "burstgpt", "mooncake-fast25",
+    ]  # fmt: skip
+    assert [len(a.files) for a in fetch.select(arts, "traces")] == [1, 2]
     assert [a.name for a in fetch.select(arts, "dev")] == [
         "smol135",
         "smol360",
@@ -285,3 +289,98 @@ def test_model_identity_tracks_checksums_and_unknown_models(tmp_path: Path):
     assert fetch.model_identity("smol135", m)[0] != fp
     fp_dir, ids = fetch.model_identity(str(tmp_path), m)
     assert fp_dir == f"path:{tmp_path.resolve()}".encode() and ids == frozenset()
+
+
+TRACE_MANIFEST = """
+[[artifact]]
+name = "tr"
+set = "traces"
+kind = "trace"
+repo = "org/traces"
+revision = "v2.0"
+license = "cc-by-4.0"
+files = [
+  { path = "a.csv", url = "https://example.org/a.csv" },
+  { path = "b.jsonl", url = "https://example.org/b.jsonl" },
+]
+"""
+
+
+def test_load_manifest_trace_kind_allows_unpinned_files(tmp_path: Path):
+    p = tmp_path / "models.toml"
+    p.write_text(TRACE_MANIFEST)
+    (art,) = fetch.load_manifest(p)
+    assert art.kind == "trace" and art.revision == "v2.0"
+    assert art.files[0] == FileSpec("a.csv", None, None, url="https://example.org/a.csv")
+    assert fetch.file_url(art, "b.jsonl") == "https://example.org/b.jsonl"
+    assert fetch.artifact_dir(art, tmp_path) == tmp_path / "data" / "tr"
+    p.write_text(TRACE_MANIFEST.replace(', url = "https://example.org/a.csv"', ""))
+    with pytest.raises(fetch.FetchError, match="url"):
+        fetch.load_manifest(p)
+    p.write_text(TRACE_MANIFEST.replace('a.csv" }', 'a.csv", size = 3 }'))
+    with pytest.raises(fetch.FetchError, match="both"):
+        fetch.load_manifest(p)
+
+
+def test_trace_first_fetch_pins_size_and_sha_into_the_manifest(tmp_path: Path):
+    p = tmp_path / "models.toml"
+    p.write_text("# header kept\n" + TRACE_MANIFEST)
+    (art,) = fetch.load_manifest(p)
+    blobs = {"https://example.org/a.csv": b"x,y\n1,2\n", "https://example.org/b.jsonl": b"{}\n"}
+    res = fetch.fetch_artifact(art, tmp_path / "cache", opener=FakeSource(blobs))
+    assert res.downloaded == 2 and res.bytes == 11
+    assert [f.path for f in res.pinned] == ["a.csv", "b.jsonl"]
+    fetch.pin_manifest(p, res.pinned)
+    text = p.read_text()
+    assert text.startswith("# header kept\n") and text.count('source = "first-fetch"') == 2
+    (art2,) = fetch.load_manifest(p)
+    assert art2.files[0] == FileSpec(
+        "a.csv", 8, hashlib.sha256(blobs["https://example.org/a.csv"]).hexdigest(),
+        url="https://example.org/a.csv",
+    )  # fmt: skip
+    # a second fetch verifies against the pins and downloads nothing
+    src = FakeSource({})
+    res2 = fetch.fetch_artifact(art2, tmp_path / "cache", opener=src)
+    assert src.calls == [] and res2.reused == 2 and res2.pinned == []
+    # once pinned, changed bytes upstream are refused
+    (fetch.artifact_dir(art2, tmp_path / "cache") / "a.csv").write_bytes(b"x,y\n1,3\n")
+    evil = FakeSource({"https://example.org/a.csv": b"x,y\n1,3\n"})
+    with pytest.raises(fetch.FetchError, match="sha256"):
+        fetch.fetch_artifact(art2, tmp_path / "cache", opener=evil)
+
+
+def test_pin_manifest_refuses_a_missing_or_ambiguous_entry(tmp_path: Path):
+    p = tmp_path / "models.toml"
+    p.write_text(TRACE_MANIFEST)
+    with pytest.raises(fetch.FetchError, match="exactly once"):
+        fetch.pin_manifest(p, [FileSpec("c.csv", 1, "0" * 64, url="https://example.org/c.csv")])
+    assert p.read_text() == TRACE_MANIFEST
+
+
+def test_compare_beyond_head(tmp_path: Path):
+    a, b, c = tmp_path / "a", tmp_path / "b", tmp_path / "c"
+    a.write_text("h1\nh2\nx\ny\n")
+    b.write_text("h1\nh2\nx\nz\n")
+    c.write_text("h1\nh2\nx\ny\n")
+    assert fetch.compare_beyond_head(a, b) == {
+        "lines": [4, 4], "head_equal": True, "differ_beyond_head": True
+    }  # fmt: skip
+    assert fetch.compare_beyond_head(a, c)["differ_beyond_head"] is False
+    b.write_text("h1\nh2\nx\ny\nw\n")
+    assert fetch.compare_beyond_head(a, b)["differ_beyond_head"] is True
+
+
+def test_cli_fetch_traces_pins_on_first_use_offline(tmp_path: Path, capsys, monkeypatch):
+    from slipstream import cli
+
+    blobs = {"https://example.org/a.csv": b"1\n", "https://example.org/b.jsonl": b"{}\n"}
+    monkeypatch.setattr(fetch, "http_open", FakeSource(blobs))
+    manifest = tmp_path / "models.toml"
+    manifest.write_text(TRACE_MANIFEST)
+    argv = ["fetch", "--set", "traces", "--manifest", str(manifest), "--cache", str(tmp_path)]
+    assert cli.main(argv) == 0
+    out = capsys.readouterr().out
+    assert "pinned 2 files on first fetch" in out
+    assert out.strip().splitlines()[-1].startswith("fetch traces: 1 artifacts verified (2 files")
+    assert cli.main(argv) == 0
+    assert "pinned" not in capsys.readouterr().out

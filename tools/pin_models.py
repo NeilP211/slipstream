@@ -72,6 +72,9 @@ ARTIFACTS = [
     ),
 ]
 DATASET_FILES = {"wikitext2-test": ["wikitext-2-raw-v1/test-00000-of-00001.parquet"]}
+# Trace artifacts below this line in models.toml are not on the Hugging Face API; they are kept
+# as they are (slipstream fetch --set traces pins them on first fetch).
+TRACES_MARKER = "# Traces:"
 
 
 def get(url: str) -> bytes:
@@ -138,10 +141,13 @@ def main() -> int:
         '# Every file is pinned to a full revision with its size and sha256. source = "lfs"\n'
         '# means the sha256 came from the API\'s LFS metadata; "computed" means the file was\n'
         "# downloaded at the pinned revision and hashed by the pin script.\n"
-        "# Fetch with: uv run slipstream fetch --set dev|bench|all\n"
+        "# Fetch with: uv run slipstream fetch --set dev|bench|traces|all\n"
     )
     blocks = [pin(*a) for a in ARTIFACTS]
-    (ROOT / "models.toml").write_text(header + "\n" + "\n\n".join(blocks) + "\n")
+    path = ROOT / "models.toml"
+    old = path.read_text() if path.exists() else ""
+    traces = old[old.index(TRACES_MARKER) :] if TRACES_MARKER in old else ""
+    path.write_text(header + "\n" + "\n\n".join(blocks) + "\n" + ("\n" + traces if traces else ""))
     return 0
 
 

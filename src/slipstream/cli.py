@@ -27,6 +27,12 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
                 f"{art.name}: {n} files verified ({res.bytes / 1e9:.3f} GB, "
                 f"{res.downloaded} downloaded) @ {art.revision[:12]}"
             )
+            if res.pinned:
+                fetch.pin_manifest(manifest, res.pinned)
+                print(f"{art.name}: pinned {len(res.pinned)} files on first fetch in {manifest}")
+                for f in res.pinned:
+                    print(f"  {f.path}: {f.size} bytes, sha256 {f.sha256}")
+            _trace_notes(art, root)
     except fetch.FetchError as e:
         print(f"fetch failed: {e}", file=sys.stderr)
         return 1
@@ -36,6 +42,19 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
         f"{total_bytes / 1e9:.2f} GB, {downloaded} downloaded) in {dt:.1f} s under {root}"
     )
     return 0
+
+
+def _trace_notes(art: fetch.Artifact, root: Path) -> None:
+    """The two Mooncake traces share their first two lines; say whether they differ after."""
+    if art.name != "mooncake-fast25":
+        return
+    a, b = (fetch.artifact_dir(art, root) / f.path for f in art.files)
+    c = fetch.compare_beyond_head(a, b)
+    print(
+        f"{art.name}: {a.name} {c['lines'][0]} lines, {b.name} {c['lines'][1]} lines; "
+        f"first 2 lines identical: {'yes' if c['head_equal'] else 'no'}; "
+        f"differ beyond the first 2 lines: {'yes' if c['differ_beyond_head'] else 'no'}"
+    )
 
 
 def _cmd_generate(args: argparse.Namespace) -> int:

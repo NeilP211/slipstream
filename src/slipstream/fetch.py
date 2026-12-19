@@ -4,6 +4,11 @@ The manifest (`models.toml` at the repository root) pins every artifact to a ful
 revision and lists each file with its size and sha256. Files land in
 `~/.cache/slipstream/{models,data}/<name>/` (override with SLIPSTREAM_CACHE).
 Only the Python standard library is used, so this runs before any heavy install.
+
+Trace artifacts (`kind = "trace"`) are plain URLs (a GitHub release asset or a raw file at a
+commit). Their files may start unpinned (no size and sha256): the first fetch downloads them,
+and `pin_manifest` writes the observed size and sha256 back into the manifest
+(`source = "first-fetch"`). From then on they are verified like every other file.
 """
 
 from __future__ import annotations
@@ -33,15 +38,20 @@ class FetchError(RuntimeError):
 @dataclass(frozen=True)
 class FileSpec:
     path: str
-    size: int
-    sha256: str
+    size: int | None  # None: an unpinned trace file, pinned on first fetch
+    sha256: str | None
+    url: str | None = None  # trace files only
+
+    @property
+    def pinned(self) -> bool:
+        return self.sha256 is not None
 
 
 @dataclass(frozen=True)
 class Artifact:
     name: str
     set: str
-    kind: str  # "model" or "dataset"
+    kind: str  # "model", "dataset" or "trace"
     repo: str
     revision: str
     license: str
@@ -54,6 +64,7 @@ class FetchResult:
     downloaded: int = 0
     reused: int = 0
     bytes: int = 0
+    pinned: list[FileSpec] = field(default_factory=list)  # first-fetch pins, for pin_manifest
 
 
 def default_manifest() -> Path:
@@ -72,17 +83,31 @@ def load_manifest(path: Path) -> list[Artifact]:
     arts = []
     for entry in raw.get("artifact", []):
         name = entry["name"]
-        if entry["kind"] not in ("model", "dataset"):
-            raise FetchError(f"{name}: kind must be model or dataset")
-        if not _HEX40.match(entry["revision"]):
+        kind = entry["kind"]
+        if kind not in ("model", "dataset", "trace"):
+            raise FetchError(f"{name}: kind must be model, dataset or trace")
+        if kind == "trace":
+            if not entry["revision"]:
+                raise FetchError(f"{name}: revision (a tag or commit) is required")
+        elif not _HEX40.match(entry["revision"]):
             raise FetchError(f"{name}: revision must be a full 40-character commit id")
         files = []
         for fe in entry["files"]:
+            where = f"{name}/{fe['path']}"
+            url = fe.get("url")
+            if kind == "trace":
+                if not isinstance(url, str) or not url.startswith("https://"):
+                    raise FetchError(f"{where}: trace files need an https url")
+                if ("size" in fe) != ("sha256" in fe):
+                    raise FetchError(f"{where}: give both size and sha256, or neither")
+            if "sha256" not in fe and kind == "trace":
+                files.append(FileSpec(fe["path"], None, None, url=url))
+                continue
             if not _HEX64.match(fe["sha256"]):
-                raise FetchError(f"{name}/{fe['path']}: sha256 must be 64 hex characters")
+                raise FetchError(f"{where}: sha256 must be 64 hex characters")
             if not isinstance(fe["size"], int) or fe["size"] < 0:
-                raise FetchError(f"{name}/{fe['path']}: bad size")
-            files.append(FileSpec(fe["path"], fe["size"], fe["sha256"]))
+                raise FetchError(f"{where}: bad size")
+            files.append(FileSpec(fe["path"], fe["size"], fe["sha256"], url=url))
         arts.append(
             Artifact(
                 name=name,
@@ -130,12 +155,14 @@ def model_identity(name: str, manifest: Path | None = None) -> tuple[bytes, froz
 
 
 def file_url(art: Artifact, path: str) -> str:
+    if art.kind == "trace":
+        return next(f.url for f in art.files if f.path == path)
     prefix = f"{HF}/datasets" if art.kind == "dataset" else HF
     return f"{prefix}/{art.repo}/resolve/{art.revision}/{path}"
 
 
 def artifact_dir(art: Artifact, root: Path) -> Path:
-    return root / ("data" if art.kind == "dataset" else "models") / art.name
+    return root / ("models" if art.kind == "model" else "data") / art.name
 
 
 def _safe_join(base: Path, rel: str) -> Path:
@@ -155,6 +182,8 @@ def sha256_file(path: Path, chunk_size: int = CHUNK) -> str:
 
 def verify_file(path: Path, spec: FileSpec) -> str:
     """Return "ok", "missing", "size_mismatch" or "sha_mismatch". Size is checked first."""
+    if not spec.pinned:
+        raise FetchError(f"{spec.path}: not pinned, nothing to verify against")
     if not path.is_file():
         return "missing"
     if path.stat().st_size != spec.size:
@@ -184,16 +213,20 @@ def download(
     url: str,
     dest: Path,
     spec: FileSpec,
-    opener: Opener = http_open,
+    opener: Opener | None = None,
     chunk_size: int = CHUNK,
-) -> None:
-    """Stream url into dest via dest.part, resuming a partial file, then check size and sha256."""
+) -> tuple[int, str]:
+    """Stream url into dest via dest.part, resuming a partial file, then check size and sha256.
+
+    An unpinned spec (trace file before its first fetch) is downloaded from scratch with no
+    checks. Returns the observed (size, sha256)."""
+    opener = opener or http_open
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
     h = hashlib.sha256()
     offset = 0
     if part.exists():
-        if part.stat().st_size <= spec.size:
+        if spec.pinned and part.stat().st_size <= spec.size:
             with open(part, "rb") as f:
                 while block := f.read(chunk_size):
                     h.update(block)
@@ -205,8 +238,11 @@ def download(
             h.update(block)
             out.write(block)
             offset += len(block)
-            if offset > spec.size:
+            if spec.pinned and offset > spec.size:
                 break
+    if not spec.pinned:
+        os.replace(part, dest)
+        return offset, h.hexdigest()
     if offset != spec.size:
         part.unlink(missing_ok=True)
         raise FetchError(f"{dest.name}: size {offset} != expected {spec.size}")
@@ -214,18 +250,27 @@ def download(
         part.unlink(missing_ok=True)
         raise FetchError(f"{dest.name}: sha256 {h.hexdigest()} != expected {spec.sha256}")
     os.replace(part, dest)
+    return offset, spec.sha256
 
 
 def fetch_artifact(
     art: Artifact,
     root: Path,
-    opener: Opener = http_open,
+    opener: Opener | None = None,
     log: Callable[[str], None] = lambda s: None,
 ) -> FetchResult:
     base = artifact_dir(art, root)
     result = FetchResult(art)
     for spec in art.files:
         dest = _safe_join(base, spec.path)
+        if not spec.pinned:
+            log(f"  {art.name}/{spec.path}: not pinned yet, downloading to pin on first fetch")
+            dest.unlink(missing_ok=True)
+            size, sha = download(file_url(art, spec.path), dest, spec, opener=opener)
+            result.pinned.append(FileSpec(spec.path, size, sha, url=spec.url))
+            result.downloaded += 1
+            result.bytes += size
+            continue
         status = verify_file(dest, spec)
         if status == "ok":
             result.reused += 1
@@ -239,3 +284,36 @@ def fetch_artifact(
             result.downloaded += 1
         result.bytes += spec.size
     return result
+
+
+def pin_manifest(path: Path, pins: list[FileSpec]) -> None:
+    """Write first-fetch sizes and sha256s into the manifest text, then check it still parses.
+
+    Each pin replaces the one-line inline table `{ path = "...", url = "..." }` of its file,
+    matched by url, which must appear exactly once."""
+    text = path.read_text()
+    for p in pins:
+        pat = re.compile(r'\{ path = "[^"]*", url = "' + re.escape(p.url) + r'" \}')
+        if len(pat.findall(text)) != 1:
+            raise FetchError(f"{p.url}: unpinned manifest entry must appear exactly once")
+        entry = (
+            f'{{ path = "{p.path}", url = "{p.url}", size = {p.size}, '
+            f'sha256 = "{p.sha256}", source = "first-fetch" }}'
+        )
+        text = pat.sub(lambda _m, e=entry: e, text)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    load_manifest(tmp)
+    os.replace(tmp, path)
+
+
+def compare_beyond_head(a: Path, b: Path, head: int = 2) -> dict:
+    """Line counts of two text files, whether their first `head` lines are equal, and whether
+    they differ anywhere after those lines. Reads both files whole (the traces are a few MB)."""
+    with open(a, "rb") as fa, open(b, "rb") as fb:
+        la, lb = fa.readlines(), fb.readlines()
+    return {
+        "lines": [len(la), len(lb)],
+        "head_equal": la[:head] == lb[:head],
+        "differ_beyond_head": la[head:] != lb[head:],
+    }
