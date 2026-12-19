@@ -9,7 +9,8 @@ with its block-table attention kernel, the runner that executes one scheduler st
 batching with chunked prefill, recompute preemption and prefix reuse on real models, used by
 `slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding with a draft
 model runs on MLX over mirrored KV pools, greedy and sampled, inside a batch; it is checked
-against plain decoding and against the exact target distribution. The only performance numbers
+against plain decoding and against the exact target distribution. `slipstream serve` puts the
+engine behind an OpenAI-compatible HTTP API with streaming. The only performance numbers
 so far are provisional: micro-benchmarks and one early in-process comparison with mlx-lm,
 labelled as such below. No speed-up from speculation is claimed yet: it has not been measured.
 
@@ -351,6 +352,80 @@ Limits. The top-k and top-p filters sort the whole vocabulary for every sampled 
 verify step samples `K + 1` rows per sequence, so sampled speculation pays that cost `K + 1`
 times per iteration; it has not been optimized. `K` does not adapt to the acceptance rate. The
 bf16 statement above applies to every comparison between two runs that batch differently.
+
+## OpenAI-compatible server
+
+```
+uv run slipstream serve --model smol135 --port 8080
+curl -s localhost:8080/health
+curl -sN localhost:8080/v1/completions \
+    -d '{"model":"smol135","prompt":"Hello","max_tokens":8,"stream":true}'
+```
+
+`server.py` runs starlette on uvicorn in front of one engine. The model loads before the port
+opens, so `/health` answers 200 as soon as the server accepts connections. One engine thread
+owns every MLX object (weights, pools, engine) and steps the engine while it has work; HTTP
+handlers on the asyncio loop tokenize the request, check it against the scheduler limits,
+hand it to the engine thread, and receive token and finish events back through
+`loop.call_soon_threadsafe`.
+
+Endpoints: `POST /v1/completions`, `POST /v1/chat/completions` (server-sent events when
+`stream` is true, ending with `data: [DONE]`), `GET /v1/models`, `GET /health`, `GET /metrics`
+(JSON counters from the engine thread: steps, running and waiting sequences, live, cached and
+peak blocks, preemptions, finished requests by reason, generated, prompt and cached tokens).
+
+Parameters: `model`, `prompt` (a string, a list of token ids, or a batch of one) or `messages`
+(text content only), `max_tokens` (and `max_completion_tokens` for chat), `temperature`,
+`top_p`, `top_k` (0 or -1 for no filter), `seed`, `stop` (a string or a list), `stream`,
+`stream_options.include_usage`, `ignore_eos` and `chat_template_kwargs` (for example
+`{"enable_thinking": false}` for Qwen3). Defaults follow the OpenAI API: temperature 1.0, top_p
+1.0, 16 tokens for completions; chat requests without a limit get `--default-max-tokens` (256).
+`usage` carries `prompt_tokens_details.cached_tokens`, the prompt tokens served from the prefix
+cache.
+
+- Chat prompts are rendered with the model's own Jinja chat template, in the same sandboxed
+  environment and with the same options as `transformers.apply_chat_template`; a test checks
+  that the rendered text and token ids equal transformers' for SmolLM2 and Qwen3 (Qwen3 also
+  with `enable_thinking` false).
+- Text is streamed through an incremental detokenizer that holds back a partial UTF-8
+  character until it completes, so no streamed delta carries a replacement character and the
+  deltas join to the full decode. Special tokens are not shown, and neither is the EOS that
+  ends a request.
+- A stop string ends the response with `finish_reason: "stop"` and cancels the request in the
+  engine. Text that might be the start of a stop string is held back until it can be ruled
+  out. `usage.completion_tokens` counts every generated token, including an EOS that ends a
+  request and the token that completed a stop string.
+- A client that disconnects cancels its request, streaming or not, and its blocks are freed at
+  the engine's next step.
+- Refused with HTTP 400 and an OpenAI-style error body naming the parameter: `n` or `best_of`
+  above 1, `logprobs`, `top_logprobs`, `echo`, `suffix`, `tools`, `tool_choice`, `functions`,
+  `function_call`, `logit_bias`, presence, frequency and repetition penalties, a non-text
+  `response_format`, batched prompts, values of the wrong type or out of range, and requests
+  whose prompt plus `max_tokens` exceed the scheduler's limits (checked before any byte is
+  streamed). A `model` other than the served name is a 404.
+
+`slipstream serve` flags: engine settings `--dtype`, `--kv-blocks` (default 512),
+`--block-size`, `--max-seqs`, `--max-seq-len`, `--prefill-tokens`, `--evict`, `--cache-blocks`,
+`--attn-mode` and `--mlx-cache-mb`, plus `--served-model-name`, `--host`, `--port`,
+`--default-max-tokens` and `--log-level`. It serves one model and has no draft model option
+yet.
+
+Checks (`tests/metal/test_server.py`, O11): the server runs smol135 in a subprocess on a free
+port and is driven with httpx and with the `openai` Python client (pointed at localhost only).
+A greedy completion of "The capital of France is" returns the text of the mlx-lm reference
+token ids; streamed and non-streamed responses give the same text, for completions and chat;
+the second of two requests sharing a 172-token prompt reports 160 cached tokens (ten full
+16-token blocks); stop strings cut the text and the token count; a client that disconnects
+mid-stream, or before a non-streamed answer, leaves 0 live blocks; six concurrent seeded
+requests each finish with their full token count. On both endpoints, streamed and not, a
+sample of the refusals (`n`, `logprobs`, `echo`, `tools`, batched prompts, out-of-range and
+oversized requests, an empty prompt) returns 400 with the right `param`;
+`tests/core/test_server_parse.py` covers each refused parameter on its own.
+
+Limits. With bf16 weights a seeded sampled request is reproducible when sent alone, but the
+same seed inside a different batch can give different tokens: bf16 logits of this size are
+0.125 apart and the batch shape changes how they round. The server tests check determinism
+for a request sent alone twice, not equality across batches.
 
 ## Early head-to-head against mlx-lm (provisional)
 
