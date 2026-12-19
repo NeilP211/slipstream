@@ -7,10 +7,11 @@ Qwen3) checked against mlx-lm, the block allocator, prefix index and scheduler, 
 with its block-table attention kernel, the runner that executes one scheduler step on the pool
 (flat-batch forward pass plus in-graph sampling), and the engine loop that joins them: continuous
 batching with chunked prefill, recompute preemption and prefix reuse on real models, used by
-`slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding is scheduled and
-checked in simulation (draft steps, verify rows, acceptance, two KV lengths per sequence); its
-MLX side (two KV pools, in-graph acceptance) and the HTTP server are not built yet. The only performance numbers so far are provisional: micro-benchmarks
-and one early in-process comparison with mlx-lm, labelled as such below.
+`slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding with a draft
+model runs on MLX over mirrored KV pools, greedy and sampled, inside a batch; it is checked
+against plain decoding and against the exact target distribution. The only performance numbers
+so far are provisional: micro-benchmarks and one early in-process comparison with mlx-lm,
+labelled as such below. No speed-up from speculation is claimed yet: it has not been measured.
 
 ## Setup
 
@@ -286,6 +287,70 @@ plus seeded noise. Checks, all in `tests/core` (they also run on Linux CI):
   chi-square p = 0.61 on 989 pooled bins. The same test with a wrong acceptance rule (after a
   rejection, draw from `p` instead of the residual) gives p = 0 on 20,000 requests.
 - `test_mutants.py`: a seeded bug that publishes blocks holding tentative rows is caught.
+
+## Speculative decoding on MLX
+
+`build_engine(lm, kv_blocks, draft=draft_lm, spec_k=K)` gives the engine a second `MLXRunner`
+for the draft model with its own KV pool of the same geometry. The allocator and the block table
+of a sequence serve both pools (position `t` of a sequence sits at the same slot index in each),
+and the prefix-cache fingerprint covers both checkpoints, because a cached block holds KV of
+both. Both models must use the same tokenizer. Every request of such an engine speculates; `K`
+is fixed per engine, and the `K` draft steps of an iteration are `K` separate evals.
+
+Acceptance runs where the distributions are, on the GPU. Both runners keep the processed
+distributions of their sampled rows (after temperature, top-k and top-p, the ones the tokens were
+drawn from), and `sampling.spec_accept` applies the rejection rule to all sampled sequences of
+an iteration at once, in float32: accept `d_i` iff `u_i * q_i(d_i) < p_i(d_i)`, then draw the
+next token from `norm(max(p - q, 0))` at the first rejection, or from `p_{K+1}` when every draft
+was accepted. Greedy sequences never compute a distribution: a draft is accepted iff it equals
+the argmax of the verify row's logits.
+
+```
+uv run slipstream generate --model smol360 --draft smol135 --spec-k 4 --temperature 0 \
+    --prompt-file examples/prompt.txt --max-tokens 128 --stats --print-ids --dtype float32
+```
+
+prints the ids and `stats: 128 tokens, 35 speculative iterations of K=4, acceptance rate 0.657
+(92/140 drafts), 3.63 tokens per iteration, 19 draft catch-ups`. The ids equal those of the same
+command without `--draft`. That equality is a float32 statement. With the checkpoint's bf16
+weights (the default `--dtype`) the two runs of this example agree on the first 20 tokens and
+then part: plain decoding reads the pool one row at a time and a verify step reads it five rows
+at a time, the two paths round differently, and bf16 logits of this size are spaced 0.125 apart,
+so two close candidates can come out in a different order. Nothing here is a timing result.
+
+Checks, all on the smol135 (draft) and smol360 (target) pair in float32 (`tests/metal`):
+
+- `test_spec_greedy.py` (O5): 16 prompts by 96 tokens, free running. Speculative greedy output
+  must equal plain greedy output up to the plain run's first near-tie (top-2 logit margin below
+  2e-3), and at least 12 of 16 prompts must match in full. Measured: 16 of 16 match in full for
+  K = 1, 2, 4 and 7, one request at a time and batched, and for K = 4 on a pool of 48 blocks
+  with 10 preemptions. The K = 4 runs accept 1,103 of 1,840 drafts and take the two-row
+  catch-up step about 190 times. (One request at a time at K = 1, 2 and 7 needs `--runslow`.)
+- `test_spec_accept_math.py`: `spec_accept` equals the float64 reference `core/specmath.accept`
+  on 1,000 of 1,000 random cases (vocabulary 5 to 40, K 1 to 7, masked rows, 202 full
+  acceptances). O6b: on 141 `(p, q)` rows logged from a real speculative run, `min(p, q) +
+  (1 - sum(min(p, q))) * residual(p, q)` equals `p` to 1.8e-7 (gate 1e-5).
+- `test_spec_distribution.py`, path test: because the uniforms are keyed by (seed, position,
+  stream), the engine's sampled speculative output can be compared token by token with the
+  numpy reference driven by plain forward passes of both models. 8 of 8 prompts agree on all 24
+  tokens (temperature 1.0 with top-k 4, and temperature 0.8 with top-p 0.95; 17 catch-ups).
+- `test_spec_distribution.py`, exact test (O6c, `--runslow`; it took 20 minutes on a loaded
+  machine, a provisional figure): 20,000 requests with seeds 0 to 19,999 at temperature 1.0, top-k 4, K = 3, four
+  output tokens each (the first is sampled without speculation, the next three by speculative
+  iterations), against the exact joint distribution over the 256 outcomes from 85 plain forward
+  passes of the target: chi-square 253.0 on 233 pooled bins, p = 0.16, no sample outside the
+  256 outcomes, draft acceptance 0.43. Negative control on the same seeds (after a rejection
+  the token is drawn from `p` instead of the residual): chi-square 9,954.6, p = 0.
+- `test_prefix_cached.py` (O4 with a draft): the prefix-cache schedules of the engine section
+  run again as speculative iterations. Under teacher forcing the target's verify rows and the
+  draft's rows are compared with each model's own contiguous reference: worst difference 9.2e-5
+  (gate 1e-3) over cache on, cache off, eviction pressure and a fork that copies one block in
+  each pool; cached tokens per request are the same as without a draft.
+
+Limits. The top-k and top-p filters sort the whole vocabulary for every sampled row, and a
+verify step samples `K + 1` rows per sequence, so sampled speculation pays that cost `K + 1`
+times per iteration; it has not been optimized. `K` does not adapt to the acceptance rate. The
+bf16 statement above applies to every comparison between two runs that batch differently.
 
 ## Early head-to-head against mlx-lm (provisional)
 
