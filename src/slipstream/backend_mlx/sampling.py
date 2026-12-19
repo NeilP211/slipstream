@@ -13,6 +13,13 @@ filters need runs only when some sampled row asks for one.
 `inverse_cdf` follows `core/specmath.inverse_cdf`: `sum(cumsum(p) <= u)`, clipped to the last
 token with nonzero probability, so float32 rounding in the total mass can never pick a token
 that a filter removed.
+
+`spec_accept` is the acceptance rule of speculative sampling on those processed distributions
+(`core/specmath.accept` is its float64 reference): draft `d_i` is accepted iff
+`u_i * q_i(d_i) < p_i(d_i)`, and the token after the `a` leading accepts is read by inverse
+CDF from `residual(p_{a+1}, q_{a+1})`, or from `p_{K+1}` when every draft was accepted.
+Everything is float32, uniforms included, so a decision can differ from the float64 reference
+only when it sits within rounding of its threshold.
 """
 
 from __future__ import annotations
@@ -99,3 +106,40 @@ def sample(
     if not all(hot):
         tok = mx.where(t > 0, tok, greedy(logits))
     return tok, probs if want_probs else None
+
+
+def residual(p: mx.array, q: mx.array) -> mx.array:
+    """`norm(max(p - q, 0))` per row of [..., V]. A row with no mass left (p equal to q
+    wherever p > 0) returns p: in exact arithmetic a rejection is then impossible, so this only
+    guards rounding."""
+    r = mx.maximum(p - q, 0.0)
+    s = mx.sum(r, axis=-1, keepdims=True)
+    return mx.where(s > 0, r / mx.where(s > 0, s, 1.0), p)
+
+
+def spec_accept(
+    p: mx.array, q: mx.array, drafts: mx.array, u_accept: mx.array, u_residual: mx.array
+) -> tuple[mx.array, mx.array]:
+    """Acceptance rule for B sampled sequences at once, lazy.
+
+    p [B, K+1, V] target and q [B, K, V] draft distributions (float32, processed the same
+    way), drafts [B, K] int32, u_accept [B, K], u_residual [B, K+1] (entry `a` belongs to the
+    position the token after `a` accepts will occupy). Returns `(a, token)`, int32 [B] each."""
+    b, k1, v = p.shape
+    k = k1 - 1
+    if q.shape != (b, k, v) or drafts.shape != (b, k):
+        raise ValueError(f"p {p.shape} needs q {(b, k, v)} and drafts {(b, k)}")
+    if u_accept.shape != (b, k) or u_residual.shape != (b, k1):
+        raise ValueError(f"need u_accept {(b, k)} and u_residual {(b, k1)}")
+    d = drafts[..., None]
+    pd = mx.take_along_axis(p[:, :k], d, axis=-1)[..., 0]
+    qd = mx.take_along_axis(q, d, axis=-1)[..., 0]
+    ok = (u_accept * qd < pd).astype(mx.int32)
+    a = mx.sum(mx.cumprod(ok, axis=-1), axis=-1).astype(mx.int32)  # leading accepts
+    row = mx.arange(b, dtype=mx.int32)
+    pa = p.reshape(b * k1, v)[row * k1 + a]
+    qa = q.reshape(b * k, v)[row * k + mx.minimum(a, k - 1)]
+    full = (a == k)[:, None]
+    dist = mx.where(full, pa, residual(pa, mx.where(full, 0.0, qa)))
+    ua = mx.take_along_axis(u_residual, a[:, None], axis=1)[:, 0]
+    return a, inverse_cdf(dist, ua)
