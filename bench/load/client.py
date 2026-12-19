@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import gc
 import json
 import math
 import os
@@ -190,14 +191,23 @@ async def run_open_loop(
     limits = httpx.Limits(max_connections=None, max_keepalive_connections=None)
     async with httpx.AsyncClient(timeout=None, limits=limits) as client:
         await _warm_up(client, base_url, url, {**bodies[0], "max_tokens": 1}, timeout)
-        t0 = time.perf_counter() + lead_s
-        tasks = []
-        for k, rec in enumerate(recs):
-            delay = t0 + rec["scheduled_s"] - time.perf_counter()
-            if delay > 0:
-                await asyncio.sleep(delay)
-            tasks.append(asyncio.create_task(send_one(client, url, bodies[k], rec, t0, timeout)))
-        await asyncio.gather(*tasks)
+        # A full garbage collection over a large heap stalls the loop for long enough to delay
+        # sends (about 200 ms in the O12 runs inside a long pytest process). Collect now and
+        # freeze what exists, so collections during the run only scan objects it creates.
+        gc.collect()
+        gc.freeze()
+        try:
+            t0 = time.perf_counter() + lead_s
+            tasks = []
+            for k, rec in enumerate(recs):
+                delay = t0 + rec["scheduled_s"] - time.perf_counter()
+                if delay > 0:
+                    await asyncio.sleep(delay)
+                task = send_one(client, url, bodies[k], rec, t0, timeout)
+                tasks.append(asyncio.create_task(task))
+            await asyncio.gather(*tasks)
+        finally:
+            gc.unfreeze()
     return recs, t0
 
 
