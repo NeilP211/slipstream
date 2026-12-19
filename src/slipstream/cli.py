@@ -108,6 +108,42 @@ def _cmd_replay(args: argparse.Namespace) -> int:
     return 1 if s["errors"] == s["calls"] else 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    from slipstream import server
+
+    def build():
+        from slipstream.backend_mlx.loader import build_engine, load_model
+
+        lm = load_model(args.model, args.dtype)
+        engine = build_engine(
+            lm, args.kv_blocks, block_size=args.block_size, max_seqs=args.max_seqs,
+            max_seq_len=args.max_seq_len, prefill_tokens=args.prefill_tokens,
+            evict=args.evict, cache_blocks=args.cache_blocks, attn_mode=args.attn_mode,
+            cache_mb=args.mlx_cache_mb,
+        )  # fmt: skip
+        return engine, lm.tokenizer
+
+    worker = server.EngineWorker(build)
+    try:
+        worker.start()
+    except RuntimeError as e:
+        print(f"serve: {e}", file=sys.stderr)
+        return 1
+    name = args.served_model_name or args.model
+    cfg = server.ServerConfig(name, default_max_tokens=args.default_max_tokens)
+    st = worker.stats
+    print(
+        f"serve: {name} on http://{args.host}:{args.port} "
+        f"(pool {st['num_blocks']} blocks x {st['block_size']} tokens, max {args.max_seqs} seqs)",
+        flush=True,
+    )
+    try:
+        server.serve(server.create_app(worker, cfg), args.host, args.port, args.log_level)
+    finally:
+        worker.stop()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="slipstream")
     sub = p.add_subparsers(dest="command", required=True)
@@ -150,6 +186,27 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--prefill-tokens", type=int, default=256, help="prefill tokens per step")
     r.add_argument("--salt", default="", help="cache namespace")
     r.set_defaults(func=_cmd_replay)
+    s = sub.add_parser("serve", help="OpenAI-compatible HTTP server")
+    s.add_argument("--model", required=True, help="model name from models.toml, or a directory")
+    s.add_argument("--served-model-name", default=None, help="name clients use (default --model)")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8080)
+    s.add_argument("--dtype", default="auto", help="auto (checkpoint dtype), float32, bfloat16")
+    s.add_argument("--kv-blocks", type=int, default=512, help="blocks in the KV pool")
+    s.add_argument("--block-size", type=int, default=16, help="tokens per KV block")
+    s.add_argument("--max-seqs", type=int, default=32, help="sequences running at once")
+    s.add_argument("--max-seq-len", type=int, default=None, help="default: pool capacity")
+    s.add_argument("--prefill-tokens", type=int, default=256, help="prefill tokens per step")
+    s.add_argument("--evict", choices=["lru", "fifo", "none"], default="lru")
+    s.add_argument("--cache-blocks", type=int, default=None, help="cap on cached blocks")
+    s.add_argument("--attn-mode", choices=["kernel", "gather"], default="kernel")
+    s.add_argument("--mlx-cache-mb", type=int, default=512, help="MLX buffer cache limit")
+    s.add_argument(
+        "--default-max-tokens", type=int, default=256,
+        help="chat max_tokens when the request gives none (completions default to 16)",
+    )  # fmt: skip
+    s.add_argument("--log-level", default="warning", help="uvicorn log level")
+    s.set_defaults(func=_cmd_serve)
     return p
 
 
