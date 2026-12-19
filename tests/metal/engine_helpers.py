@@ -9,7 +9,7 @@ reference top-2 margin is at least tau = 2e-3. Near-ties are counted, never hidd
 
 import random
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import mlx.core as mx
 import numpy as np
@@ -69,6 +69,29 @@ class LogitsTap:
         return np.stack(out)
 
 
+class SpecTap(LogitsTap):
+    """`LogitsTap` for one runner of a speculative engine under teacher forcing. Forced verify
+    rows and forced draft rows carry no sample (the scheduler commits the recorded tokens), so
+    the tap runs them with a greedy sample on every row to get their logits, and returns only
+    the tokens the plan asked for."""
+
+    def execute(self, plan: StepPlan) -> StepResult:
+        asked = {s.seq_id for s in plan.segments if s.sample != "none"}
+        segs = tuple(
+            replace(s, sample="all") if s.sample == "none" and s.kind != "prefill" else s
+            for s in plan.segments
+        )
+        res = super().execute(StepPlan(plan.space, segs, plan.copies))
+        return StepResult({sid: t for sid, t in res.tokens.items() if sid in asked})
+
+    def accept(self, verify, drafts, req):
+        return self.runner.accept(verify, drafts, req)
+
+    def positions(self, seq_id: int, positions: range) -> list[int]:
+        """The positions of `positions` this runner computed logits for."""
+        return [p for p in positions if (seq_id, p) in self.rows]
+
+
 _loaded: dict[str, LoadedModel] = {}
 
 
@@ -98,9 +121,15 @@ def spec_pair(target: str = "smol360", draft: str = "smol135"):
 
 def tapped_engine(lm: LoadedModel, kv_blocks: int, shuffle: int | None = 0, **kw) -> Engine:
     """`build_engine` with the runner wrapped in a `LogitsTap`. With `shuffle` set, the free
-    list is shuffled with that seed, so block tables come out fragmented."""
+    list is shuffled with that seed, so block tables come out fragmented. With a `draft`, both
+    runners of the speculative engine are wrapped in a `SpecTap`: `engine.runner` is the
+    target's tap and `engine.spec.draft` the draft's."""
     engine = build_engine(lm, kv_blocks, **kw)
-    engine.runner = LogitsTap(engine.runner)
+    if engine.spec is not None:
+        engine.spec.target = engine.runner = SpecTap(engine.spec.target)
+        engine.spec.draft = SpecTap(engine.spec.draft)
+    else:
+        engine.runner = LogitsTap(engine.runner)
     if shuffle is not None:
         random.Random(shuffle).shuffle(engine.scheduler.alloc._free)
     return engine
