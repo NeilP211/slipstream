@@ -10,7 +10,8 @@ batching with chunked prefill, recompute preemption and prefix reuse on real mod
 `slipstream generate` and `slipstream replay --runner mlx`. Speculative decoding with a draft
 model runs on MLX over mirrored KV pools, greedy and sampled, inside a batch; it is checked
 against plain decoding and against the exact target distribution. `slipstream serve` puts the
-engine behind an OpenAI-compatible HTTP API with streaming. The only performance numbers
+engine behind an OpenAI-compatible HTTP API with streaming, and an open-loop load client
+replays BurstGPT-shaped request streams against it. The only performance numbers
 so far are provisional: micro-benchmarks and one early in-process comparison with mlx-lm,
 labelled as such below. No speed-up from speculation is claimed yet: it has not been measured.
 
@@ -426,6 +427,59 @@ Limits. With bf16 weights a seeded sampled request is reproducible when sent alo
 same seed inside a different batch can give different tokens: bf16 logits of this size are
 0.125 apart and the batch shape changes how they round. The server tests check determinism
 for a request sent alone twice, not equality across batches.
+
+## Load client and workloads
+
+```
+uv run slipstream fetch --set traces          # BurstGPT_1.csv and two Mooncake traces (60 MB)
+uv run python bench/load/workloads.py burstgpt --stats
+uv run python bench/load/client.py --base-url http://127.0.0.1:8080 --workload burstgpt \
+    --rate 2 --requests 50 --out .scratch/load.json
+uv run python bench/load/workloads.py mooncake --scale 16 --limit 200 --tokenizer smol135 \
+    --out .scratch/m.jsonl
+uv run slipstream replay --trace .scratch/m.jsonl --runner fake --kv-blocks 4096 \
+    --out .scratch/mr.jsonl --summary .scratch/ms.json
+```
+
+Traces. `models.toml` lists BurstGPT v2.0 (`BurstGPT_1.csv`, GitHub release asset, CC-BY-4.0)
+and the Mooncake FAST25 conversation and tool-agent traces (raw files at commit `3cca71da`,
+Apache-2.0) as plain URLs. The first `fetch --set traces` wrote the size and sha256 it observed
+into `models.toml`; later fetches verify against them. The two Mooncake files share their first
+four lines and differ after that (12,031 and 23,608 lines); the fetch prints the comparison.
+
+`bench/load/workloads.py burstgpt` keeps rows with `Log Type` "Conversation log", a non-zero
+response (a zero response is a failed request) and a non-zero prompt: 145,707 of 1,429,737
+rows (1,275,518 API log rows and 8,512 failed rows dropped). Prompts are clipped to 2,048
+tokens (3.71% of kept rows) and outputs to 256 (46.08%). The lengths are GPT token counts used
+as lengths in the serving model's tokenizer; each prompt is a window of the wikitext-2 test
+split of that length, decoded to text. Seeds draw from four disjoint pools of rows (seed mod 4),
+so the tuning seed 1 and the reporting seed 2 never share a request.
+
+`workloads.py mooncake` converts a Mooncake trace to a `slipstream.replay/v1` trace: lengths
+divided by `--scale` (16, so a 512-token hash block becomes 32 tokens) and rounded up,
+`timestamp` milliseconds to `arrival_s`, and the tokens of each hash block a fixed function of
+its hash id (blake2b over the tokenizer's ordinary vocabulary), so calls that share hash ids
+share token prefixes. The traces record no sessions, so each call is its own session.
+
+`bench/load/client.py` is an open-loop client for `/v1/completions`: arrivals are Poisson at
+`--rate` with a fixed seed, each request is sent from its own asyncio task at its scheduled
+time whatever is still in flight, and the connection pool has no size limit. Requests stream,
+are greedy, carry no `seed` and set `ignore_eos` (`--extra-body` adds fields such as
+`logit_bias` for servers without it). Before the clock starts it opens a few connections and
+streams one single-token request, because the first streamed requests of a run otherwise
+arrived about 10 ms late. The output JSON holds, per request, the scheduled and actual send
+time, time to first token (send to the first chunk with text), the arrival time of every text
+chunk, output tokens (from `usage`, else the chunk count) and any error; the summary counts a
+failed or timed-out request as an infinite time to first token, so it stays in the
+denominator and fails the SLO.
+
+Checks (`tests/core/test_client_mock.py`, O12) run the client against `bench/load/mock_server.py`,
+which streams with scripted delays and logs each request's arrival: measured time to first
+token within 5 ms of the injected delay; with 150 requests at 100 per second against 2 s
+responses (150 in flight), send times and server arrival times within 5 ms of the schedule;
+HTTP 500s and timeouts counted as misses. The two timing scenarios rerun up to 3 times and
+pass if one run meets the gate, because the machine is shared with other builds; every run's
+numbers are printed. A client that waited for responses would miss by seconds.
 
 ## Early head-to-head against mlx-lm (provisional)
 
