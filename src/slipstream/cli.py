@@ -48,18 +48,43 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     if args.reference and args.temperature != 0:
         print("generate: --reference is greedy only (--temperature 0)", file=sys.stderr)
         return 2
+    if (args.prompt is None) == (args.prompt_file is None):
+        print("generate: give exactly one of --prompt and --prompt-file", file=sys.stderr)
+        return 2
+    if args.reference and args.draft:
+        print("generate: --reference runs without a draft model", file=sys.stderr)
+        return 2
+    if args.spec_k < 1:
+        print("generate: --spec-k must be at least 1", file=sys.stderr)
+        return 2
+    text = args.prompt
+    if text is None:
+        try:
+            text = Path(args.prompt_file).read_text().rstrip("\n")
+        except OSError as e:
+            print(f"generate: {e}", file=sys.stderr)
+            return 2
     from slipstream.backend_mlx.loader import build_engine, load_model
     from slipstream.backend_mlx.model import greedy_generate
     from slipstream.core.plan import blocks_for
     from slipstream.core.scheduler import Request
 
     lm = load_model(args.model, args.dtype)
-    prompt = lm.tokenizer.encode(args.prompt)
+    prompt = lm.tokenizer.encode(text)
+    stats = None
     if args.reference:
         ids = greedy_generate(lm.model, prompt, args.max_tokens, lm.tokenizer.eos_ids)
     else:
-        need = blocks_for(len(prompt) + args.max_tokens, args.block_size)
-        engine = build_engine(lm, need + 2 + need // 25, block_size=args.block_size)
+        k = args.spec_k if args.draft else 0
+        need = blocks_for(len(prompt) + args.max_tokens + k, args.block_size)
+        try:
+            engine = build_engine(
+                lm, need + 2 + need // 25, block_size=args.block_size,
+                draft=load_model(args.draft, args.dtype) if args.draft else None, spec_k=k or 4,
+            )  # fmt: skip
+        except ValueError as e:
+            print(f"generate: {e}", file=sys.stderr)
+            return 2
         req = Request(
             0, prompt, args.max_tokens, temperature=args.temperature, top_p=args.top_p,
             top_k=args.top_k, seed=args.seed, eos_ids=lm.eos_ids,
@@ -69,12 +94,30 @@ def _cmd_generate(args: argparse.Namespace) -> int:
             print(f"generate: {engine.errors[0]}", file=sys.stderr)
             return 1
         ids = list(seq.generated)
+        stats = _generate_stats(engine, len(ids))
         if seq.finish_reason == "stop":
             ids = ids[:-1]  # the EOS token is not printed
     if args.print_ids:
         print("ids: " + " ".join(map(str, ids)))
-    print(args.prompt + lm.tokenizer.decode(ids))
+    print(text + lm.tokenizer.decode(ids))
+    if args.stats and stats:
+        print(stats)
     return 0
+
+
+def _generate_stats(engine, n_tokens: int) -> str:
+    """One line for `generate --stats`. The first output token comes from the prefill step, so
+    speculative iterations produced `n_tokens - 1` tokens."""
+    spec = engine.spec
+    if spec is None:
+        return f"stats: {n_tokens} tokens in {engine.steps} steps, no draft model"
+    rate = spec.accepted / spec.proposed if spec.proposed else float("nan")
+    per_iter = (n_tokens - 1) / spec.rows if spec.rows else float("nan")
+    return (
+        f"stats: {n_tokens} tokens, {spec.rows} speculative iterations of K={engine.scheduler.k}, "
+        f"acceptance rate {rate:.3f} ({spec.accepted}/{spec.proposed} drafts), "
+        f"{per_iter:.2f} tokens per iteration, {spec.catch_up} draft catch-ups"
+    )
 
 
 def _cmd_replay(args: argparse.Namespace) -> int:
@@ -154,7 +197,14 @@ def build_parser() -> argparse.ArgumentParser:
     f.set_defaults(func=_cmd_fetch)
     g = sub.add_parser("generate", help="generate from one prompt through the engine")
     g.add_argument("--model", required=True, help="model name from models.toml, or a directory")
-    g.add_argument("--prompt", required=True)
+    g.add_argument("--prompt", default=None)
+    g.add_argument("--prompt-file", default=None, help="read the prompt from a text file")
+    g.add_argument("--draft", default=None, help="draft model for speculative decoding")
+    g.add_argument("--spec-k", type=int, default=4, help="draft tokens per iteration")
+    g.add_argument(
+        "--stats", action="store_true",
+        help="print acceptance rate and tokens per iteration (with --draft)",
+    )  # fmt: skip
     g.add_argument("--max-tokens", type=int, default=32)
     g.add_argument("--temperature", type=float, default=0.0)
     g.add_argument("--top-p", type=float, default=1.0)

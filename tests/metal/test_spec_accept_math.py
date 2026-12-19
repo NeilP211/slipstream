@@ -143,10 +143,11 @@ def test_o6b_identity_on_logged_distributions(report):
         return inner(verify, drafts, req)
 
     runner.accept = logging_accept
+    settings = [(1.0, 0, 1.0), (1.0, 4, 1.0), (0.8, 0, 0.9), (1.3, 50, 1.0)]
     reqs = [
         Request(i, prompts[i][: 40 + 9 * i], 24, temperature=t, top_k=k, top_p=tp, seed=i,
                 ignore_eos=True)
-        for i, (t, k, tp) in enumerate([(1.0, 0, 1.0), (1.0, 4, 1.0), (0.8, 0, 0.9), (1.3, 50, 1.0)])
+        for i, (t, k, tp) in enumerate(settings)
     ]  # fmt: skip
     engine.generate(reqs)
     worst, beta_lo, beta_hi, rows = 0.0, 1.0, 0.0, 0
