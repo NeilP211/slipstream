@@ -63,9 +63,12 @@ def test_chat_fields():
         ({"suffix": "x"}, "suffix"),
         ({"tools": [{"type": "function"}]}, "tools"),
         ({"tool_choice": "auto"}, "tool_choice"),
+        ({"functions": [{"name": "f"}]}, "functions"),
+        ({"function_call": "auto"}, "function_call"),
         ({"logit_bias": {"5": 1}}, "logit_bias"),
         ({"presence_penalty": 0.5}, "presence_penalty"),
         ({"frequency_penalty": 1}, "frequency_penalty"),
+        ({"repetition_penalty": 1.1}, "repetition_penalty"),
         ({"response_format": {"type": "json_object"}}, "response_format"),
     ],
 )
