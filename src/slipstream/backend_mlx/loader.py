@@ -7,6 +7,11 @@ may name.
 `build_engine` joins a `Scheduler` and an `MLXRunner` over one pool of `kv_blocks` blocks.
 Everything MLX happens on the calling thread, which must also be the thread that steps the
 engine.
+
+With a draft model, `build_engine` adds a second runner with its own pool of the same geometry
+(mirrored pools: one allocator and one block table per sequence serve both), and the scheduler
+runs speculative iterations of `spec_k` draft tokens. The prefix-cache fingerprint then covers
+both models, because a cached block holds KV of both.
 """
 
 from __future__ import annotations
@@ -70,10 +75,28 @@ def build_engine(
     kernel_max_q: int | None = None,
     clock: ClockKind = "wall",
     cache_mb: int = DEFAULT_CACHE_MB,
+    draft: LoadedModel | None = None,
+    spec_k: int = 4,
 ) -> Engine:
-    """An engine over a fresh pool. `max_seq_len` defaults to the pool's token capacity."""
+    """An engine over a fresh pool. `max_seq_len` defaults to the pool's token capacity.
+    `draft` turns speculative decoding on for every request, with `spec_k` draft tokens per
+    iteration; the two models must share a tokenizer."""
     mx.set_cache_limit(cache_mb * 2**20)
     pdt = pool_dtype if pool_dtype is not None else default_pool_dtype(lm.dtype)
+    fingerprint, dtype = lm.fingerprint, f"{lm.dtype}/{pdt}"
+    if draft is not None:
+        if spec_k < 1:
+            raise ValueError("spec_k must be at least 1 with a draft model")
+        if draft.model.cfg.vocab_size != lm.model.cfg.vocab_size:
+            raise ValueError(
+                f"draft {draft.name} has vocabulary {draft.model.cfg.vocab_size}, "
+                f"{lm.name} has {lm.model.cfg.vocab_size}"
+            )
+        if lm.tokenizer_ids and draft.tokenizer_ids and not lm.tokenizer_ids & draft.tokenizer_ids:
+            raise ValueError(f"draft {draft.name} and {lm.name} use different tokenizers")
+        ddt = default_pool_dtype(draft.dtype)
+        fingerprint += b"|draft:" + draft.fingerprint
+        dtype += f"|{draft.dtype}/{ddt}"
     cfg = SchedulerConfig(
         num_blocks=kv_blocks,
         block_size=block_size,
@@ -84,13 +107,19 @@ def build_engine(
         max_prefill_segments=max_prefill_segments,
         evict=evict,
         cache_blocks=cache_blocks,
+        spec_k=spec_k if draft is not None else 0,
     )
     sched = Scheduler(
-        cfg, salt=salt.encode(), fingerprint=lm.fingerprint,
-        dtype=f"{lm.dtype}/{pdt}".replace("mlx.core.", ""),
-    )  # fmt: skip
+        cfg, salt=salt.encode(), fingerprint=fingerprint, dtype=dtype.replace("mlx.core.", "")
+    )
     runner = MLXRunner(
         lm.model, kv_blocks, block_size, pool_dtype=pdt, attn_mode=attn_mode,
-        kernel_max_q=kernel_max_q,
+        kernel_max_q=kernel_max_q, keep_dists=draft is not None,
     )  # fmt: skip
-    return Engine(sched, runner, clock=clock)
+    if draft is None:
+        return Engine(sched, runner, clock=clock)
+    draft_runner = MLXRunner(
+        draft.model, kv_blocks, block_size, pool_dtype=ddt, attn_mode=attn_mode,
+        kernel_max_q=kernel_max_q, space="draft", keep_dists=True,
+    )  # fmt: skip
+    return Engine(sched, runner, clock=clock, draft=draft_runner)
