@@ -187,6 +187,15 @@ class Scheduler:
     def submit(self, req: Request, now: float = 0.0) -> Seq:
         if req.req_id in self.seqs:
             raise ValueError(f"duplicate request id {req.req_id}")
+        self.check(req)
+        seq = Seq(req, list(req.prompt), t_submit=now)
+        self.seqs[req.req_id] = seq
+        self.waiting.append(seq)
+        return seq
+
+    def check(self, req: Request) -> None:
+        """Raise RequestRejected if `req` can never run here. Reads only the config, so another
+        thread may call it."""
         if req.budget == 0:
             raise RequestRejected("empty output_token_ids: zero-token decoding is unsupported")
         total = len(req.prompt) + req.budget
@@ -200,10 +209,6 @@ class Scheduler:
                 f"request needs {need} blocks with the watermark; "
                 f"the pool has {self.cfg.num_blocks}"
             )
-        seq = Seq(req, list(req.prompt), t_submit=now)
-        self.seqs[req.req_id] = seq
-        self.waiting.append(seq)
-        return seq
 
     def cancel(self, req_id: int) -> None:
         """Takes effect at the next `plan`."""
