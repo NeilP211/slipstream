@@ -2,7 +2,7 @@
 # Every file is pinned to a full revision with its size and sha256. source = "lfs"
 # means the sha256 came from the API's LFS metadata; "computed" means the file was
 # downloaded at the pinned revision and hashed by the pin script.
-# Fetch with: uv run slipstream fetch --set dev|bench|all
+# Fetch with: uv run slipstream fetch --set dev|bench|traces|all
 
 [[artifact]]
 name = "smol135"
@@ -96,4 +96,33 @@ files = [
   { path = "tokenizer.json", size = 2104556, sha256 = "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c", source = "computed" },
   { path = "tokenizer_config.json", size = 3764, sha256 = "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df", source = "computed" },
   { path = "model.safetensors", size = 3422777952, sha256 = "f55217be716b6a997b97b9d8d7eb6fad02e00858f5010ec24f64603c3a98a0e8", source = "lfs" },
+]
+
+# Traces: plain URLs (a GitHub release asset and raw files at a commit), not on the Hugging
+# Face API. `slipstream fetch --set traces` downloads them and, on the first fetch, writes the
+# observed size and sha256 into this file (source = "first-fetch"); later fetches verify them.
+
+[[artifact]]
+name = "burstgpt"
+set = "traces"
+kind = "trace"
+repo = "HPMLL/BurstGPT"
+revision = "v2.0"
+license = "cc-by-4.0"
+role = "request and response length distribution"
+files = [
+  { path = "BurstGPT_1.csv", url = "https://github.com/HPMLL/BurstGPT/releases/download/v2.0/BurstGPT_1.csv", size = 52283111, sha256 = "4bb3783693d0a435686fbfc885615d2349bd067239079fa4b749f2e679e12122", source = "first-fetch" },
+]
+
+[[artifact]]
+name = "mooncake-fast25"
+set = "traces"
+kind = "trace"
+repo = "kvcache-ai/Mooncake"
+revision = "3cca71daccf2a7afb8fe3f0295358f70e3a69fdb"
+license = "apache-2.0"
+role = "prefix-sharing structure (hash_ids of 512-token blocks)"
+files = [
+  { path = "conversation_trace.jsonl", url = "https://raw.githubusercontent.com/kvcache-ai/Mooncake/3cca71daccf2a7afb8fe3f0295358f70e3a69fdb/FAST25-release/traces/conversation_trace.jsonl", size = 3029533, sha256 = "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df", source = "first-fetch" },
+  { path = "toolagent_trace.jsonl", url = "https://raw.githubusercontent.com/kvcache-ai/Mooncake/3cca71daccf2a7afb8fe3f0295358f70e3a69fdb/FAST25-release/traces/toolagent_trace.jsonl", size = 4415857, sha256 = "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71", source = "first-fetch" },
 ]
