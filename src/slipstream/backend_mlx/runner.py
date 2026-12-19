@@ -13,6 +13,13 @@ With `attn_mode="gather"` paths A and B all use the batched gather (the ablation
 Sampled rows are numbered in plan order (segment by segment, row by row), whatever the packing
 order is, so `StepResult.tokens[seq_id]` lines up with the segment's rows.
 
+Speculation. A runner built with `keep_dists=True` returns the processed distributions of
+its sampled rows (`RowDists`) whenever a row of the step has a temperature above 0. `accept`
+applies the acceptance rule to one iteration: sampled sequences go through
+`sampling.spec_accept` on the target rows of the verify step and the draft row of each draft
+step; greedy sequences compare the argmax of the verify logits (the tokens the verify step
+returned) with the drafts, so no distribution is computed for them at all.
+
 The kernels do no bounds checks and duplicate scatter slots have no defined order, so `execute`
 validates every plan first: a table that does not cover its segment, a block outside the pool,
 two segments of one sequence, or two rows landing on one slot raise `ValueError` before
@@ -22,6 +29,7 @@ anything is written.
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -31,7 +39,16 @@ from slipstream.backend_mlx import sampling
 from slipstream.backend_mlx.attention import default_kernel_max_q
 from slipstream.backend_mlx.kvpool import KVPool, default_pool_dtype
 from slipstream.backend_mlx.model import Model, PrefillGroup, TableGroup
-from slipstream.core.plan import KVGeometry, Segment, StepPlan, StepResult, blocks_for
+from slipstream.core.plan import (
+    AcceptRequest,
+    AcceptResult,
+    AcceptRow,
+    KVGeometry,
+    Segment,
+    StepPlan,
+    StepResult,
+    blocks_for,
+)
 
 AttnMode = Literal["kernel", "gather"]
 
@@ -51,6 +68,16 @@ class Packed:
     top_k: list[int]
     top_p: list[float]
     u: list[float]
+
+
+@dataclass(slots=True)
+class RowDists:
+    """Processed distributions of a step's sampled rows: `probs` is an evaluated float32
+    [R, V] array in plan order and `rows[seq_id]` is `(first row, row count)` of a sequence.
+    Rows of greedy segments hold the unfiltered softmax at T = 1 and are not used."""
+
+    probs: mx.array
+    rows: dict[int, tuple[int, int]]
 
 
 class MLXRunner:
@@ -238,8 +265,9 @@ class MLXRunner:
         p, logits = self._forward(plan)
         tok = probs = None
         if logits is not None:
+            want = self.keep_dists and any(t > 0 for t in p.temperature)
             tok, probs = sampling.sample(
-                logits, p.temperature, p.top_k, p.top_p, p.u, want_probs=self.keep_dists
+                logits, p.temperature, p.top_k, p.top_p, p.u, want_probs=want
             )
         outputs = [a for a in (tok, probs) if a is not None]
         t1 = time.perf_counter()
@@ -247,12 +275,73 @@ class MLXRunner:
         flat = tok.tolist() if tok is not None else []
         del logits, outputs
         tokens: dict[int, tuple[int, ...]] = {}
+        first: dict[int, tuple[int, int]] = {}
         i = 0
         for seq_id, n in p.counts:
             tokens[seq_id] = tuple(flat[i : i + n])
+            first[seq_id] = (i, n)
             i += n
+        dists = RowDists(probs, first) if probs is not None else None
         t2 = time.perf_counter()
-        return StepResult(tokens, probs, t1 - t0, t2 - t1)
+        return StepResult(tokens, dists, t1 - t0, t2 - t1)
+
+    # speculation
+
+    def spec_dists(
+        self, verify: StepResult, drafts: list[StepResult], rows: Sequence[AcceptRow]
+    ) -> tuple[mx.array, mx.array]:
+        """`p` [B, K+1, V] from the verify step and `q` [B, K, V] from the draft steps for
+        the sampled sequences `rows`. `q_j` is the last sampled row of draft step `j` for the
+        sequence (its only sampled row; the step may hold other segments, so rows are found by
+        sequence id)."""
+        k = len(drafts)
+        vd: RowDists = verify.dists
+        idx = []
+        for r in rows:
+            start, n = vd.rows[r.seq_id]
+            if n != k + 1 or len(r.drafts) != k:
+                raise ValueError(f"seq {r.seq_id}: {n} verify rows for {len(r.drafts)} drafts")
+            idx.extend(range(start, start + n))
+        v = vd.probs.shape[-1]
+        p = vd.probs[mx.array(idx, dtype=mx.int32)].reshape(len(rows), k + 1, v)
+        q = []
+        for step in drafts:
+            dd: RowDists = step.dists
+            last = [sum(dd.rows[r.seq_id]) - 1 for r in rows]
+            q.append(dd.probs[mx.array(last, dtype=mx.int32)])
+        return p, mx.stack(q, axis=1)
+
+    def accept(
+        self, verify: StepResult, drafts: list[StepResult], req: AcceptRequest
+    ) -> AcceptResult:
+        """Accepted draft count and next token per sequence of one speculative iteration.
+        `verify` is this (target) runner's step over `[x, d_1 .. d_K]`, `drafts` the K draft
+        steps of the draft runner."""
+        out: dict[int, tuple[int, int]] = {}
+        hot: list[AcceptRow] = []
+        for row in req.rows:
+            if not row.greedy:
+                hot.append(row)
+                continue
+            top = verify.tokens[row.seq_id]  # argmax of the logits of each verify row
+            if len(top) != len(row.drafts) + 1:
+                raise ValueError(f"seq {row.seq_id}: {len(top)} verify rows")
+            a = 0
+            while a < len(row.drafts) and top[a] == row.drafts[a]:
+                a += 1
+            out[row.seq_id] = (a, top[a])
+        if hot:
+            p, q = self.spec_dists(verify, drafts, hot)
+            a_arr, tok = sampling.spec_accept(
+                p, q,
+                mx.array([r.drafts for r in hot], dtype=mx.int32),
+                mx.array([r.u_accept for r in hot], dtype=mx.float32),
+                mx.array([r.u_residual for r in hot], dtype=mx.float32),
+            )  # fmt: skip
+            mx.eval(a_arr, tok)
+            for row, a, t in zip(hot, a_arr.tolist(), tok.tolist(), strict=True):
+                out[row.seq_id] = (a, t)
+        return AcceptResult(out)
 
     def logits(self, plan: StepPlan) -> tuple[list[tuple[int, int]], mx.array | None]:
         """Run the step exactly as `execute` does (the pool is written), but return the
