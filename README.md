@@ -610,6 +610,32 @@ arm came out 1.6% slower; where that extra time goes was not profiled. Greedy to
 identical in both arms. The lookahead path stays in the engine behind the flag, tested for equality with
 the synchronous loop. Both runs were on a machine doing other work (load average about 2.5).
 
+Speculation and weight dtype, same rule (`perf_ab.py --only 4,5`, written into the same JSON;
+load average 5.5 to 11, so provisional):
+
+| Option | Default (A) | Candidate (B) | Result |
+|---|---|---|---|
+| Fused speculative iteration, `tail`: the first K - 1 draft steps one eval each, then the last draft step, the verify step and the acceptance rule in one graph (smol360 with smol135 drafting, K 4, B8, 256-token prompts, bf16) | step by step: 148.09 ms per iteration greedy, 148.64 ms at T 0.8 | 146.22 ms greedy, 148.09 ms at T 0.8 | IQRs overlap at both temperatures; default kept |
+| Fused speculative iteration, `full`: the whole iteration in one graph (same shape, greedy) | 150.04 ms per iteration | 144.84 ms | B faster, IQRs apart, but it fails the pool guard (below); not adoptable |
+| float16 weights (cast at load, float16 pool) against the checkpoint's bfloat16 (bfloat16 pool), Qwen3-0.6B, B8 T256 decode | 59.13 ms per step | 49.01 ms per step | B faster, IQRs apart; overflow check passed; not made the default (below) |
+
+Both fused modes give exactly the step-by-step tokens and speculation counters
+(`tests/metal/test_spec_one_graph.py`: float32, greedy and sampled requests, staggered arrivals,
+K 1 and 4, with preemption). The pool guard is O10 with speculation: `tail` writes each pool
+once per eval and stays in place (peak minus active about 11 MB at 1 GB pools), while `full`
+writes the draft pool K times inside one eval, and MLX keeps every buffer that an earlier
+kernel of the same eval read until its command buffer completes, so those writes become copies
+(peak minus active about 1.28 GB). `spec_graph` stays `"steps"`.
+
+The float16 overflow check runs the 8 wikitext prompts of the logits oracle (64 to 512 tokens)
+through the float16 model and takes the largest absolute value of every intermediate of each
+layer: the maximum is 7232 (layer index 25; every layer from index 2 on reaches about 7200)
+against the 3e4 limit, all finite. Greedy tokens of the two arms agree on 204 of 314 generated
+tokens: 4 of the 8 requests part from the bf16 run, first at token 6 to 22. The weights stay in the
+checkpoint dtype by default because the head-to-head runs both MLX engines on the same bf16
+weights; `--dtype float16` turns the cast on. Item 6 of the pass (`--spec-k auto`) was not
+built.
+
 ## Benchmark runner
 
 ```

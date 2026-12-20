@@ -246,7 +246,8 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--top-k", type=int, default=0, help="0 means no top-k filter")
     g.add_argument("--seed", type=int, default=None)
     g.add_argument("--block-size", type=int, default=16, help="tokens per KV block")
-    g.add_argument("--dtype", default="auto", help="auto (checkpoint dtype), float32, bfloat16")
+    g.add_argument("--dtype", default="auto",
+                   help="auto (checkpoint dtype), float32, bfloat16, float16")
     g.add_argument("--print-ids", action="store_true", help="also print the generated token ids")
     g.add_argument(
         "--reference", action="store_true",
@@ -276,7 +277,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--served-model-name", default=None, help="name clients use (default --model)")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8080)
-    s.add_argument("--dtype", default="auto", help="auto (checkpoint dtype), float32, bfloat16")
+    s.add_argument("--dtype", default="auto",
+                   help="auto (checkpoint dtype), float32, bfloat16, float16")
     s.add_argument("--kv-blocks", type=int, default=512, help="blocks in the KV pool")
     s.add_argument("--block-size", type=int, default=16, help="tokens per KV block")
     s.add_argument("--max-seqs", type=int, default=32, help="sequences running at once")
