@@ -454,7 +454,8 @@ def serve(engine: str, cfg: dict, model: str, L: dict, logname: str):
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT, env=env)
         fp = mem.Sampler(proc.pid).start()
         rss = mem.Sampler(proc.pid, read=mem.resident_size).start()
-        launch = {"cmd": cmd, "request_extra": eng_cfg["extra"],
+        launch = {"cmd": [c.replace(str(ROOT), ".") for c in cmd],
+                  "request_extra": eng_cfg["extra"],
                   "mlx_cache_mb": MLX_CACHE_MB if engine != "llama-server" else None}
         srv = Server(engine, f"http://127.0.0.1:{port}", eng_cfg["model_field"],
                      eng_cfg["extra"], fp, rss, launch)  # fmt: skip
