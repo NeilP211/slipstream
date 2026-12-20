@@ -20,6 +20,12 @@ applies the acceptance rule to one iteration: sampled sequences go through
 step; greedy sequences compare the argmax of the verify logits (the tokens the verify step
 returned) with the drafts, so no distribution is computed for them at all.
 
+Lookahead. `launch` builds a step and starts it with `mx.async_eval` (the outputs and the pool
+arrays, as `execute` evaluates them) and returns a handle; `finish` reads the handle's tokens.
+A `follows` plan (`Scheduler.plan_ahead`) takes its rows' input tokens from the previous
+handle's unread token array, so the step can be built and queued before the previous step's
+tokens reach the host.
+
 The kernels do no bounds checks and duplicate scatter slots have no defined order, so `execute`
 validates every plan first: a table that does not cover its segment, a block outside the pool,
 two segments of one sequence, or two rows landing on one slot raise `ValueError` before
@@ -39,6 +45,7 @@ from slipstream.backend_mlx import sampling
 from slipstream.backend_mlx.attention import default_kernel_max_q
 from slipstream.backend_mlx.kvpool import KVPool, default_pool_dtype
 from slipstream.backend_mlx.model import Model, PrefillGroup, TableGroup
+from slipstream.core import tuning
 from slipstream.core.plan import (
     AcceptRequest,
     AcceptResult,
@@ -71,6 +78,16 @@ class Packed:
 
 
 @dataclass(slots=True)
+class Pending:
+    """A launched step: its packing, its lazy outputs and its build time."""
+
+    packed: Packed
+    tok: mx.array | None
+    probs: mx.array | None
+    t_build_s: float
+
+
+@dataclass(slots=True)
 class RowDists:
     """Processed distributions of a step's sampled rows: `probs` is an evaluated float32
     [R, V] array in plan order and `rows[seq_id]` is `(first row, row count)` of a sequence.
@@ -90,7 +107,9 @@ class MLXRunner:
         pool_dtype: mx.Dtype | None = None,
         attn_mode: AttnMode = "kernel",
         kernel_max_q: int | None = None,
-        span: int = 4,
+        span: int = tuning.KERNEL_SPAN,
+        tg_scores: int = tuning.KERNEL_TG_SCORES,
+        tg_wsum: int = tuning.KERNEL_TG_WSUM,
         space: Literal["target", "draft"] = "target",
         keep_dists: bool = False,
     ):
@@ -108,6 +127,8 @@ class MLXRunner:
         if self.kernel_max_q < 1:
             raise ValueError("kernel_max_q must be at least 1")
         self.span = span
+        self.tg_scores = tg_scores
+        self.tg_wsum = tg_wsum
         self.space = space
         self.keep_dists = keep_dists
         self.geometry = KVGeometry(c.n_layers, c.n_kv_heads, c.head_dim, dtype.size, c.vocab_size)
@@ -167,7 +188,7 @@ class MLXRunner:
             unpad=unpad,
         )
 
-    def pack(self, plan: StepPlan) -> Packed:
+    def pack(self, plan: StepPlan, prev: Pending | None = None) -> Packed:
         self._check(plan)
         bs = self.block_size
         use_kernel = self.attn_mode == "kernel"
@@ -232,8 +253,24 @@ class MLXRunner:
             top_k.extend([s.top_k] * len(local))
             top_p.extend([s.top_p] * len(local))
             u.extend(s.u if s.temperature > 0 else [0.0] * len(local))
+        if plan.follows:
+            # each row's token is the previous step's sampled token for the same sequence
+            if prev is None or prev.tok is None:
+                raise ValueError("a follows plan needs the handle of the step before it")
+            prev_row = {}
+            for i, (seq_id, n) in enumerate(prev.packed.counts):
+                if n != 1:
+                    raise ValueError("the step before a follows plan must sample one row per seq")
+                prev_row[seq_id] = i
+            missing = [s.seq_id for s in order if s.seq_id not in prev_row]
+            if missing or any(len(s.tokens) != 1 for s in order):
+                raise ValueError(f"follows plan rows without a previous token: {missing}")
+            idx = mx.array([prev_row[s.seq_id] for s in order], dtype=mx.int32)
+            tok_in = mx.take(prev.tok, idx).astype(mx.int32)
+        else:
+            tok_in = mx.array(tokens, dtype=mx.int32)
         return Packed(
-            tokens=mx.array(tokens, dtype=mx.int32),
+            tokens=tok_in,
             pos=mx.array(pos, dtype=mx.int32),
             slots=mx.array(slots, dtype=mx.int32),
             groups=groups,
@@ -246,13 +283,37 @@ class MLXRunner:
             u=u,
         )
 
-    def _forward(self, plan: StepPlan) -> tuple[Packed, mx.array | None]:
+    def _forward(
+        self, plan: StepPlan, prev: Pending | None = None
+    ) -> tuple[Packed, mx.array | None]:
         self.pool.copy_blocks(plan.copies)
-        p = self.pack(plan)
+        p = self.pack(plan, prev)
         logits = self.model.step(
-            p.tokens, p.pos, p.slots, self.pool, p.groups, p.logit_rows, span=self.span
-        )
+            p.tokens, p.pos, p.slots, self.pool, p.groups, p.logit_rows,
+            span=self.span, tg_scores=self.tg_scores, tg_wsum=self.tg_wsum,
+        )  # fmt: skip
         return p, logits
+
+    def _sample(self, p: Packed, logits: mx.array | None):
+        tok = probs = None
+        if logits is not None:
+            want = self.keep_dists and any(t > 0 for t in p.temperature)
+            tok, probs = sampling.sample(
+                logits, p.temperature, p.top_k, p.top_p, p.u, want_probs=want
+            )
+        return tok, probs
+
+    def _result(self, p: Packed, flat: list[int], probs: mx.array | None, t_build: float,
+                t_eval: float) -> StepResult:  # fmt: skip
+        tokens: dict[int, tuple[int, ...]] = {}
+        first: dict[int, tuple[int, int]] = {}
+        i = 0
+        for seq_id, n in p.counts:
+            tokens[seq_id] = tuple(flat[i : i + n])
+            first[seq_id] = (i, n)
+            i += n
+        dists = RowDists(probs, first) if probs is not None else None
+        return StepResult(tokens, dists, t_build, t_eval)
 
     # running
 
@@ -263,27 +324,35 @@ class MLXRunner:
             self.pool.copy_blocks(plan.copies)
             return StepResult({}, None, time.perf_counter() - t0, 0.0)
         p, logits = self._forward(plan)
-        tok = probs = None
-        if logits is not None:
-            want = self.keep_dists and any(t > 0 for t in p.temperature)
-            tok, probs = sampling.sample(
-                logits, p.temperature, p.top_k, p.top_p, p.u, want_probs=want
-            )
+        tok, probs = self._sample(p, logits)
         outputs = [a for a in (tok, probs) if a is not None]
         t1 = time.perf_counter()
         mx.eval(*outputs, *self.pool.arrays())
         flat = tok.tolist() if tok is not None else []
         del logits, outputs
-        tokens: dict[int, tuple[int, ...]] = {}
-        first: dict[int, tuple[int, int]] = {}
-        i = 0
-        for seq_id, n in p.counts:
-            tokens[seq_id] = tuple(flat[i : i + n])
-            first[seq_id] = (i, n)
-            i += n
-        dists = RowDists(probs, first) if probs is not None else None
-        t2 = time.perf_counter()
-        return StepResult(tokens, dists, t1 - t0, t2 - t1)
+        res = self._result(p, flat, probs, t1 - t0, 0.0)
+        res.t_eval_s = time.perf_counter() - t1
+        return res
+
+    def launch(self, plan: StepPlan, prev: Pending | None = None) -> Pending:
+        """Build the step and start it without waiting (`mx.async_eval` of the outputs and the
+        pool arrays). `prev` is the handle of the step before, needed by a `follows` plan."""
+        if not plan.segments:
+            raise ValueError("launch needs a plan with rows")
+        t0 = time.perf_counter()
+        p, logits = self._forward(plan, prev)
+        tok, probs = self._sample(p, logits)
+        outputs = [a for a in (tok, probs) if a is not None]
+        mx.async_eval(*outputs, *self.pool.arrays())
+        return Pending(p, tok, probs, time.perf_counter() - t0)
+
+    def finish(self, h: Pending) -> StepResult:
+        """Wait for a launched step and read its tokens."""
+        t1 = time.perf_counter()
+        flat = h.tok.tolist() if h.tok is not None else []
+        res = self._result(h.packed, flat, h.probs, h.t_build_s, 0.0)
+        res.t_eval_s = time.perf_counter() - t1
+        return res
 
     # speculation
 

@@ -165,6 +165,8 @@ def paged_attention(
     block_size: int,
     scale: float,
     span: int = 4,
+    tg_scores: int = 64,
+    tg_wsum: int = 128,
     out_dtype: mx.Dtype | None = None,
 ) -> mx.array:
     """Causal attention for the last rows of B sequences, read through the block table.
@@ -182,6 +184,9 @@ def paged_attention(
     Returns [B, QN, HQ, D] in `out_dtype` (default: q's dtype). Rows i >= qlens[b] hold finite
     values with no meaning. All arithmetic is float32 whatever the input dtypes are; with
     `out_dtype=mx.float32` nothing is rounded on the way out.
+
+    Tuning (no effect on the result): `span` blocks per thread of the second kernel,
+    `tg_scores` and `tg_wsum` threads per threadgroup (x dimension) of the two kernels.
     """
     bsz, qn, hq, d = q.shape
     n_kv = kpool.shape[0]
@@ -189,8 +194,8 @@ def paged_attention(
         raise ValueError(f"q {q.shape} does not fit pools {kpool.shape}, {vpool.shape}")
     if table.ndim != 2 or table.shape[0] != bsz or lens.shape != (bsz,):
         raise ValueError(f"table {table.shape} or lens {lens.shape} does not fit batch {bsz}")
-    if kpool.shape[1] % block_size or span < 1:
-        raise ValueError("pool slots must be a multiple of block_size and span positive")
+    if kpool.shape[1] % block_size or span < 1 or tg_scores < 1 or tg_wsum < 1:
+        raise ValueError("pool slots must be a multiple of block_size; span, tg_* positive")
     if qlens is None:
         qlens = mx.full((bsz,), qn, dtype=mx.int32)
     cmax = table.shape[1]
@@ -201,7 +206,7 @@ def paged_attention(
         inputs=[q.astype(mx.float32), kpool, table, lens, qlens, _scale_array(scale)],
         template=template,
         grid=(tpad, n_kv, bsz),
-        threadgroup=(64, 1, 1),
+        threadgroup=(tg_scores, 1, 1),
         output_shapes=[(bsz, qn, hq, tpad)],
         output_dtypes=[mx.float32],
     )
@@ -210,7 +215,7 @@ def paged_attention(
         inputs=[p, vpool, table, lens],
         template=[*template, ("SPAN", span)],
         grid=(d, nc, bsz * qn * hq),
-        threadgroup=(128, 1, 1),
+        threadgroup=(tg_wsum, 1, 1),
         output_shapes=[(bsz, qn, hq, nc, d)],
         output_dtypes=[mx.float32],
     )

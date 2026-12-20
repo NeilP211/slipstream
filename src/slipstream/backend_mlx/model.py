@@ -165,14 +165,18 @@ class Model:
         logit_rows: mx.array | None = None,
         *,
         span: int = 4,
+        tg_scores: int = 64,
+        tg_wsum: int = 128,
     ) -> mx.array | None:
         """One step on the paged pool, built lazily.
 
-        tokens, pos, slots: [N] int32, one entry per row: input token, position in its
+        tokens, pos, slots: [N] int32, one entry per row: input token (may be a lazy array,
+        for example the previous step's sampled tokens under lookahead), position in its
         sequence, and the pool slot that position owns. Slots must be unique.
         groups: the attention path of every row; the groups' row counts add up to N and the
         rows are packed in group order.
         logit_rows: flat rows to compute logits for (None: no logits).
+        span, tg_scores, tg_wsum: block-table kernel tuning (`paged_attention`).
 
         Every layer scatters all N rows into the pool before any row reads, so a row sees the
         rows of its own segment through the pool. Returns float32 logits [R, V] or None. The
@@ -204,7 +208,8 @@ class Model:
                                              block_size=bs, scale=self.scale)  # fmt: skip
                     else:
                         o = paged_attention(qb, kp, vp, g.table, g.lens, g.qlens,
-                                            block_size=bs, scale=self.scale, span=span)  # fmt: skip
+                                            block_size=bs, scale=self.scale, span=span,
+                                            tg_scores=tg_scores, tg_wsum=tg_wsum)  # fmt: skip
                     o = o.reshape(b * g.qn, c.n_heads, c.head_dim)
                     if g.unpad is not None:
                         o = o[g.unpad]
