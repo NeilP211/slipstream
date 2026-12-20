@@ -111,6 +111,7 @@ def profile(lm, prompts, steps: int, warmup: int, **kw) -> dict:
         "lookahead_steps": eng.lookahead_steps,
         "mlx_peak_bytes": int(mx.get_peak_memory()),
         "context_at_start": [len(eng.seq(i).tokens) - steps for i in range(len(prompts))],
+        "tokens": [list(eng.seq(i).generated) for i in range(len(prompts))],
     }
     del eng
     mx.clear_cache()
@@ -155,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         "host_overhead_target_frac": 0.15,
         "host_overhead_frac": s["host_frac"]["median"],
         "within_target": s["host_frac"]["median"] <= 0.15,
-        **res,
+        **{k: v for k, v in res.items() if k != "tokens"},
         "wall_s": time.perf_counter() - t0,
         "env": {"static": benv.static_info(), "start": start, "end": benv.snapshot()},
     }
