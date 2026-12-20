@@ -104,16 +104,17 @@ SIZES: dict[str, dict] = {
     "smoke": {
         "model": "qwen3-0.6b",
         "reps": 1,
+        "memory_limit": MEMORY_LIMIT_BYTES,  # wave budget, rule 8
         "b1": {"batches": [1, 4], "prompt": 128, "new": 16, "long": 512,
                "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm", "llama-server"]},
         "b2": {"lens": [64, 256], "prefill_sweep": [64, 256], "load_seqs": 8, "load_prompt": 64,
                "ragged": {"1x512+7x128": [512] + [128] * 7}, "engines": ["slipstream", "mlx_lm"]},
         "b7": {"dtypes": ["float16", "bfloat16"], "shapes": ["B1 T1024", "B8 1x4096+7x256"],
                "steps": 10, "warmup": 2, "sweep": False},
-        "b7m": {"shapes": {"B1 T512": [512], "B8 T512": [512] * 8,
-                           "B8 1x1024+7x128": [1024] + [128] * 7},
+        "b7m": {"shapes": {"B1 T512": [512], "B8 T256": [256] * 8,
+                           "B8 1x512+7x128": [512] + [128] * 7},
                 "new": 24, "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm"]},
-        "load": {"prompt_clip": 256, "output_clip": 64, "requests": 10, "warm": 2,
+        "load": {"prompt_clip": 128, "output_clip": 48, "requests": 10, "warm": 2,
                  "search": rs.SearchConfig(start=1.0, factor=2.0, bisect_steps=1, max_rate=4.0),
                  "confirm_levels": [rs.HEADLINE_LEVEL_S], "confirm_requests": 10,
                  "tune_requests": 10, "timeout": 120.0, "kv_blocks": 384,
@@ -133,6 +134,7 @@ SIZES: dict[str, dict] = {
     "full": {
         "model": "qwen3-0.6b",
         "reps": 3,
+        "memory_limit": 10 * 10**9,  # quiet-pass budget, SPEC section 5
         "b1": {"batches": [1, 2, 4, 8, 16, 32], "prompt": 256, "new": 128, "long": 2048,
                "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm", "llama-server"]},
         "b2": {"lens": [64, 256, 1024, 2048], "prefill_sweep": [64, 256, 1024], "load_seqs": 8,
@@ -320,14 +322,25 @@ def process_peak() -> dict:
 
 def memory_block(*peaks: int | None) -> dict:
     vals = [int(v) for v in peaks if v]
-    top = max(vals) if vals else None
-    return {"max_process_bytes": top, "limit_bytes": MEMORY_LIMIT_BYTES,
-            "under_limit": top is not None and top < MEMORY_LIMIT_BYTES}  # fmt: skip
+    return {"max_process_bytes": max(vals) if vals else None}
+
+
+def finish_memory(mem_: dict | None, self_peak: int | None, limit: int) -> dict:
+    """Fold the point process's own sampled footprint into the point's memory block and
+    judge it against the size's limit."""
+    out = dict(mem_ or {})
+    vals = [v for v in (out.get("max_process_bytes"), self_peak) if v]
+    out["max_process_bytes"] = max(vals) if vals else None
+    out["point_process_footprint_peak_bytes"] = self_peak
+    out["limit_bytes"] = limit
+    out["under_limit"] = out["max_process_bytes"] is None or out["max_process_bytes"] < limit
+    return out
 
 
 def point_doc(p: Point, size: str, quiet: dict | None, env_start: dict, result: dict,
-              meta: dict) -> dict:  # fmt: skip
+              meta: dict, self_peak: int | None = None) -> dict:  # fmt: skip
     env_end = benv.snapshot()
+    memory = finish_memory(meta.get("memory"), self_peak, SIZES[size]["memory_limit"])
     return {
         "schema": "slipstream.bench.point/v1",
         "bench": p.bench, "point": p.pid, "size": size, "params": p.params,
@@ -338,7 +351,7 @@ def point_doc(p: Point, size: str, quiet: dict | None, env_start: dict, result: 
                         "swap_growth_mb": benv.swap_growth_mb(env_start, env_end)},
         "model": meta.get("model"), "weight_dtype": meta.get("weight_dtype"),
         "pool_dtype": meta.get("pool_dtype"), "engine_config": meta.get("engine_config"),
-        "seed": meta.get("seed"), "memory": meta.get("memory"),
+        "seed": meta.get("seed"), "memory": memory,
         "result": result, "complete": True,
     }  # fmt: skip
 
@@ -1242,8 +1255,18 @@ def execute_point(p: Point, store: Store, size: str, quiet: dict | None, fresh: 
     if fresh and store.subdir(p).is_dir():
         shutil.rmtree(store.subdir(p))
     env_start = benv.snapshot()
-    result, meta = point_func(p)(p, store, SIZES[size])
-    store.write(p, point_doc(p, size, quiet, env_start, result, meta))
+    sampler = None
+    if sys.platform == "darwin":  # the point process's own footprint (in-process engines)
+        import mem
+
+        sampler = mem.Sampler(os.getpid()).start()
+    try:
+        result, meta = point_func(p)(p, store, SIZES[size])
+    finally:
+        if sampler is not None:
+            sampler.stop()
+    self_peak = max((b for _, b in sampler.samples), default=None) if sampler else None
+    store.write(p, point_doc(p, size, quiet, env_start, result, meta, self_peak))
 
 
 # orchestration
@@ -1293,7 +1316,11 @@ def run(args, size: str) -> int:
     print(f"run {size}: {ran} points run, {skipped} skipped, {len(failed)} failed"
           + (f": {failed}" if failed else ""))  # fmt: skip
     status(args.out, [size], benches)
-    return 1 if failed else 0
+    over = [p.name for b in benches for p in plan(b, size)
+            if ((store.read(p) or {}).get("memory") or {}).get("under_limit") is False]
+    if over:
+        print(f"run {size}: {len(over)} points went over the memory limit: {over}")
+    return 1 if failed or over else 0
 
 
 def status(out: Path, sizes: list[str] | None, benches: list[str] | None) -> bool:
@@ -1304,7 +1331,7 @@ def status(out: Path, sizes: list[str] | None, benches: list[str] | None) -> boo
         print(f"no plan under {out}: nothing has been run there")
         print("incomplete")
         return False
-    missing, invalid, total, top = [], [], 0, 0
+    missing, invalid, over, total, top = [], [], [], 0, 0
     for size in sizes:
         store = Store(out, size)
         if not store.plan_file().is_file():
@@ -1327,12 +1354,17 @@ def status(out: Path, sizes: list[str] | None, benches: list[str] | None) -> boo
                 envb = doc.get("environment") or {}
                 if gaps or not envb.get("static") or not envb.get("start"):
                     invalid.append(f"{size}/{b}/{pid}: missing {gaps or 'environment'}")
-                mb = (doc.get("memory") or {}).get("max_process_bytes") or 0
-                top = max(top, mb)
+                memd = doc.get("memory") or {}
+                top = max(top, memd.get("max_process_bytes") or 0)
+                if memd.get("under_limit") is False:
+                    over.append(f"{size}/{b}/{pid}: {memd['max_process_bytes'] / 2**30:.2f} GiB "
+                                f"(limit {memd['limit_bytes'] / 2**30:.2f} GiB)")
             print(f"{size} {b:5s} {have}/{len(pids)}")
     if top:
-        print(f"largest process peak over finished points: {top / 2**30:.2f} GiB "
-              f"(limit {MEMORY_LIMIT_BYTES / 2**30:.0f} GiB)")
+        print(f"largest process peak over finished points: {top / 2**30:.2f} GiB; "
+              f"points over their memory limit: {len(over)}")
+    for m in over:
+        print(f"over memory limit {m}")
     for m in missing:
         print(f"missing {m}")
     for m in invalid:
