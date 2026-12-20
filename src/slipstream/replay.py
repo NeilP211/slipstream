@@ -129,7 +129,7 @@ def _build_fake(cfg: ReplayConfig, sched_cfg: SchedulerConfig) -> tuple[Engine, 
     return Engine(sched, runner, clock="sim"), frozenset()
 
 
-def _build_mlx(cfg: ReplayConfig, tokenizer: str) -> tuple[Engine, frozenset[int]]:
+def _build_mlx(cfg: ReplayConfig, tokenizer: str, lm=None) -> tuple[Engine, frozenset[int]]:
     if not cfg.model:
         raise ValueError("--runner mlx needs --model")
     _, accepted = fetch.model_identity(cfg.model)
@@ -142,7 +142,10 @@ def _build_mlx(cfg: ReplayConfig, tokenizer: str) -> tuple[Engine, frozenset[int
         from slipstream.backend_mlx.loader import build_engine, load_model
     except ImportError as e:
         raise NotImplementedError("--runner mlx needs mlx (macOS on Apple silicon)") from e
-    lm = load_model(cfg.model)
+    if lm is None:
+        lm = load_model(cfg.model)
+    elif lm.name != cfg.model:
+        raise ValueError(f"preloaded model {lm.name!r} is not --model {cfg.model!r}")
     engine = build_engine(
         lm, cfg.kv_blocks, block_size=cfg.block_size, max_seqs=cfg.max_seqs,
         prefill_tokens=cfg.prefill_tokens, evict=cfg.evict, cache_blocks=cfg.cache_blocks,
@@ -151,7 +154,9 @@ def _build_mlx(cfg: ReplayConfig, tokenizer: str) -> tuple[Engine, frozenset[int
     return engine, lm.eos_ids
 
 
-def run_replay(trace_path: str | Path, cfg: ReplayConfig) -> ReplaySummary:
+def run_replay(trace_path: str | Path, cfg: ReplayConfig, lm=None) -> ReplaySummary:
+    """Replay one trace. `lm` is an optional `LoadedModel` for `runner="mlx"` (it must be
+    `cfg.model`), so several replays can share one loaded model."""
     cfg.check()
     calls = tracemod.load_trace(trace_path)
     has_arrival = calls[0].arrival_s is not None
@@ -172,7 +177,7 @@ def run_replay(trace_path: str | Path, cfg: ReplayConfig) -> ReplaySummary:
     if cfg.runner == "fake":
         engine, eos_ids = _build_fake(cfg, sched_cfg)
     else:
-        engine, eos_ids = _build_mlx(cfg, calls[0].tokenizer)
+        engine, eos_ids = _build_mlx(cfg, calls[0].tokenizer, lm)
     simulated = cfg.runner == "fake"
 
     t_wall = time.perf_counter()
