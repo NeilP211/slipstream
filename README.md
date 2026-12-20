@@ -582,6 +582,7 @@ measurement on this machine (reference values and ratios under `probe_r1_check` 
 
 ```
 uv run python bench/run.py --smoke --only tune,b1,b2,b3,b3i,b7,b7m --out results/provisional
+uv run python bench/run.py --smoke --only b4,b5,b6 --out results/provisional
 uv run python bench/run.py --status --out results/provisional
 uv run python bench/run.py --full --quiet --pass headline --resume --out results/quiet
 ```
@@ -595,7 +596,7 @@ instead of measuring again. A run without `--resume` measures everything again. 
 compares the files with the plan recorded when the run started and prints `complete` or what
 is missing. `--smoke` uses small shapes that keep every process under 3 GB on a shared machine;
 `--full` uses the sizes below. `--pass headline` is tune, B1, B3, B3i, B7 and B7m; `--pass
-secondary` is B2 (B4 to B6 come later). `--quiet` waits before each point until the 1-minute
+secondary` is B2, B4, B5 and B6. `--quiet` waits before each point until the 1-minute
 load average is at most 1.0 and `pmset -g therm` reports no limit, and only then writes
 `"provisional": false`.
 
@@ -606,6 +607,9 @@ load average is at most 1.0 and `pmset -g therm` reports no limit, and only then
 | b2 | TTFT against prompt length, idle and under 8 decoding sequences (slipstream sweeps `prefill_tokens`), and batch TTFT on ragged prefill shapes | slipstream and mlx-lm in process |
 | b3 | open-loop BurstGPT load over HTTP with the reporting seed (2): rate search, confirmation of the bracket rates in ABBA order, sustained-rate and ratio intervals | the three servers, default and tuned |
 | b3i | the same schedule in process: rate search, then the memory runs (needed, held and footprint-delta KV bytes, slipstream's pool right-sized from a generous run), then the in-process ratio and its overlap with the HTTP one | slipstream `Engine.submit`, mlx-lm `BatchGenerator.insert` |
+| b4 | prefix cache on the first calls of the Mooncake conversation and toolagent traces, lengths divided by 16: TTFT, computed tokens and hit ratio with the cache on (lru) and off (arrival timing), then hit ratio against `cache_blocks` for lru and fifo (closed timing, one call in flight) | slipstream (`slipstream.replay`); smoke smol360, full qwen3-0.6b |
+| b5 | speculation: output tokens per second against concurrency for each K, greedy and temperature 0.8, against the same engine without a draft; acceptance rate and tokens per iteration on every row | slipstream; smoke pair P1 (smol135 drafting for smol360), full P2 (smol135 for smol1.7b) and P3 (qwen3-0.6b for qwen3-1.7b) |
+| b6 | ablations, one switch per point (attention mode, pool dtype, paged or contiguous at batch 1, chunked prefill, prefix cache, speculation, block size, weight dtype), the default engine as the first arm: closed-batch output tokens per second and open-loop p99 TTFT per arm, and each arm's change against the first | slipstream in process |
 | b7 | the attention micro-benchmark (`bench/micro/paged_attn.py`), per dtype | none |
 | b7m | decode step of the B7 shapes inside the real model | slipstream kernel and gather, mlx-lm in process |
 
@@ -626,3 +630,17 @@ none), and llama-server uses one KV buffer shared by its slots (`-kvu`), so a lo
 limited to `ctx / slots`. Smoke runs only: mlx_lm.server runs with `--prompt-cache-size 0`,
 because its prompt cache held 5 to 6 GB after a 10-request smoke run and `--prompt-cache-bytes`
 did not bound it.
+
+B4 to B6 details. B4 writes each converted trace to `.scratch/bench-traces/` and replays it
+with one loaded model: a warm-up on the first calls (discarded), cache on and off, then the
+sweep; the point JSON keeps the per-call rows of the on and off runs and the unscaled statistics
+of the same records beside the scaled ones. B5 runs each batch of wikitext continuation prompts
+to completion with EOS ignored; `speedup` divides by the no-draft row of the same batch and
+temperature, and `decode_speedup` counts only tokens after the last request's first token.
+B6 arms differ from the default engine (`evict lru`, the tuned or default slipstream
+configuration) in one knob each. Notes that bound what a row says: block-size arms keep the
+pool's token capacity; the weight-dtype arm keeps the pool in bfloat16; the BurstGPT prompts
+share no prefixes, so the prefix-cache row is the cost of the cache without reuse (B4 measures
+reuse); the speculation row runs on a pair's target model; and the contiguous arm of the paged
+row is the bare model loop over a preallocated cache with no scheduler, so its difference from
+the paged arm includes the engine's per-step host work.
