@@ -1,0 +1,288 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b6",
+ "point": "speculation",
+ "size": "smoke",
+ "params": {
+  "switch": "speculation"
+ },
+ "provisional": true,
+ "quiet_gate": null,
+ "date": "2026-12-20",
+ "command": "uv run python bench/run.py --point b6/speculation --size smoke --out results/provisional --fresh",
+ "environment": {
+  "static": {
+   "git_sha": "9900342",
+   "git_dirty": true,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797746328.383,
+   "loadavg": [
+    6.66,
+    17.08,
+    44.34
+   ],
+   "swap": {
+    "total_mb": 6144.0,
+    "used_mb": 4704.81,
+    "free_mb": 1439.19
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 63161317,
+    "pageouts": 3277176,
+    "swapins": 2334020,
+    "swapouts": 3685012
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797746355.316,
+   "loadavg": [
+    7.1,
+    16.36,
+    43.29
+   ],
+   "swap": {
+    "total_mb": 6144.0,
+    "used_mb": 4704.81,
+    "free_mb": 1439.19
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 63255341,
+    "pageouts": 3278508,
+    "swapins": 2334583,
+    "swapouts": 3685012
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": {
+  "name": "smol360",
+  "repo": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+ },
+ "weight_dtype": "bfloat16 unless the arm changes it",
+ "pool_dtype": "bfloat16 unless the arm changes it",
+ "engine_config": {
+  "prefill_tokens": 1024,
+  "max_prefill_segments": 1,
+  "attn_mode": "kernel",
+  "evict": "lru",
+  "draft": "smol135"
+ },
+ "seed": 2,
+ "memory": {
+  "max_process_bytes": 2131134768,
+  "point_process_footprint_peak_bytes": 2131134768,
+  "limit_bytes": 3221225472,
+  "under_limit": true
+ },
+ "result": {
+  "switch": "speculation",
+  "arms": [
+   {
+    "name": "off",
+    "change": {}
+   },
+   {
+    "name": "on",
+    "change": {
+     "spec_k": 4
+    }
+   }
+  ],
+  "summary": {
+   "baseline": "off",
+   "arms": {
+    "off": {
+     "tokens_per_s": 72.92632675249789,
+     "p99_ttft_s": 0.23105247769413895,
+     "reps": 1,
+     "tokens_per_s_change": 0.0,
+     "p99_ttft_s_change": 0.0
+    },
+    "on": {
+     "tokens_per_s": 33.55079791516516,
+     "p99_ttft_s": 0.9593959779040628,
+     "reps": 1,
+     "tokens_per_s_change": -0.5399357213063529,
+     "p99_ttft_s_change": 3.1522860411567857
+    }
+   }
+  },
+  "runs": {
+   "off": [
+    {
+     "tokens_per_s": 72.92632675249789,
+     "p99_ttft_s": 0.23105247769413895,
+     "batch": {
+      "lens": [
+       512,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "new_tokens": 16,
+      "temperature": 0.0,
+      "output_tokens": 128,
+      "full_length": true,
+      "wall_s": 1.7551960409909952,
+      "tokens_per_s": 72.92632675249789,
+      "batch_ttft_s": 1.1083580829872517,
+      "decode_tokens_per_s": 142.2303667582037,
+      "decode": {
+       "median_ms": 40.105958498315886,
+       "min_ms": 38.91937498701736,
+       "steps": 4
+      },
+      "steps": 23,
+      "peak_live_blocks": 96,
+      "pool_blocks": 106,
+      "mlx_peak_bytes": 1253788776
+     },
+     "open_loop": {
+      "rate": 2.0,
+      "verdict": {
+       "requests": 10,
+       "failures": 0,
+       "p99_ttft_s": 0.23105247769413895,
+       "mean_tpot_s": 0.05232462568090681,
+       "pass": {
+        "1.0": true,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "requests": 10,
+      "output_tokens_per_s": 101.84878752916202,
+      "preemptions": 0,
+      "peak_live_blocks": 90,
+      "pool_blocks": 384,
+      "steps": 117,
+      "pool_dtype": "bfloat16"
+     }
+    }
+   ],
+   "on": [
+    {
+     "tokens_per_s": 33.55079791516516,
+     "p99_ttft_s": 0.9593959779040628,
+     "batch": {
+      "lens": [
+       512,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "new_tokens": 16,
+      "temperature": 0.0,
+      "output_tokens": 128,
+      "full_length": true,
+      "wall_s": 3.8151104579883395,
+      "tokens_per_s": 33.55079791516516,
+      "batch_ttft_s": 2.5657070000015665,
+      "decode_tokens_per_s": 40.81948042802673,
+      "decode": null,
+      "steps": 17,
+      "peak_live_blocks": 86,
+      "pool_blocks": 106,
+      "mlx_peak_bytes": 1293110464,
+      "spec": {
+       "accepted": 79,
+       "proposed": 204,
+       "rows": 51,
+       "catch_up": 6,
+       "acceptance_rate": 0.3872549019607843,
+       "tokens_per_iteration": 2.3529411764705883
+      },
+      "spec_k": 4
+     },
+     "open_loop": {
+      "rate": 2.0,
+      "verdict": {
+       "requests": 10,
+       "failures": 0,
+       "p99_ttft_s": 0.9593959779040628,
+       "mean_tpot_s": 0.07763041330981127,
+       "pass": {
+        "1.0": true,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "requests": 10,
+      "output_tokens_per_s": 77.7602072094763,
+      "preemptions": 0,
+      "peak_live_blocks": 113,
+      "pool_blocks": 384,
+      "steps": 38,
+      "pool_dtype": "bfloat16"
+     }
+    }
+   ]
+  },
+  "rate": 2.0,
+  "rate_from": "fixed smoke rate",
+  "config_from": "tuned (tune/slipstream)",
+  "workload": {
+   "workload": "burstgpt",
+   "seed": 2,
+   "tokenizer": "HuggingFaceTB/SmolLM2-360M-Instruct",
+   "burstgpt": {
+    "rows_total": 1429737,
+    "kept": 145707,
+    "dropped_api_log": 1275518,
+    "dropped_failed": 8512,
+    "dropped_empty_prompt": 0,
+    "prompt_clip": 2048,
+    "output_clip": 256,
+    "prompt_clipped": 5410,
+    "output_clipped": 67136,
+    "prompt_clip_rate": 0.037129307445764446,
+    "output_clip_rate": 0.46076029291660664
+   },
+   "prompt_clip": 128,
+   "output_clip": 48
+  },
+  "note": "target smol360, draft smol135",
+  "throughput": "closed batch of the given lengths, output tokens per second over the wall time from submission to the last token",
+  "p99_ttft": "open loop, BurstGPT schedule in process, warm-ups dropped"
+ },
+ "complete": true
+}

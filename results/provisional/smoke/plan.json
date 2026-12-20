@@ -44,6 +44,23 @@
    "slipstream-kernel-rep0",
    "slipstream-gather-rep0",
    "mlx_lm-rep0"
+  ],
+  "b4": [
+   "conversation",
+   "toolagent"
+  ],
+  "b5": [
+   "P1-rep0"
+  ],
+  "b6": [
+   "attn_mode",
+   "pool_dtype",
+   "paged",
+   "chunked_prefill",
+   "prefix_cache",
+   "speculation",
+   "block_size",
+   "weights"
   ]
  }
 }

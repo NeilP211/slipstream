@@ -1,0 +1,757 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b4",
+ "point": "toolagent",
+ "size": "smoke",
+ "params": {
+  "trace": "toolagent"
+ },
+ "provisional": true,
+ "quiet_gate": null,
+ "date": "2026-12-20",
+ "command": "uv run python bench/run.py --point b4/toolagent --size smoke --out results/provisional --fresh",
+ "environment": {
+  "static": {
+   "git_sha": "9900342",
+   "git_dirty": true,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797746050.873,
+   "loadavg": [
+    16.66,
+    32.28,
+    58.66
+   ],
+   "swap": {
+    "total_mb": 6144.0,
+    "used_mb": 4888.81,
+    "free_mb": 1255.19
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 62315003,
+    "pageouts": 3274342,
+    "swapins": 2321919,
+    "swapouts": 3685012
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797746181.127,
+   "loadavg": [
+    9.35,
+    24.37,
+    51.78
+   ],
+   "swap": {
+    "total_mb": 6144.0,
+    "used_mb": 4832.81,
+    "free_mb": 1311.19
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 62632018,
+    "pageouts": 3276115,
+    "swapins": 2325942,
+    "swapouts": 3685012
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -56.0
+ },
+ "model": {
+  "name": "smol360",
+  "repo": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "kv_blocks": 1024,
+  "block_size": 16,
+  "speed": 1.0,
+  "calls": 20
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 2327610904,
+  "point_process_footprint_peak_bytes": 2327610904,
+  "limit_bytes": 3221225472,
+  "under_limit": true
+ },
+ "result": {
+  "trace": "toolagent",
+  "conversion": {
+   "calls": 20,
+   "prompt_tokens": 16037,
+   "distinct_hash_ids": 449,
+   "short_hash_rows": 0,
+   "scale": 16,
+   "block_tokens": 32
+  },
+  "unscaled": {
+   "calls": 20,
+   "input_tokens_total": 256387,
+   "input_tokens_mean": 12819.35,
+   "input_tokens_max": 87169,
+   "output_tokens_mean": 283.75,
+   "distinct_hash_ids": 449,
+   "hash_block_tokens": 512
+  },
+  "tokenizer": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "warmup_calls": 2,
+  "on_off": {
+   "cache_on": {
+    "timing_resolved": "arrival",
+    "calls": 20,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 16037,
+     "cached_tokens": 512,
+     "computed_tokens": 15525,
+     "output_tokens": 367,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.03192617073018644,
+    "evictions": 0,
+    "peak_live_blocks": 523,
+    "steps": 92,
+    "wall_s": 21.551062749989796,
+    "ttft_s": {
+     "p50": 5.93497837549512,
+     "p90": 16.526297371200055,
+     "p99": 16.883591334000812
+    },
+    "config": {
+     "kv_blocks": 1024,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "lru",
+     "timing": "arrival",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    },
+    "rows": [
+     {
+      "call_id": "toolagent-0",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 0.590642791998107,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-1",
+      "prompt_tokens": 458,
+      "cached_tokens": 0,
+      "computed_tokens": 458,
+      "ttft_s": 0.590642791998107,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-2",
+      "prompt_tokens": 453,
+      "cached_tokens": 0,
+      "computed_tokens": 453,
+      "ttft_s": 1.1221367089892738,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-3",
+      "prompt_tokens": 144,
+      "cached_tokens": 0,
+      "computed_tokens": 144,
+      "ttft_s": 1.1221367089892738,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-4",
+      "prompt_tokens": 564,
+      "cached_tokens": 0,
+      "computed_tokens": 564,
+      "ttft_s": 1.6898161669960245,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-5",
+      "prompt_tokens": 407,
+      "cached_tokens": 0,
+      "computed_tokens": 407,
+      "ttft_s": 2.1792257499910193,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-6",
+      "prompt_tokens": 303,
+      "cached_tokens": 0,
+      "computed_tokens": 303,
+      "ttft_s": 2.362067541995202,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-7",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 2.6480840419972083,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-8",
+      "prompt_tokens": 1447,
+      "cached_tokens": 0,
+      "computed_tokens": 1447,
+      "ttft_s": 4.822748291990138,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-9",
+      "prompt_tokens": 197,
+      "cached_tokens": 0,
+      "computed_tokens": 197,
+      "ttft_s": 4.822748291990138,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-10",
+      "prompt_tokens": 1681,
+      "cached_tokens": 0,
+      "computed_tokens": 1681,
+      "ttft_s": 7.047208459000103,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-11",
+      "prompt_tokens": 657,
+      "cached_tokens": 0,
+      "computed_tokens": 657,
+      "ttft_s": 7.970785083991359,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-12",
+      "prompt_tokens": 1091,
+      "cached_tokens": 0,
+      "computed_tokens": 1091,
+      "ttft_s": 9.277194583992241,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-13",
+      "prompt_tokens": 391,
+      "cached_tokens": 0,
+      "computed_tokens": 391,
+      "ttft_s": 9.585877666992019,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-14",
+      "prompt_tokens": 421,
+      "cached_tokens": 0,
+      "computed_tokens": 421,
+      "ttft_s": 10.219810208989657,
+      "queue_s": 0.0001896250032586977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-15",
+      "prompt_tokens": 847,
+      "cached_tokens": 32,
+      "computed_tokens": 815,
+      "ttft_s": 8.033383916990715,
+      "queue_s": 0.003454499994404614,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-16",
+      "prompt_tokens": 5449,
+      "cached_tokens": 32,
+      "computed_tokens": 5417,
+      "ttft_s": 16.48659804199997,
+      "queue_s": 0.003454499994404614,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-17",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 16.48659804199997,
+      "queue_s": 0.003454499994404614,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-18",
+      "prompt_tokens": 396,
+      "cached_tokens": 32,
+      "computed_tokens": 364,
+      "ttft_s": 16.883591334000812,
+      "queue_s": 0.003454499994404614,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-19",
+      "prompt_tokens": 126,
+      "cached_tokens": 32,
+      "computed_tokens": 94,
+      "ttft_s": 16.883591334000812,
+      "queue_s": 0.003454499994404614,
+      "preemptions": 0,
+      "finish_reason": "length"
+     }
+    ]
+   },
+   "cache_off": {
+    "timing_resolved": "arrival",
+    "calls": 20,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 16037,
+     "cached_tokens": 0,
+     "computed_tokens": 16037,
+     "output_tokens": 367,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.0,
+    "evictions": 0,
+    "peak_live_blocks": 495,
+    "steps": 94,
+    "wall_s": 19.610688707994996,
+    "ttft_s": {
+     "p50": 5.155155604494212,
+     "p90": 14.365878895895731,
+     "p99": 14.923160209000343
+    },
+    "config": {
+     "kv_blocks": 1024,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "none",
+     "timing": "arrival",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    },
+    "rows": [
+     {
+      "call_id": "toolagent-0",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 0.552365124996868,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-1",
+      "prompt_tokens": 458,
+      "cached_tokens": 0,
+      "computed_tokens": 458,
+      "ttft_s": 0.552365124996868,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-2",
+      "prompt_tokens": 453,
+      "cached_tokens": 0,
+      "computed_tokens": 453,
+      "ttft_s": 1.076997833995847,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-3",
+      "prompt_tokens": 144,
+      "cached_tokens": 0,
+      "computed_tokens": 144,
+      "ttft_s": 1.076997833995847,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-4",
+      "prompt_tokens": 564,
+      "cached_tokens": 0,
+      "computed_tokens": 564,
+      "ttft_s": 1.4639973339944845,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-5",
+      "prompt_tokens": 407,
+      "cached_tokens": 0,
+      "computed_tokens": 407,
+      "ttft_s": 1.827949833997991,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-6",
+      "prompt_tokens": 303,
+      "cached_tokens": 0,
+      "computed_tokens": 303,
+      "ttft_s": 2.0110245419928106,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-7",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 2.2406202089914586,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-8",
+      "prompt_tokens": 1447,
+      "cached_tokens": 0,
+      "computed_tokens": 1447,
+      "ttft_s": 4.177612083993154,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-9",
+      "prompt_tokens": 197,
+      "cached_tokens": 0,
+      "computed_tokens": 197,
+      "ttft_s": 4.177612083993154,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-10",
+      "prompt_tokens": 1681,
+      "cached_tokens": 0,
+      "computed_tokens": 1681,
+      "ttft_s": 6.13269912499527,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-11",
+      "prompt_tokens": 657,
+      "cached_tokens": 0,
+      "computed_tokens": 657,
+      "ttft_s": 6.938856166991172,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-12",
+      "prompt_tokens": 1091,
+      "cached_tokens": 0,
+      "computed_tokens": 1091,
+      "ttft_s": 7.844846249994589,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-13",
+      "prompt_tokens": 391,
+      "cached_tokens": 0,
+      "computed_tokens": 391,
+      "ttft_s": 8.174781875000917,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-14",
+      "prompt_tokens": 421,
+      "cached_tokens": 0,
+      "computed_tokens": 421,
+      "ttft_s": 8.8878525839973,
+      "queue_s": 0.00011766699026338756,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-15",
+      "prompt_tokens": 847,
+      "cached_tokens": 0,
+      "computed_tokens": 847,
+      "ttft_s": 6.657035833995906,
+      "queue_s": 0.3073267089930596,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-16",
+      "prompt_tokens": 5449,
+      "cached_tokens": 0,
+      "computed_tokens": 5449,
+      "ttft_s": 14.117334624999785,
+      "queue_s": 0.3073267089930596,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-17",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 14.303958749995218,
+      "queue_s": 0.3073267089930596,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-18",
+      "prompt_tokens": 396,
+      "cached_tokens": 0,
+      "computed_tokens": 396,
+      "ttft_s": 14.923160209000343,
+      "queue_s": 0.3073267089930596,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-19",
+      "prompt_tokens": 126,
+      "cached_tokens": 0,
+      "computed_tokens": 126,
+      "ttft_s": 14.923160209000343,
+      "queue_s": 0.3073267089930596,
+      "preemptions": 0,
+      "finish_reason": "length"
+     }
+    ]
+   }
+  },
+  "sweep": [
+   {
+    "evict": "lru",
+    "cache_blocks": 64,
+    "timing_resolved": "closed",
+    "calls": 20,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 16037,
+     "cached_tokens": 1152,
+     "computed_tokens": 14885,
+     "output_tokens": 367,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.0718338841429195,
+    "evictions": 880,
+    "peak_live_blocks": 343,
+    "steps": 375,
+    "wall_s": 21.67657679200056,
+    "ttft_s": {
+     "p50": 0.29958102099772077,
+     "p90": 0.846434320804838,
+     "p99": 5.043226881757285
+    },
+    "config": {
+     "kv_blocks": 1024,
+     "block_size": 16,
+     "cache_blocks": 64,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "lru",
+    "cache_blocks": 256,
+    "timing_resolved": "closed",
+    "calls": 20,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 16037,
+     "cached_tokens": 1312,
+     "computed_tokens": 14725,
+     "output_tokens": 367,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.08181081249610277,
+    "evictions": 678,
+    "peak_live_blocks": 343,
+    "steps": 375,
+    "wall_s": 20.896618124999804,
+    "ttft_s": {
+     "p50": 0.34302902100171195,
+     "p90": 1.0437230414012448,
+     "p99": 4.640312420486293
+    },
+    "config": {
+     "kv_blocks": 1024,
+     "block_size": 16,
+     "cache_blocks": 256,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 64,
+    "timing_resolved": "closed",
+    "calls": 20,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 16037,
+     "cached_tokens": 960,
+     "computed_tokens": 15077,
+     "output_tokens": 367,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.05986157011909958,
+    "evictions": 892,
+    "peak_live_blocks": 343,
+    "steps": 375,
+    "wall_s": 20.923076416991535,
+    "ttft_s": {
+     "p50": 0.3072163750039181,
+     "p90": 1.444555787497666,
+     "p99": 5.014613035265496
+    },
+    "config": {
+     "kv_blocks": 1024,
+     "block_size": 16,
+     "cache_blocks": 64,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 256,
+    "timing_resolved": "closed",
+    "calls": 20,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 16037,
+     "cached_tokens": 1248,
+     "computed_tokens": 14789,
+     "output_tokens": 367,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.07782004115482946,
+    "evictions": 682,
+    "peak_live_blocks": 343,
+    "steps": 375,
+    "wall_s": 21.822809083998436,
+    "ttft_s": {
+     "p50": 0.33549410450359574,
+     "p90": 1.0265717960952323,
+     "p99": 5.279239233270631
+    },
+    "config": {
+     "kv_blocks": 1024,
+     "block_size": 16,
+     "cache_blocks": 256,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   }
+  ],
+  "notes": "lengths divided by 16 and rounded up (a 512-token hash block is 32 tokens); every call is its own session; EOS ignored; on and off use arrival timing at the given speed, the sweep closed timing with one call in flight"
+ },
+ "complete": true
+}
