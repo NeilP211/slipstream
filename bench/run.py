@@ -28,6 +28,13 @@ Benchmarks (sizes and engines per size in `SIZES`):
   b3i   the same schedule in process (slipstream `Engine.submit`, mlx-lm
         `BatchGenerator.insert`): rate search per engine, then the memory runs (needed, held
         and footprint delta; slipstream's pool right-sized from a generous run), then a verdict
+  b4    prefix cache on the Mooncake conversation and toolagent traces (lengths / 16): TTFT,
+        computed tokens and hit ratio with the cache on and off (arrival timing), then hit ratio
+        against `cache_blocks` for lru and fifo (closed timing, one call at a time)
+  b5    speculation: tokens per second against concurrency for each K, greedy and sampled,
+        against the same engine without a draft, with acceptance rate and tokens per iteration
+  b6    ablations, one switch per point, the default engine as the first arm: closed-batch
+        output tokens per second and open-loop p99 TTFT per arm
   b7    attention micro-benchmark (bench/micro/paged_attn.py) per dtype
   b7m   decode step of the B7 shapes inside the real model: slipstream kernel and gather, and
         mlx-lm in process (the padded dense arm)
@@ -70,8 +77,12 @@ for _p in (ROOT / "bench" / "baselines", ROOT / "bench" / "load", ROOT / "bench"
 import env as benv  # noqa: E402
 import ratesearch as rs  # noqa: E402
 
-BENCHES = ("tune", "b1", "b2", "b3", "b3i", "b7", "b7m")
-PASSES = {"headline": ("tune", "b1", "b3", "b3i", "b7", "b7m"), "secondary": ("b2",)}
+BENCHES = ("tune", "b1", "b2", "b3", "b3i", "b4", "b5", "b6", "b7", "b7m")
+PASSES = {"headline": ("tune", "b1", "b3", "b3i", "b7", "b7m"),
+          "secondary": ("b2", "b4", "b5", "b6")}  # fmt: skip
+B6_SWITCHES = ("attn_mode", "pool_dtype", "paged", "chunked_prefill", "prefix_cache",
+               "speculation", "block_size", "weights")  # fmt: skip
+NO_CHUNK = 1 << 20  # chunked prefill off: every prompt fits one step's token budget
 HIDDEN = ("fake",)  # test-only benchmark, run only when named in --only
 SERVERS = ("slipstream", "mlx_lm.server", "llama-server")
 MEMORY_LIMIT_BYTES = 3 * 2**30
@@ -130,6 +141,16 @@ SIZES: dict[str, dict] = {
                  "llama-server": [{"np": 4}, DEFAULTS["llama-server"]]},
         "b3": ["slipstream-tuned", "mlx_lm.server-tuned", "llama-server-tuned"],
         "b3i": ["slipstream", "mlx_lm"],
+        # smol360 (41 KB of KV per token) keeps the long Mooncake prompts under 3 GB
+        "b4": {"model": "smol360", "traces": ["conversation", "toolagent"], "calls": 20,
+               "scale": 16, "kv_blocks": 1024, "speed": 1.0, "warm_calls": 2,
+               "policies": ["lru", "fifo"], "cache_blocks": [64, 256]},
+        # pair P1 only: P2 and P3 need more than 3 GB (SPEC M18)
+        "b5": {"pairs": {"P1": ["smol135", "smol360"]}, "batches": [1, 4], "ks": [2, 4],
+               "temps": [0.0, 0.8], "prompt": 128, "new": 32},
+        "b6": {"reps": 1, "batch": [512] + [128] * 7, "new": 16, "requests": 10, "warm": 2,
+               "rate": 2.0, "b1_prompt": 512, "b1_new": 32, "spec_pair": ["smol135", "smol360"],
+               "spec_k": 4, "block_sizes": [8, 16, 32, 64]},
     },
     "full": {
         "model": "qwen3-0.6b",
@@ -161,6 +182,16 @@ SIZES: dict[str, dict] = {
                "mlx_lm.server-default", "mlx_lm.server-tuned",
                "llama-server-default", "llama-server-tuned"],
         "b3i": ["slipstream", "mlx_lm"],
+        "b4": {"model": "qwen3-0.6b", "traces": ["conversation", "toolagent"], "calls": 200,
+               "scale": 16, "kv_blocks": 2048, "speed": 1.0, "warm_calls": 4,
+               "policies": ["lru", "fifo"], "cache_blocks": [128, 512, 1024, None]},
+        "b5": {"pairs": {"P2": ["smol135", "smol1.7b"], "P3": ["qwen3-0.6b", "qwen3-1.7b"]},
+               "batches": [1, 2, 4, 8, 16], "ks": [2, 4, 7], "temps": [0.0, 0.8],
+               "prompt": 256, "new": 128},
+        "b6": {"reps": 2, "batch": [2048] + [128] * 7, "new": 128, "requests": 200, "warm": 20,
+               "rate": None, "b1_prompt": 1024, "b1_new": 128,
+               "spec_pair": ["qwen3-0.6b", "qwen3-1.7b"], "spec_k": 4,
+               "block_sizes": [8, 16, 32, 64]},
     },
 }  # fmt: skip
 
@@ -207,6 +238,13 @@ def plan(bench: str, size: str) -> list[Point]:
         out = [Point("b3i", f"search-{e}", {"engine": e}) for e in es]
         out += [Point("b3i", f"memory-{e}", {"engine": e}) for e in es]
         return out + [Point("b3i", "verdict", {}, child=False)]
+    if bench == "b4":
+        return [Point("b4", t, {"trace": t}) for t in S["b4"]["traces"]]
+    if bench == "b5":
+        return [Point("b5", f"{pair}-rep{rep}", {"pair": pair, "rep": rep})
+                for rep, pair in rs.abba(list(S["b5"]["pairs"]), reps)]  # fmt: skip
+    if bench == "b6":
+        return [Point("b6", sw, {"switch": sw}) for sw in B6_SWITCHES]
     if bench == "b7":
         return [Point("b7", dt, {"dtype": dt}, child=False) for dt in S["b7"]["dtypes"]]
     if bench == "b7m":
@@ -757,16 +795,18 @@ class OpenLoop:
         return out
 
 
-def run_slipstream_open(lm, reqs, schedule, cfg: dict, n_blocks: int, sampler=None) -> dict:
+def run_slipstream_open(lm, reqs, schedule, cfg: dict, n_blocks: int, sampler=None,
+                        build_kw: dict | None = None) -> dict:  # fmt: skip
+    """`build_kw` overrides build_engine options (B6 arms: evict, block size, draft, ...)."""
     import mlx.core as mx
 
     from slipstream.backend_mlx.loader import build_engine
     from slipstream.core.scheduler import Request
 
-    eng = build_engine(lm, n_blocks, evict="none", **slipstream_kw(cfg))
+    eng = build_engine(lm, n_blocks, **({"evict": "none", **slipstream_kw(cfg)} | (build_kw or {})))
     rn = eng.runner
     per_token = rn.geometry.bytes_per_token()
-    block_bytes = 16 * per_token
+    block_bytes = eng.scheduler.cfg.block_size * per_token
     mx.reset_peak_memory()
     first, last, submit, counts = {}, {}, {}, Counter()
     held_peak = needed_peak = 0
@@ -1235,8 +1275,443 @@ def ttft_probe(bench, engine: str, ids, prompt, n_bg: int, c: dict, budget) -> d
     return {"prompt_tokens": len(prompt), "background": n_bg, "ttft_s": ttft, "steps": steps}
 
 
+# B4, B5, B6: pure bookkeeping (imports on Linux)
+def blocks_at(kv_blocks: int, block_size: int) -> int:
+    """Blocks of `block_size` tokens that hold at least the tokens of `kv_blocks` 16-token
+    blocks, so a block-size arm keeps the pool's token capacity."""
+    return math.ceil(kv_blocks * 16 / block_size)
+
+
+def rel_change(base: float | None, x: float | None) -> float | None:
+    if base is None or x is None or base == 0:
+        return None
+    return x / base - 1.0
+
+
+def b6_arms(switch: str, S: dict) -> list[tuple[str, dict]]:
+    """(arm name, change) pairs of one switch; the first arm is the default engine ({})."""
+    c = S["b6"]
+    if switch == "attn_mode":
+        return [("kernel", {}), ("gather", {"attn_mode": "gather"})]
+    if switch == "pool_dtype":
+        return [("bfloat16", {}), ("float16", {"pool_dtype": "float16"})]
+    if switch == "paged":
+        return [("paged", {}), ("contiguous", {"contiguous": True})]
+    if switch == "chunked_prefill":
+        return [("on", {}), ("off", {"prefill_tokens": NO_CHUNK, "prefill_tokens_idle": NO_CHUNK})]
+    if switch == "prefix_cache":
+        return [("on", {}), ("off", {"evict": "none"})]
+    if switch == "speculation":
+        return [("off", {}), ("on", {"spec_k": c["spec_k"]})]
+    if switch == "block_size":
+        return [("16", {})] + [(str(b), {"block_size": b}) for b in c["block_sizes"] if b != 16]
+    if switch == "weights":
+        return [("bfloat16", {}), ("float16", {"weights": "float16"})]
+    raise ValueError(f"unknown switch {switch!r}")
+
+
+B6_MEASURES = ("tokens_per_s", "p99_ttft_s")
+
+
+def b6_summary(runs: dict[str, list[dict]], arms: list[str]) -> dict:
+    """Median of each measure over an arm's repetitions, and its relative change against the
+    first arm (the default engine)."""
+    import inproc
+
+    med = {}
+    for a in arms:
+        med[a] = {}
+        for m in B6_MEASURES:
+            vals = [r[m] for r in runs[a] if r.get(m) is not None]
+            med[a][m] = inproc.median(vals) if vals else None
+    base = arms[0]
+    out = {}
+    for a in arms:
+        out[a] = dict(med[a], reps=len(runs[a]))
+        for m in B6_MEASURES:
+            out[a][f"{m}_change"] = rel_change(med[base][m], med[a][m])
+    return {"baseline": base, "arms": out}
+
+
+def spec_stats(tokens: int, n_reqs: int, accepted: int, proposed: int, rows: int,
+               catch_up: int) -> dict:  # fmt: skip
+    """Acceptance rate and tokens per speculative iteration. The first token of each request
+    comes from its prefill step, so the iterations produced `tokens - n_reqs` tokens."""
+    return {"accepted": accepted, "proposed": proposed, "rows": rows, "catch_up": catch_up,
+            "acceptance_rate": accepted / proposed if proposed else None,
+            "tokens_per_iteration": (tokens - n_reqs) / rows if rows else None}  # fmt: skip
+
+
+def b5_speedups(rows: list[dict]) -> list[dict]:
+    """Each row's speed-up over the row with the same temperature and batch and no draft."""
+    base = {(r["temperature"], r["batch"]): r for r in rows if r["k"] is None}
+    out = []
+    for r in rows:
+        b = base.get((r["temperature"], r["batch"]))
+        extra = {}
+        for key, name in (("tokens_per_s", "speedup"), ("decode_tokens_per_s", "decode_speedup")):
+            if b is not None and r.get(key) is not None and b.get(key):
+                extra[name] = r[key] / b[key]
+            else:
+                extra[name] = None
+        out.append({**r, **extra})
+    return out
+
+
+def b4_unscaled(records: list[dict]) -> dict:
+    """Statistics of the selected Mooncake records before the 1/16 scaling."""
+    ins = [r["input_length"] for r in records]
+    outs = [r["output_length"] for r in records]
+    return {"calls": len(records), "input_tokens_total": sum(ins),
+            "input_tokens_mean": sum(ins) / len(ins), "input_tokens_max": max(ins),
+            "output_tokens_mean": sum(outs) / len(outs),
+            "distinct_hash_ids": len({h for r in records for h in r["hash_ids"]}),
+            "hash_block_tokens": 512}  # fmt: skip
+
+
+def b4_sweep(c: dict) -> list[dict]:
+    return [{"evict": e, "cache_blocks": cb} for e in c["policies"] for cb in c["cache_blocks"]]
+
+
+# B4, B5, B6: engines (child side)
+def closed_batch(lm, prompts: list[list[int]], new: int, *, temperature: float = 0.0,
+                 draft=None, spec_k: int = 0, **kw) -> dict:  # fmt: skip
+    """Submit every prompt at once and run to completion, EOS ignored. `kw` are build_engine
+    options (evict defaults to none); the pool is sized to the batch."""
+    import inproc
+    import mlx.core as mx
+
+    from slipstream.backend_mlx.loader import build_engine
+    from slipstream.core.scheduler import Request
+
+    bs = kw.get("block_size", 16)
+    nblocks = inproc.pool_blocks([len(q) for q in prompts], new + spec_k + 2, bs)
+    eng = build_engine(lm, nblocks, draft=draft, spec_k=max(spec_k, 1),
+                       **({"evict": "none"} | kw))  # fmt: skip
+    n = len(prompts)
+    reqs = [Request(i, q, new, temperature=temperature, seed=i, eos_ids=lm.eos_ids,
+                    ignore_eos=True) for i, q in enumerate(prompts)]  # fmt: skip
+    mx.reset_peak_memory()
+    first: dict[int, float] = {}
+    counts: Counter = Counter()
+    stamps, steps = [], []
+    t0 = time.perf_counter()
+    for r in reqs:
+        eng.submit(r)
+    while eng.has_work():
+        events = eng.step()
+        now = time.perf_counter()
+        toks = [e for e in events if e.token is not None]
+        for e in toks:
+            first.setdefault(e.req_id, now)
+            counts[e.req_id] += 1
+        steps.append((now, len(toks)))
+        if len({e.req_id for e in toks}) == n:
+            stamps.append(now)
+    t_end = time.perf_counter()
+    total = sum(counts.values())
+    t_all = max(first.values())
+    dec_tokens = sum(k for t, k in steps if t > t_all)
+    out = {"lens": [len(q) for q in prompts], "new_tokens": new, "temperature": temperature,
+           "output_tokens": total, "full_length": all(counts[i] == new for i in range(n)),
+           "wall_s": t_end - t0, "tokens_per_s": total / (t_end - t0),
+           "batch_ttft_s": t_all - t0,
+           "decode_tokens_per_s": dec_tokens / (t_end - t_all) if t_end > t_all else None,
+           "decode": inproc.decode_step_ms(stamps), "steps": eng.steps,
+           "peak_live_blocks": eng.peak_live_blocks, "pool_blocks": nblocks,
+           "mlx_peak_bytes": int(mx.get_peak_memory())}  # fmt: skip
+    if eng.spec is not None:
+        sp = eng.spec
+        out["spec"] = spec_stats(total, n, sp.accepted, sp.proposed, sp.rows, sp.catch_up)
+        out["spec_k"] = spec_k
+    del eng
+    mx.clear_cache()
+    return out
+
+
+class PreallocKV:
+    """Batch-1 contiguous cache, preallocated in steps of 256 positions and written in place
+    (the pattern of mlx-lm's KVCache), with the interface `Model.extend` expects. B6 only."""
+
+    STEP = 256
+
+    def __init__(self, n_layers: int):
+        self.k: list = [None] * n_layers
+        self.v: list = [None] * n_layers
+        self.length = 0
+
+    def append(self, layer: int, k, v):
+        import mlx.core as mx
+
+        k = k.transpose(1, 0, 2)[None]
+        v = v.transpose(1, 0, 2)[None]
+        end = self.length + k.shape[2]
+        if self.k[layer] is None or end > self.k[layer].shape[2]:
+            cap = self.STEP * math.ceil(end / self.STEP)
+            nk = mx.zeros((1, k.shape[1], cap, k.shape[3]), dtype=k.dtype)
+            nv = mx.zeros((1, v.shape[1], cap, v.shape[3]), dtype=v.dtype)
+            if self.k[layer] is not None:
+                nk[..., : self.length, :] = self.k[layer][..., : self.length, :]
+                nv[..., : self.length, :] = self.v[layer][..., : self.length, :]
+            self.k[layer], self.v[layer] = nk, nv
+        self.k[layer][..., self.length : end, :] = k
+        self.v[layer][..., self.length : end, :] = v
+        return self.k[layer][..., :end, :], self.v[layer][..., :end, :]
+
+    def advance(self, n: int) -> None:
+        self.length += n
+
+    def arrays(self) -> list:
+        return [a for a in self.k + self.v if a is not None]
+
+
+def contiguous_batch1(lm, prompt: list[int], new: int) -> dict:
+    """One greedy request through the bare model loop over `PreallocKV`: the prompt minus its
+    last token in one pass, then one row per step (no scheduler, no pool)."""
+    import inproc
+    import mlx.core as mx
+
+    m = lm.model
+    kv = PreallocKV(m.cfg.n_layers)
+    mx.reset_peak_memory()
+    t0 = time.perf_counter()
+    if len(prompt) > 1:
+        mx.eval(m.extend(mx.array(prompt[:-1], dtype=mx.int32), kv), *kv.arrays())
+    logits = m.forward(mx.array(prompt[-1:], dtype=mx.int32), kv)
+    stamps = []
+    while True:
+        tok = mx.argmax(logits[-1]).astype(mx.int32)
+        mx.eval(tok, *kv.arrays())
+        stamps.append(time.perf_counter())
+        if len(stamps) == new:
+            break
+        logits = m.forward(tok[None], kv)
+    wall = stamps[-1] - t0
+    out = {"lens": [len(prompt)], "new_tokens": new, "output_tokens": len(stamps),
+           "full_length": True, "wall_s": wall, "tokens_per_s": len(stamps) / wall,
+           "batch_ttft_s": stamps[0] - t0, "decode": inproc.decode_step_ms(stamps),
+           "mlx_peak_bytes": int(mx.get_peak_memory())}  # fmt: skip
+    del kv
+    mx.clear_cache()
+    return out
+
+
+def b4_run_doc(res, rows: bool) -> dict:
+    s = res.summary
+    keys = ("timing_resolved", "calls", "errors", "totals", "hit_ratio", "evictions",
+            "peak_live_blocks", "steps", "wall_s", "ttft_s")  # fmt: skip
+    doc = {k: s[k] for k in keys}
+    doc["config"] = {k: s["config"][k] for k in ("kv_blocks", "block_size", "cache_blocks",
+                                                  "evict", "timing", "concurrency", "speed",
+                                                  "ignore_eos", "prefill_tokens", "max_seqs")}
+    if rows:
+        doc["rows"] = [{k: r[k] for k in ("call_id", "prompt_tokens", "cached_tokens",
+                                          "computed_tokens", "ttft_s", "queue_s",
+                                          "preemptions", "finish_reason")} for r in res.rows]
+    return doc  # fmt: skip
+
+
+def pt_b4(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    import workloads
+
+    from slipstream import replay
+    from slipstream.backend_mlx.loader import load_model
+
+    c, trace = S["b4"], p.params["trace"]
+    tok, tok_id = workloads.load_tokenizer(c["model"])
+    records = []
+    with open(workloads.trace_path("mooncake-fast25", f"{trace}_trace.jsonl")) as f:
+        for line in f:
+            if line.strip():
+                records.append(json.loads(line))
+                if len(records) == c["calls"]:
+                    break
+    calls, conv = workloads.mooncake_calls(records, c["scale"], tok_id,
+                                           workloads.ordinary_vocab(tok), name=trace)  # fmt: skip
+    tdir = ROOT / ".scratch" / "bench-traces"
+    tdir.mkdir(parents=True, exist_ok=True)
+    tpath, wpath = tdir / f"{store.size}-{trace}.jsonl", tdir / f"{store.size}-{trace}-warm.jsonl"
+    workloads._write_jsonl(str(tpath), calls)
+    workloads._write_jsonl(str(wpath), calls[: c["warm_calls"]])
+    lm = load_model(c["model"])
+    base = {"runner": "mlx", "model": c["model"], "kv_blocks": c["kv_blocks"], "ignore_eos": True}
+    # warm-up: compile the kernels on the first calls, cache off; discarded
+    replay.run_replay(wpath, replay.ReplayConfig(**base, evict="none", timing="closed"), lm=lm)
+    onoff = {}
+    for name, evict in (("cache_on", "lru"), ("cache_off", "none")):
+        cfg = replay.ReplayConfig(**base, evict=evict, timing="arrival", speed=c["speed"])
+        onoff[name] = b4_run_doc(replay.run_replay(tpath, cfg, lm=lm), rows=True)
+    sweep = []
+    for sw in b4_sweep(c):
+        cfg = replay.ReplayConfig(**base, timing="closed", concurrency=1, **sw)
+        sweep.append({**sw, **b4_run_doc(replay.run_replay(tpath, cfg, lm=lm), rows=False)})
+    pk = process_peak()
+    result = {"trace": trace, "conversion": conv, "unscaled": b4_unscaled(records),
+              "tokenizer": tok_id, "warmup_calls": c["warm_calls"], "on_off": onoff,
+              "sweep": sweep,
+              "notes": "lengths divided by 16 and rounded up (a 512-token hash block is 32 "
+                       "tokens); every call is its own session; EOS ignored; on and off use "
+                       "arrival timing at the given speed, the sweep closed timing with one "
+                       "call in flight"}  # fmt: skip
+    return result, {"model": model_meta(c["model"]),
+                    "engine_config": {"kv_blocks": c["kv_blocks"], "block_size": 16,
+                                      "speed": c["speed"], "calls": c["calls"]},
+                    "seed": None, "weight_dtype": str(lm.dtype).replace("mlx.core.", ""),
+                    "pool_dtype": str(lm.dtype).replace("mlx.core.", ""),
+                    "memory": memory_block(pk["max_rss_bytes"], pk["mlx_peak_bytes"])}  # fmt: skip
+
+
+def pt_b5(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    import inproc
+
+    from slipstream.backend_mlx.loader import load_model
+
+    c, pair, rep = S["b5"], p.params["pair"], p.params["rep"]
+    draft_name, target_name = c["pairs"][pair]
+    target, draft = load_model(target_name), load_model(draft_name)
+    ids = inproc.wikitext_ids(target_name)
+    arms = [None] + list(c["ks"])
+    if rep % 2:
+        arms = arms[::-1]  # ABBA across repetitions
+    rows = []
+    for temp in c["temps"]:
+        for k in arms:  # warm-up: compile each arm's graphs on a short batch; discarded
+            closed_batch(target, inproc.prompt_windows(ids[50_000:], [32]), 8, temperature=temp,
+                         draft=draft if k else None, spec_k=k or 0)  # fmt: skip
+        for B in c["batches"]:
+            prompts = inproc.prompt_windows(ids, [c["prompt"]] * B)
+            for k in arms:
+                r = closed_batch(target, prompts, c["new"], temperature=temp,
+                                 draft=draft if k else None, spec_k=k or 0)  # fmt: skip
+                rows.append({"temperature": temp, "batch": B, "k": k, **r})
+    rows = b5_speedups(rows)
+    pk = process_peak()
+    peak = max([pk["max_rss_bytes"]] + [r["mlx_peak_bytes"] for r in rows])
+    wdt = str(target.dtype).replace("mlx.core.", "")
+    return {"pair": pair, "target": target_name, "draft": draft_name, "rep": rep, "rows": rows,
+            "prompts": "disjoint wikitext-2 test windows (continuation prompts)",
+            "speedup": "tokens per second over the same engine without a draft at the same "
+                       "batch and temperature; decode_speedup uses the tokens after the last "
+                       "request's first token"}, {
+        "model": model_meta(target_name),
+        "engine_config": {"draft": model_meta(draft_name), "evict": "none", "block_size": 16,
+                          "pool": "sized per batch", "ks": c["ks"], "batches": c["batches"]},
+        "seed": "request i uses seed i (sampled rows); greedy rows ignore it",
+        "weight_dtype": wdt, "pool_dtype": wdt, "memory": memory_block(peak)}  # fmt: skip
+
+
+def b6_rate(store: Store, S: dict) -> tuple[float, str]:
+    c = S["b6"]
+    if c["rate"] is not None:
+        return c["rate"], "fixed smoke rate"
+    doc = store.read_id("b3i", "search-slipstream")
+    r = doc["result"]["brackets"][str(rs.HEADLINE_LEVEL_S)]["r_pass"] if doc else None
+    if r is not None:
+        return r, "slipstream B3i r_pass at the headline level"
+    return S["load"]["search"].start, "no B3i result; the first grid rate"
+
+
+def pt_b6(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    import client
+    import inproc
+    import mlx.core as mx
+
+    from slipstream.backend_mlx.loader import load_model
+
+    c, sw, L = S["b6"], p.params["switch"], S["load"]
+    cfg, cfg_from = inproc_cfg(store, "slipstream")
+    model, draft_name = S["model"], None
+    if sw == "speculation":
+        draft_name, model = c["spec_pair"]
+    arms = b6_arms(sw, S)
+    change = dict(arms)
+    rate, rate_from = b6_rate(store, S)
+    text, wmeta = load_requests(model, c["requests"] + c["warm"], REPORTING_SEED, L)
+    reqs = token_requests(model, text)
+    schedule = client.poisson_schedule(len(reqs), rate, REPORTING_SEED)
+    draft = load_model(draft_name) if draft_name else None
+    cur: dict = {}
+
+    def model_for(dtype: str):
+        if cur.get("dtype") != dtype:  # one copy of the weights in memory at a time
+            cur.clear()
+            mx.clear_cache()
+            cur.update(dtype=dtype, lm=load_model(model, dtype))
+        return cur["lm"]
+
+    ids = None
+    runs: dict[str, list[dict]] = {a: [] for a, _ in arms}
+    for _rep, arm in rs.abba([a for a, _ in arms], c["reps"]):
+        ch = change[arm]
+        lm = model_for(ch.get("weights", "auto"))
+        ids = ids or inproc.wikitext_ids(model)
+        kw = {**slipstream_kw(cfg), "evict": "lru"}  # the default engine (serve defaults)
+        kw.update({k: v for k, v in ch.items() if k not in ("weights", "contiguous", "spec_k")})
+        if "pool_dtype" in kw:
+            kw["pool_dtype"] = getattr(mx, kw["pool_dtype"])
+        elif "weights" in ch:
+            kw["pool_dtype"] = mx.bfloat16  # one switch: the pool stays at the default dtype
+        k_spec = ch.get("spec_k", 0)
+        d = draft if k_spec else None
+        if sw == "paged":
+            prompt = ids[100_000 : 100_000 + c["b1_prompt"]]
+            closed_batch(lm, [prompt[:64]], 4, **kw)  # warm-up
+            if ch.get("contiguous"):
+                contiguous_batch1(lm, prompt[:64], 4)
+                r = contiguous_batch1(lm, prompt, c["b1_new"])
+            else:
+                r = closed_batch(lm, [prompt], c["b1_new"], **kw)
+            runs[arm].append({"tokens_per_s": r["tokens_per_s"], "p99_ttft_s": None,
+                              "ttft_s": r["batch_ttft_s"], "batch1": r})  # fmt: skip
+            continue
+        closed_batch(lm, inproc.prompt_windows(ids[50_000:], [64, 32]), 4, draft=d,
+                     spec_k=k_spec, **kw)  # warm-up  # fmt: skip
+        batch = closed_batch(lm, inproc.prompt_windows(ids, c["batch"], max(max(c["batch"]),
+                                                                               inproc.STRIDE)),
+                             c["new"], draft=d, spec_k=k_spec, **kw)  # fmt: skip
+        n_blocks = blocks_at(L["kv_blocks"], kw.get("block_size", 16))
+        raw = run_slipstream_open(lm, reqs, schedule, cfg, n_blocks,
+                                  build_kw={**kw, "draft": d, "spec_k": max(k_spec, 1)})
+        recs = raw.pop("records")
+        timed = recs[c["warm"]:]
+        v = rs.slo_verdict(timed, L["search"].levels)
+        ends = [r["scheduled_s"] + r["e2e_s"] for r in recs if r["e2e_s"] is not None]
+        out_tok = sum(r["output_tokens"] for r in recs)
+        runs[arm].append({
+            "tokens_per_s": batch["tokens_per_s"], "p99_ttft_s": v["p99_ttft_s"],
+            "batch": batch,
+            "open_loop": {"rate": rate, "verdict": v, "requests": len(timed),
+                          "output_tokens_per_s": out_tok / max(ends) if ends else None,
+                          **{k: raw[k] for k in ("preemptions", "peak_live_blocks", "pool_blocks",
+                                                 "steps", "pool_dtype")}},
+        })  # fmt: skip
+    summary = b6_summary(runs, [a for a, _ in arms])
+    pk = process_peak()
+    peaks = [r.get("batch", r.get("batch1", {})).get("mlx_peak_bytes") for v in runs.values()
+             for r in v]  # fmt: skip
+    peak = max([pk["max_rss_bytes"]] + [x for x in peaks if x])
+    note = {"paged": "batch 1, one prompt: the contiguous arm is the bare model loop over a "
+                     "preallocated cache (no scheduler), so the difference includes the "
+                     "engine's per-step host work; no open-loop p99",
+            "prefix_cache": "the BurstGPT prompts share no prefixes, so this row is the cost of "
+                            "the cache without reuse; B4 measures reuse",
+            "speculation": f"target {model}, draft {draft_name}",
+            "weights": "the pool stays bfloat16 in both arms"}.get(sw)  # fmt: skip
+    return {"switch": sw, "arms": [{"name": a, "change": ch} for a, ch in arms],
+            "summary": summary, "runs": runs, "rate": rate, "rate_from": rate_from,
+            "config_from": cfg_from, "workload": wmeta, "note": note,
+            "throughput": "closed batch of the given lengths, output tokens per second over "
+                          "the wall time from submission to the last token",
+            "p99_ttft": "open loop, BurstGPT schedule in process, warm-ups dropped"}, {
+        "model": model_meta(model), "engine_config": {**slipstream_kw(cfg), "evict": "lru",
+                                                       "draft": draft_name},
+        "seed": REPORTING_SEED, "weight_dtype": "bfloat16 unless the arm changes it",
+        "pool_dtype": "bfloat16 unless the arm changes it", "memory": memory_block(peak)}
+
+
 POINT_FUNCS = {
-    "fake": pt_fake, "tune": pt_tune, "b1": pt_b1, "b2": pt_b2, "b7": pt_b7, "b7m": pt_b7m,
+    "fake": pt_fake, "tune": pt_tune, "b1": pt_b1, "b2": pt_b2, "b4": pt_b4, "b5": pt_b5,
+    "b6": pt_b6, "b7": pt_b7, "b7m": pt_b7m,
 }  # fmt: skip
 
 
