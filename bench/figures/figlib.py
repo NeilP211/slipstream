@@ -53,6 +53,13 @@ def load_points(results: Path, bench: str) -> dict[str, dict]:
     return {p.stem: json.loads(p.read_text()) for p in sorted(d.glob("*.json"))}
 
 
+def all_points(results: Path) -> dict[str, dict]:
+    """Every point JSON of every benchmark, keyed by `<bench>/<point>`."""
+    sd = size_dir(results)
+    benches = sorted(d.name for d in sd.iterdir() if d.is_dir()) if sd.is_dir() else []
+    return {f"{b}/{n}": p for b in benches for n, p in load_points(results, b).items()}
+
+
 def load_rates(results: Path, bench: str, point: str) -> list[dict]:
     """Per-rate files of one rate search, sorted by rate."""
     d = size_dir(results) / bench / point
