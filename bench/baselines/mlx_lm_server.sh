@@ -14,6 +14,12 @@
 #
 # The binary is exec'd directly (not through `uv run`), so the pid of this script is the pid
 # of the server and bench/mem.py samples the right process.
+#
+# MLX_CACHE_MB=<n> sets MLX's buffer cache limit (mx.set_cache_limit) before the server starts,
+# the same limit slipstream serve sets from --mlx-cache-mb (default 512). mlx_lm.server sets
+# none, and on varied prompt lengths its freed buffers pile up in the cache: the physical
+# footprint reached 6.6 to 7.2 GB on a 10-request BurstGPT smoke run. Unset, the server runs
+# unchanged.
 set -euo pipefail
 
 name="${1:?usage: mlx_lm_server.sh <model name> [port] [flags...]}"
@@ -27,4 +33,12 @@ bin="$root/.venv/bin/mlx_lm.server"
 [[ -f "$model/config.json" ]] || { echo "mlx_lm_server: no model at $model" >&2; exit 1; }
 [[ -x "$bin" ]] || { echo "mlx_lm_server: $bin missing; run: uv sync" >&2; exit 1; }
 
+if [[ -n "${MLX_CACHE_MB:-}" ]]; then
+  exec "$root/.venv/bin/python" -c 'import sys
+import mlx.core as mx
+mx.set_cache_limit(int(sys.argv.pop(1)) * 2**20)
+sys.argv[0] = "mlx_lm.server"
+from mlx_lm.server import main
+sys.exit(main())' "$MLX_CACHE_MB" --model "$model" --host 127.0.0.1 --port "$port" --log-level WARNING "$@"
+fi
 exec "$bin" --model "$model" --host 127.0.0.1 --port "$port" --log-level WARNING "$@"
