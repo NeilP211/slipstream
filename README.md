@@ -578,6 +578,38 @@ visible in its held bytes being the same on the ragged batch as on 8x1024. Measu
 load average of 2.3 to 2.6; mlx-lm's numbers came out 12% to 16% slower than in an earlier
 measurement on this machine (reference values and ratios under `probe_r1_check` in the JSON).
 
+## Step profile and decode-path tuning (provisional)
+
+```
+uv run python bench/micro/step_profile.py --model qwen3-0.6b --batch 8 --out results/provisional/step_profile.json
+uv run python bench/micro/perf_ab.py --model qwen3-0.6b --out results/provisional/perf_ab.json
+```
+
+The engine times every step in four parts: planning, graph build, eval (from launch until the
+step's tokens are on the host, which covers MLX's command encoding and the device time) and
+commit; host time is the step minus build and eval. The totals and the last step's split are in
+the server's `/metrics` (`step_time`, `last_step_time`). `step_profile.py` prefills eight
+256-token wikitext windows on Qwen3-0.6B, drops 8 decode steps and times the next 64. Medians:
+step 40.46 ms, eval 39.57 ms, build 0.79 ms, host 0.10 ms. Host work is 0.25% of the step and
+graph build 1.9%, so the per-step gap to mlx-lm in the table above is not Python bookkeeping; it
+sits inside eval.
+
+`perf_ab.py` decides each decode-path option by an interleaved A/B: arms in ABBA order over 5
+alternations, and the candidate wins only with a lower median and non-overlapping interquartile
+ranges. Defaults live in `src/slipstream/core/tuning.py` and change only when a candidate wins.
+In the run in `results/provisional/perf_ab.json` none did:
+
+| Option | Default (A) | Candidate (B) | Result |
+|---|---|---|---|
+| Lookahead: build and launch the next pure decode step with `mx.async_eval` while the current one runs (`--lookahead`) | synchronous, 40.11 ms per step | lookahead, 40.77 ms per step | B slower, IQRs apart; stays off |
+| Kernel `SPAN` and threadgroup sizes (one-at-a-time sweep at B8 T1024, then the best value of each against the default) | 4, 64, 128: 61.82 ms per step | 16, 256, 128: 62.13 ms per step | IQRs overlap; default kept |
+| `kernel_max_q` on a bfloat16 pool (attention calls alone, B8 T1024, kernel against batched gather) | 2 | 3 to 5 | tie at 2 rows (1.79 against 1.80 ms); gather faster from 3 rows (1.99 against 2.57 ms) to 5 (2.77 against 4.14 ms); stays 2 |
+
+Lookahead can hide at most the host and build time of a step, about 2% here, and the lookahead
+arm came out 1.6% slower; where that extra time goes was not profiled. Greedy tokens were
+identical in both arms. The lookahead path stays in the engine behind the flag, tested for equality with
+the synchronous loop. Both runs were on a machine doing other work (load average about 2.5).
+
 ## Benchmark runner
 
 ```
