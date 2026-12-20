@@ -577,3 +577,52 @@ mlx-lm's batch cache is left-padded to the longest prompt and grows in 256-token
 visible in its held bytes being the same on the ragged batch as on 8x1024. Measured at a 1-minute
 load average of 2.3 to 2.6; mlx-lm's numbers came out 12% to 16% slower than in an earlier
 measurement on this machine (reference values and ratios under `probe_r1_check` in the JSON).
+
+## Benchmark runner
+
+```
+uv run python bench/run.py --smoke --only tune,b1,b2,b3,b3i,b7,b7m --out results/provisional
+uv run python bench/run.py --status --out results/provisional
+uv run python bench/run.py --full --quiet --pass headline --resume --out results/quiet
+```
+
+`bench/run.py` runs every benchmark as a fixed list of points. A point is one unit of work (one
+engine on one configuration, or one rate search) and writes one JSON file,
+`<out>/<size>/<bench>/<point>.json`, atomically and only when it finished. `--resume` skips
+points whose file exists, so a long pass can run detached and survive an interrupted session;
+a rate search also keeps one file per measured rate and a resumed search reads them back
+instead of measuring again. A run without `--resume` measures everything again. `--status`
+compares the files with the plan recorded when the run started and prints `complete` or what
+is missing. `--smoke` uses small shapes that keep every process under 3 GB on a shared machine;
+`--full` uses the sizes below. `--pass headline` is tune, B1, B3, B3i, B7 and B7m; `--pass
+secondary` is B2 (B4 to B6 come later). `--quiet` waits before each point until the 1-minute
+load average is at most 1.0 and `pmset -g therm` reports no limit, and only then writes
+`"provisional": false`.
+
+| Benchmark | What it measures | Engines |
+|---|---|---|
+| tune | coarse rate grid of each server's default configuration with the tuning seed (1), then at most 8 configurations at that rate; winner: lowest p99 TTFT among those with mean time per output token at most 100 ms | slipstream (`prefill_tokens` x `max_prefill_segments`), mlx_lm.server (`--prompt-concurrency` x `--decode-concurrency`, then `--prefill-step-size`), llama-server (`-np`) |
+| b1 | closed-loop output tokens per second and decode step against batch size, uniform and mixed prompt lengths | slipstream kernel and gather, mlx-lm in process, llama-server over HTTP |
+| b2 | TTFT against prompt length, idle and under 8 decoding sequences (slipstream sweeps `prefill_tokens`), and batch TTFT on ragged prefill shapes | slipstream and mlx-lm in process |
+| b3 | open-loop BurstGPT load over HTTP with the reporting seed (2): rate search, confirmation of the bracket rates in ABBA order, sustained-rate and ratio intervals | the three servers, default and tuned |
+| b3i | the same schedule in process: rate search, then the memory runs (needed, held and footprint-delta KV bytes, slipstream's pool right-sized from a generous run), then the in-process ratio and its overlap with the HTTP one | slipstream `Engine.submit`, mlx-lm `BatchGenerator.insert` |
+| b7 | the attention micro-benchmark (`bench/micro/paged_attn.py`), per dtype | none |
+| b7m | decode step of the B7 shapes inside the real model | slipstream kernel and gather, mlx-lm in process |
+
+The rate search (`bench/ratesearch.py`) runs a geometric grid from 0.25 requests per second in
+2x steps until every SLO level (p99 TTFT of 1, 2 and 4 s, each with mean time per output token
+at most 100 ms) fails, then bisects geometrically 3 times per level between the last passing
+and the first failing grid rate, so a bracket is 2^(1/8), about 9%, wide. Confirmation runs
+both bracket rates of the 2 s level 3 times with 500 requests; a rate passes when the p99
+pooled over the 1,500 requests meets the level and at least 2 of the 3 repetitions meet it
+alone. Ratios between engines are intervals, `[r_pass_a / r_fail_b, r_fail_a / r_pass_b]`.
+Every point JSON carries the environment block (git sha, versions, macOS, chip, RAM, load
+average, swap, thermal and power before and after), the model revision, weight and pool dtype,
+the engine configuration and the seed, and the peak memory of every process the point ran.
+
+Two launch choices apply to every run: both MLX servers run with a 512 MB MLX buffer cache
+limit (slipstream's default; `MLX_CACHE_MB` in `mlx_lm_server.sh`, since mlx_lm.server sets
+none), and llama-server uses one KV buffer shared by its slots (`-kvu`), so a long prompt is not
+limited to `ctx / slots`. Smoke runs only: mlx_lm.server runs with `--prompt-cache-size 0`,
+because its prompt cache held 5 to 6 GB after a 10-request smoke run and `--prompt-cache-bytes`
+did not bound it.
