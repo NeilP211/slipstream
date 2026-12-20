@@ -370,6 +370,9 @@ class EngineWorker:
             "tokens_generated": self._totals["tokens"],
             "prompt_tokens": self._totals["prompt_tokens"],
             "cached_tokens": self._totals["cached_tokens"],
+            "step_time": e.timing(),  # totals in seconds: plan, build, eval, commit, host
+            "last_step_time": e.last_timing,
+            "lookahead_steps": e.lookahead_steps,
         }
 
 

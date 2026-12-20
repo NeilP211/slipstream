@@ -26,6 +26,7 @@ from slipstream.backend_mlx import weights
 from slipstream.backend_mlx.kvpool import default_pool_dtype
 from slipstream.backend_mlx.model import Model
 from slipstream.backend_mlx.runner import AttnMode, MLXRunner
+from slipstream.core import tuning
 from slipstream.core.scheduler import Scheduler, SchedulerConfig
 from slipstream.engine import ClockKind, Engine
 from slipstream.tokenizer import Tokenizer
@@ -73,6 +74,10 @@ def build_engine(
     pool_dtype: mx.Dtype | None = None,
     attn_mode: AttnMode = "kernel",
     kernel_max_q: int | None = None,
+    span: int = tuning.KERNEL_SPAN,
+    tg_scores: int = tuning.KERNEL_TG_SCORES,
+    tg_wsum: int = tuning.KERNEL_TG_WSUM,
+    lookahead: bool = tuning.LOOKAHEAD,
     clock: ClockKind = "wall",
     cache_mb: int = DEFAULT_CACHE_MB,
     draft: LoadedModel | None = None,
@@ -80,7 +85,8 @@ def build_engine(
 ) -> Engine:
     """An engine over a fresh pool. `max_seq_len` defaults to the pool's token capacity.
     `draft` turns speculative decoding on for every request, with `spec_k` draft tokens per
-    iteration; the two models must share a tokenizer."""
+    iteration; the two models must share a tokenizer. `span`, `tg_scores` and `tg_wsum` tune
+    the block-table kernel; `lookahead` pipelines pure decode steps (no draft only)."""
     mx.set_cache_limit(cache_mb * 2**20)
     pdt = pool_dtype if pool_dtype is not None else default_pool_dtype(lm.dtype)
     fingerprint, dtype = lm.fingerprint, f"{lm.dtype}/{pdt}"
@@ -112,14 +118,15 @@ def build_engine(
     sched = Scheduler(
         cfg, salt=salt.encode(), fingerprint=fingerprint, dtype=dtype.replace("mlx.core.", "")
     )
+    tune = {"span": span, "tg_scores": tg_scores, "tg_wsum": tg_wsum}
     runner = MLXRunner(
         lm.model, kv_blocks, block_size, pool_dtype=pdt, attn_mode=attn_mode,
-        kernel_max_q=kernel_max_q, keep_dists=draft is not None,
+        kernel_max_q=kernel_max_q, keep_dists=draft is not None, **tune,
     )  # fmt: skip
     if draft is None:
-        return Engine(sched, runner, clock=clock)
+        return Engine(sched, runner, clock=clock, lookahead=lookahead)
     draft_runner = MLXRunner(
         draft.model, kv_blocks, block_size, pool_dtype=ddt, attn_mode=attn_mode,
-        kernel_max_q=kernel_max_q, space="draft", keep_dists=True,
+        kernel_max_q=kernel_max_q, space="draft", keep_dists=True, **tune,
     )  # fmt: skip
     return Engine(sched, runner, clock=clock, draft=draft_runner)

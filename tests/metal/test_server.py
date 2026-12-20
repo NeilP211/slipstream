@@ -117,6 +117,9 @@ def test_health_models_metrics(client):
     assert models["object"] == "list" and [m["id"] for m in models["data"]] == [MODEL]
     m = _metrics(client)
     assert m["alive"] and m["num_blocks"] == 256 and m["block_size"] == 16
+    st = m["step_time"]
+    assert st["steps"] == m["steps"]
+    assert set(st) >= {"plan_s", "build_s", "eval_s", "commit_s", "host_s", "step_s"}
 
 
 def test_completion_greedy_matches_oracle(client, tok):

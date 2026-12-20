@@ -182,7 +182,8 @@ def _cmd_serve(args: argparse.Namespace) -> int:
             max_seq_len=args.max_seq_len, prefill_tokens=args.prefill_tokens,
             max_prefill_segments=args.max_prefill_segments,
             evict=args.evict, cache_blocks=args.cache_blocks, attn_mode=args.attn_mode,
-            cache_mb=args.mlx_cache_mb,
+            cache_mb=args.mlx_cache_mb, lookahead=args.lookahead, span=args.span,
+            tg_scores=args.tg_scores, tg_wsum=args.tg_wsum,
         )  # fmt: skip
         return engine, lm.tokenizer
 
@@ -205,6 +206,20 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     finally:
         worker.stop()
     return 0
+
+
+def _tuning_args(s: argparse.ArgumentParser) -> None:
+    from slipstream.core.tuning import KERNEL_SPAN, KERNEL_TG_SCORES, KERNEL_TG_WSUM, LOOKAHEAD
+
+    s.add_argument(
+        "--lookahead", action=argparse.BooleanOptionalAction, default=LOOKAHEAD,
+        help="pipeline pure decode steps (default: %(default)s)",
+    )  # fmt: skip
+    s.add_argument("--span", type=int, default=KERNEL_SPAN, help="kernel blocks per thread")
+    s.add_argument("--tg-scores", type=int, default=KERNEL_TG_SCORES,
+                   help="threads per threadgroup, scores kernel")  # fmt: skip
+    s.add_argument("--tg-wsum", type=int, default=KERNEL_TG_WSUM,
+                   help="threads per threadgroup, weighted-sum kernel")  # fmt: skip
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -274,6 +289,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--evict", choices=["lru", "fifo", "none"], default="lru")
     s.add_argument("--cache-blocks", type=int, default=None, help="cap on cached blocks")
     s.add_argument("--attn-mode", choices=["kernel", "gather"], default="kernel")
+    _tuning_args(s)
     s.add_argument("--mlx-cache-mb", type=int, default=512, help="MLX buffer cache limit")
     s.add_argument(
         "--default-max-tokens", type=int, default=256,
