@@ -82,7 +82,7 @@ def make(results: Path, out: Path) -> list[Path]:
     else:
         notes.append(f"No {path.name} in {results}: every oracle shows not run.")
     notes.append("Tests passed counts tests that ran (passed over passed plus failed); skipped "
-                 "tests are slow-marked or need weights that were absent.")  # fmt: skip
+                 "tests did not run (tests marked slow need --runslow).")  # fmt: skip
     body = fl.md_table(["Oracle", "Checks", "Gate", "Tests passed", "Result", "Measured"], rows)
     # Stamped like the results it sits beside; a missing report is never presented as final.
     is_prov = rep is None or fl.provisional(fl.all_points(results).values())
