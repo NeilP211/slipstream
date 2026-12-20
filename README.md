@@ -644,3 +644,53 @@ share no prefixes, so the prefix-cache row is the cost of the cache without reus
 reuse); the speculation row runs on a pair's target model; and the contiguous arm of the paged
 row is the bare model loop over a preallocated cache with no scheduler, so its difference from
 the paged arm includes the engine's per-step host work.
+
+## Figures, tables and the number check
+
+```
+uv run python bench/figures/make_all.py --results results/provisional --out .scratch/figs
+uv run python bench/figures/headline.py --results results/provisional
+uv run pytest -q tests --report-json results/provisional/pytest_report.json
+uv run python bench/figures/check_readme_numbers.py --results results/quiet
+```
+
+Every figure and table has its own script under `bench/figures/` that reads only result JSON
+(each also runs alone with `--results` and `--out`); `make_all.py` runs them all, or a subset
+with `--only F1,T4`. A figure or table is stamped PROVISIONAL, in its title and as a watermark
+(figures) or a first line (tables), unless every point it reads has `"provisional": false`.
+Figures are written as PDF and PNG with no timestamps in the files. When a result folder holds
+both sizes, `full` is read and `smoke` ignored.
+
+| Item | Script | Reads | Shows |
+|---|---|---|---|
+| F1 | `fig_throughput.py` | b1 | output tokens per second against batch size, uniform and mixed prompts, four engines |
+| F2 | `fig_paged_attn.py` | b7 | attention-only time per layer by variant and shape (median and IQR), one panel per dtype, and the QN sweep |
+| F3 | `fig_load.py` | b3 | p50 and p99 TTFT and time per output token against request rate, with bootstrap 95% intervals (1,000 resamples of each rate's requests, failures as misses), SLO lines and the 2 s sustained brackets |
+| F4 | `fig_prefix.py` | b4 | TTFT and computed tokens with the prefix cache on and off; hit ratio against `cache_blocks` for lru and fifo |
+| F5 | `fig_spec.py` | b5 | speed-up over no draft and acceptance rate against concurrency for each pair and K, per temperature |
+| F6 | `fig_memory.py` | b3i, b1 | needed, held and footprint-delta KV bytes on the B3i schedule; held KV against batch size on B1 mixed |
+| T1 | `table_oracles.py` | `pytest_report.json` | O1 to O11: what each checks, its gate, tests passed, result, and the values its tests printed |
+| T2 | `table_ablation.py` | b6 | one row per switch and arm: change in output tokens per second and in p99 TTFT against the default arm |
+| T3 | `table_env.py` | every point, `models.toml` | machine, versions, power, thermal, load and swap over the result set; model and data revisions with sha256 |
+| T4 | `table_decomposition.py` | b3, b3i | mlx-lm default and tuned, slipstream gather and kernel: sustained brackets at 1, 2 and 4 s, p99 TTFT at the highest rate all four measured, footprint delta |
+
+`headline.py` prints C1 (rate ratio against tuned mlx-lm), C2 (footprint ratio) and C3 (kernel
+and gather against dense, and the in-model decode step), then whether each kill criterion
+fires, does not fire, or cannot be decided from the files present. The rules are applied as
+written before any measurement: C1 holds only if the conservative end of the ratio interval is
+at least 1.2, and an unknown end (the baseline never failed in the searched range) does not
+count; if the HTTP and in-process intervals do not overlap, the lower one is used; the headline
+level is p99 TTFT 2 s unless no engine meets it at the lowest searched rate. K4 reads
+`checkpoint.json`.
+
+T1 is built from the JSON that `--report-json` makes pytest write: each test's outcome and the
+measurement lines it reported. An oracle passes when every one of its tests that ran passed.
+
+`check_readme_numbers.py` reads every number in the prose of `README.md` and
+`docs/RESULTS.md` and fails unless each equals some value in the result JSON at the precision
+it is written with (`435.2` must lie in [435.15, 435.25]). A unit scales the value first: `%`
+multiplies a fraction by 100, `ms` and `us` convert seconds, `MiB` and `GiB` convert bytes,
+and `MB` or `GB` accept either the decimal or the binary divisor. Code, link targets, dates,
+version strings, and numbers glued to letters (model names, shape names like `B8` or `1x1024`)
+are not checked. The test fixture in `tests/core/fixtures/check_numbers/` holds a correct
+README and a copy with one planted wrong number.
