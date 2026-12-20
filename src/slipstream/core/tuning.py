@@ -8,3 +8,4 @@ LOOKAHEAD = False  # pipeline pure decode steps with mx.async_eval (Engine looka
 KERNEL_SPAN = 4  # blocks per thread of the weighted-sum kernel
 KERNEL_TG_SCORES = 64  # threads per threadgroup of the scores kernel
 KERNEL_TG_WSUM = 128  # threads per threadgroup of the weighted-sum kernel
+SPEC_GRAPH = "steps"  # speculative iteration: "steps", "tail" or "full" (spec.SpecController)

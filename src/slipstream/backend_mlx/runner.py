@@ -26,6 +26,11 @@ A `follows` plan (`Scheduler.plan_ahead`) takes its rows' input tokens from the 
 handle's unread token array, so the step can be built and queued before the previous step's
 tokens reach the host.
 
+Fused speculation. `spec_iteration` builds the rest of a speculative iteration (the remaining
+draft steps on the draft runner, the verify step on this runner, the acceptance rule) as one
+lazy graph and evaluates it once, together with both pools. Rows whose input token is a draft
+token not yet sampled carry `PENDING` and are fed in graph through `pack(..., feed=...)`.
+
 The kernels do no bounds checks and duplicate scatter slots have no defined order, so `execute`
 validates every plan first: a table that does not cover its segment, a block outside the pool,
 two segments of one sequence, or two rows landing on one slot raise `ValueError` before
@@ -47,6 +52,7 @@ from slipstream.backend_mlx.kvpool import KVPool, default_pool_dtype
 from slipstream.backend_mlx.model import Model, PrefillGroup, TableGroup
 from slipstream.core import tuning
 from slipstream.core.plan import (
+    PENDING,
     AcceptRequest,
     AcceptResult,
     AcceptRow,
@@ -58,6 +64,7 @@ from slipstream.core.plan import (
 )
 
 AttnMode = Literal["kernel", "gather"]
+Feed = tuple[mx.array, dict[int, Sequence[int]]]
 
 
 @dataclass(slots=True)
@@ -188,7 +195,11 @@ class MLXRunner:
             unpad=unpad,
         )
 
-    def pack(self, plan: StepPlan, prev: Pending | None = None) -> Packed:
+    def pack(
+        self, plan: StepPlan, prev: Pending | None = None, feed: Feed | None = None
+    ) -> Packed:
+        """`feed = (src, where)`: rows whose token is `PENDING` take, in row order,
+        `src[i]` for the indices `i` in `where[seq_id]` (src is a lazy int32 array)."""
         self._check(plan)
         bs = self.block_size
         use_kernel = self.attn_mode == "kernel"
@@ -267,7 +278,22 @@ class MLXRunner:
                 raise ValueError(f"follows plan rows without a previous token: {missing}")
             idx = mx.array([prev_row[s.seq_id] for s in order], dtype=mx.int32)
             tok_in = mx.take(prev.tok, idx).astype(mx.int32)
+        elif feed is not None:
+            src, where = feed
+            n = len(tokens)
+            sel: list[int] = []
+            for s in order:
+                it = iter(where.get(s.seq_id, ()))
+                for t in s.tokens:
+                    i = next(it, None) if t == PENDING else len(sel)
+                    if i is None:
+                        raise ValueError(f"seq {s.seq_id}: a PENDING row with nothing to feed it")
+                    sel.append(n + i if t == PENDING else i)
+            host = mx.array([0 if t == PENDING else t for t in tokens], dtype=mx.int32)
+            tok_in = mx.take(mx.concatenate([host, src.astype(mx.int32)]), mx.array(sel, mx.int32))
         else:
+            if PENDING in tokens:
+                raise ValueError("PENDING input token without follows or feed")
             tok_in = mx.array(tokens, dtype=mx.int32)
         return Packed(
             tokens=tok_in,
@@ -284,10 +310,10 @@ class MLXRunner:
         )
 
     def _forward(
-        self, plan: StepPlan, prev: Pending | None = None
+        self, plan: StepPlan, prev: Pending | None = None, feed: Feed | None = None
     ) -> tuple[Packed, mx.array | None]:
         self.pool.copy_blocks(plan.copies)
-        p = self.pack(plan, prev)
+        p = self.pack(plan, prev, feed)
         logits = self.model.step(
             p.tokens, p.pos, p.slots, self.pool, p.groups, p.logit_rows,
             span=self.span, tg_scores=self.tg_scores, tg_wsum=self.tg_wsum,
@@ -411,6 +437,104 @@ class MLXRunner:
             for row, a, t in zip(hot, a_arr.tolist(), tok.tolist(), strict=True):
                 out[row.seq_id] = (a, t)
         return AcceptResult(out)
+
+    @staticmethod
+    def _last_rows(p: Packed) -> dict[int, int]:
+        """Index of each sequence's last sampled row in the step's token array."""
+        out, i = {}, 0
+        for seq_id, n in p.counts:
+            out[seq_id] = i + n - 1
+            i += n
+        return out
+
+    def spec_iteration(
+        self,
+        draft: MLXRunner,
+        plans: list[StepPlan],
+        verify: StepPlan,
+        rows: Sequence[AcceptRow],
+        pre: Sequence[StepResult] = (),
+    ) -> tuple[dict[int, tuple[int, ...]], StepResult, dict[int, tuple[int, int]],
+               list[StepResult], float]:  # fmt: skip
+        """The rest of a speculative iteration as one graph and one eval. `pre` are the draft
+        steps already run (one eval each), `plans` the remaining draft steps (the first may
+        carry host tokens, later ones one `PENDING` row per speculating sequence), `verify` the
+        target step whose rows `[x, d_1 .. d_K]` carry `PENDING` for the drafts of `plans`,
+        and `rows` the acceptance inputs of every speculating sequence (none forced).
+        Returns `(drafts, verify result, accepted, draft step results, build plus eval s)`."""
+        t0 = time.perf_counter()
+        ids = [r.seq_id for r in rows]
+        kp = len(pre)
+        k = kp + len(plans)
+        host = [pre[j].tokens[s][-1] for s in ids for j in range(kp)]  # drafts known already
+        packs, toks, probs, last = [], [], [], []
+        for j, plan in enumerate(plans):
+            feed = (toks[-1], {s: (last[-1][s],) for s in ids}) if j else None
+            p, logits = draft._forward(plan, feed=feed)
+            tok, pr = draft._sample(p, logits)
+            packs.append(p), toks.append(tok), probs.append(pr), last.append(self._last_rows(p))
+        offs = [len(host)]
+        for tok in toks[:-1]:
+            offs.append(offs[-1] + tok.shape[0])
+        fused = {s: [offs[j] + last[j][s] for j in range(len(plans))] for s in ids}
+        didx = {s: [b * kp + j for j in range(kp)] + fused[s] for b, s in enumerate(ids)}
+        parts = ([mx.array(host, dtype=mx.int32)] if host else []) + toks
+        dall = mx.concatenate(parts) if len(parts) > 1 else parts[0]
+        vp, vlogits = self._forward(verify, feed=(dall, fused))
+        vtok, vprobs = self._sample(vp, vlogits)
+        first, i = {}, 0
+        for seq_id, n in vp.counts:
+            first[seq_id] = i
+            i += n
+        outs: list[tuple[list[AcceptRow], mx.array, mx.array]] = []
+        greedy = [r for r in rows if r.greedy]
+        hot = [r for r in rows if not r.greedy]
+        if greedy:
+            d = mx.take(dall, mx.array([didx[r.seq_id] for r in greedy], mx.int32))
+            top = mx.take(vtok, mx.array(
+                [[first[r.seq_id] + i for i in range(k + 1)] for r in greedy], mx.int32))
+            ok = (top[:, :k] == d).astype(mx.int32)
+            a = mx.sum(mx.cumprod(ok, axis=1), axis=1).astype(mx.int32)
+            outs.append((greedy, a, mx.take_along_axis(top, a[:, None], axis=1)[:, 0]))
+        if hot:
+            v = vprobs.shape[-1]
+            pidx = [first[r.seq_id] + i for r in hot for i in range(k + 1)]
+            p_ = vprobs[mx.array(pidx, mx.int32)].reshape(len(hot), k + 1, v)
+            q = []
+            for j in range(k):
+                if j < kp:
+                    dd: RowDists = pre[j].dists
+                    src, idx = dd.probs, [sum(dd.rows[r.seq_id]) - 1 for r in hot]
+                else:
+                    src, idx = probs[j - kp], [last[j - kp][r.seq_id] for r in hot]
+                q.append(src[mx.array(idx, mx.int32)])
+            a, tok = sampling.spec_accept(
+                p_, mx.stack(q, axis=1),
+                mx.take(dall, mx.array([didx[r.seq_id] for r in hot], mx.int32)),
+                mx.array([r.u_accept for r in hot], dtype=mx.float32),
+                mx.array([r.u_residual for r in hot], dtype=mx.float32),
+            )  # fmt: skip
+            outs.append((hot, a, tok))
+        t1 = time.perf_counter()
+        flat_out = [x for _, a, t in outs for x in (a, t)]
+        mx.eval(*toks, vtok, *flat_out, *draft.pool.arrays(), *self.pool.arrays())
+        dflat = [t.tolist() for t in toks]
+        steps = list(pre) + [
+            draft._result(p, f, None, 0.0, 0.0) for p, f in zip(packs, dflat, strict=True)
+        ]
+        drafts = {
+            s: tuple(host[b * kp : (b + 1) * kp])
+            + tuple(dflat[j][last[j][s]] for j in range(len(plans)))
+            for b, s in enumerate(ids)
+        }
+        vres = self._result(vp, vtok.tolist(), None, 0.0, 0.0)
+        accepted = {}
+        for group, a, t in outs:
+            for r, ai, ti in zip(group, a.tolist(), t.tolist(), strict=True):
+                accepted[r.seq_id] = (ai, ti)
+        t2 = time.perf_counter()
+        vres.t_build_s, vres.t_eval_s = t1 - t0, t2 - t1
+        return drafts, vres, accepted, steps, t2 - t0
 
     def logits(self, plan: StepPlan) -> tuple[list[tuple[int, int]], mx.array | None]:
         """Run the step exactly as `execute` does (the pool is written), but return the

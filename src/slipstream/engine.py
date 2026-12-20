@@ -14,7 +14,8 @@ and `cancel`; `step` must run on the one thread that owns the runner.
 
 With a draft runner (and `spec_k >= 1` in the scheduler config) each step is one speculative
 iteration: `scheduler.plan_spec`, `SpecController.execute` (draft steps, verify, accept),
-`scheduler.commit_spec`.
+`scheduler.commit_spec`. `spec_graph` ("steps", "tail" or "full", see `spec.SpecController`)
+fuses part or all of an iteration into one graph when the runner supports it.
 
 Lookahead (`lookahead=True`, no draft): the runner must also offer `launch(plan, prev)` and
 `finish(handle)`. A step launches its plan without waiting for it; when the scheduler can plan
@@ -71,6 +72,7 @@ class Engine:
         on_event: Callable[[Event], None] | None = None,
         draft: Runner | None = None,
         lookahead: bool = False,
+        spec_graph: str = "steps",
     ):
         if clock not in ("wall", "sim"):
             raise ValueError(f"unknown clock {clock!r}")
@@ -78,7 +80,9 @@ class Engine:
             raise ValueError("a draft runner and spec_k >= 1 go together")
         self.scheduler = scheduler
         self.runner = runner
-        self.spec = SpecController(runner, draft) if draft is not None else None
+        self.spec = None
+        if draft is not None:
+            self.spec = SpecController(runner, draft, graph=spec_graph)
         if lookahead and draft is not None:
             raise ValueError("lookahead covers plain decode steps only, not speculation")
         self.lookahead = lookahead

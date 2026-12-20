@@ -82,10 +82,12 @@ def build_engine(
     cache_mb: int = DEFAULT_CACHE_MB,
     draft: LoadedModel | None = None,
     spec_k: int = 4,
+    spec_graph: str = tuning.SPEC_GRAPH,
 ) -> Engine:
     """An engine over a fresh pool. `max_seq_len` defaults to the pool's token capacity.
     `draft` turns speculative decoding on for every request, with `spec_k` draft tokens per
-    iteration; the two models must share a tokenizer. `span`, `tg_scores` and `tg_wsum` tune
+    iteration (`spec_graph`: how much of an iteration is one graph); the two models must share
+    a tokenizer. `span`, `tg_scores` and `tg_wsum` tune
     the block-table kernel; `lookahead` pipelines pure decode steps (no draft only)."""
     mx.set_cache_limit(cache_mb * 2**20)
     pdt = pool_dtype if pool_dtype is not None else default_pool_dtype(lm.dtype)
@@ -129,4 +131,4 @@ def build_engine(
         draft.model, kv_blocks, block_size, pool_dtype=ddt, attn_mode=attn_mode,
         kernel_max_q=kernel_max_q, space="draft", keep_dists=True, **tune,
     )  # fmt: skip
-    return Engine(sched, runner, clock=clock, draft=draft_runner)
+    return Engine(sched, runner, clock=clock, draft=draft_runner, spec_graph=spec_graph)
