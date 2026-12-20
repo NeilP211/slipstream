@@ -438,6 +438,291 @@
     "tg_wsum": 128,
     "kernel_max_q_bfloat16": 2
    }
+  },
+  "4": {
+   "item": 4,
+   "name": "fused speculative iteration (one graph, one eval)",
+   "metric": "median speculative iteration ms per run",
+   "arms": {
+    "A": "steps: K draft evals, verify eval, accept eval",
+    "B_tail": "tail: K-1 draft evals, then last draft step + verify + accept in one graph",
+    "B_full": "full: whole iteration in one graph"
+   },
+   "shape": {
+    "target": "smol360",
+    "draft": "smol135",
+    "spec_k": 4,
+    "weight_dtype": "bfloat16",
+    "batch": 8,
+    "prompt": 256,
+    "iterations": 24
+   },
+   "pool_guard": {
+    "tail": "passes (tests/metal/test_spec_one_graph.py)",
+    "full": "fails: the draft pool is copied when written K times in one eval (tests/metal/test_spec_one_graph.py)"
+   },
+   "tail": [
+    {
+     "temperature": 0.0,
+     "greedy": true,
+     "tokens_equal": true,
+     "accepted_proposed_fused_last_run": {
+      "A": [
+       629,
+       984,
+       0
+      ],
+      "B": [
+       629,
+       984,
+       32
+      ]
+     },
+     "A": {
+      "runs": [
+       132.17175000318093,
+       153.43752099579433,
+       148.08843700302532,
+       137.85175000521122,
+       150.37691649922635
+      ],
+      "median": 148.08843700302532,
+      "q1": 137.85175000521122,
+      "q3": 150.37691649922635,
+      "mean": 144.38527490128763,
+      "n": 5
+     },
+     "B": {
+      "runs": [
+       146.21768749930197,
+       149.23560400347924,
+       148.33033349714242,
+       145.99906250077765,
+       143.5121249887743
+      ],
+      "median": 146.21768749930197,
+      "q1": 145.99906250077765,
+      "q3": 148.33033349714242,
+      "mean": 146.65896249789512,
+      "n": 5
+     },
+     "ratio_b_over_a": 0.9873673492570852,
+     "iqr_overlap": true,
+     "b_wins": false
+    },
+    {
+     "temperature": 0.8,
+     "sampled": true,
+     "tokens_equal": true,
+     "accepted_proposed_fused_last_run": {
+      "A": [
+       406,
+       984,
+       0
+      ],
+      "B": [
+       406,
+       984,
+       32
+      ]
+     },
+     "A": {
+      "runs": [
+       143.94154150068061,
+       155.79789600451477,
+       159.594750010001,
+       148.16974999848753,
+       148.63870799308643
+      ],
+      "median": 148.63870799308643,
+      "q1": 148.16974999848753,
+      "q3": 155.79789600451477,
+      "mean": 151.22852910135407,
+      "n": 5
+     },
+     "B": {
+      "runs": [
+       142.61002049897797,
+       151.7801040026825,
+       148.70856249763165,
+       145.1828955032397,
+       148.08900050411467
+      ],
+      "median": 148.08900050411467,
+      "q1": 145.1828955032397,
+      "q3": 148.70856249763165,
+      "mean": 147.2741166013293,
+      "n": 5
+     },
+     "ratio_b_over_a": 0.9963017204845636,
+     "iqr_overlap": true,
+     "b_wins": false
+    }
+   ],
+   "full": [
+    {
+     "temperature": 0.0,
+     "greedy": true,
+     "tokens_equal": true,
+     "accepted_proposed_fused_last_run": {
+      "A": [
+       629,
+       984,
+       0
+      ],
+      "B": [
+       629,
+       984,
+       32
+      ]
+     },
+     "A": {
+      "runs": [
+       148.64360400679288,
+       146.88375050172908,
+       150.03635399625637,
+       150.28485400398495,
+       150.66902049875353
+      ],
+      "median": 150.03635399625637,
+      "q1": 148.64360400679288,
+      "q3": 150.28485400398495,
+      "mean": 149.30351660150336,
+      "n": 5
+     },
+     "B": {
+      "runs": [
+       145.33066700823838,
+       142.96833300613798,
+       144.84231250389712,
+       145.15833299810765,
+       140.87508349621203
+      ],
+      "median": 144.84231250389712,
+      "q1": 142.96833300613798,
+      "q3": 145.15833299810765,
+      "mean": 143.83494580251863,
+      "n": 5
+     },
+     "ratio_b_over_a": 0.9653814468692777,
+     "iqr_overlap": false,
+     "b_wins": true
+    }
+   ],
+   "decision": "steps"
+  },
+  "5": {
+   "item": 5,
+   "name": "float16 weight cast with an overflow check",
+   "metric": "median decode step ms per run",
+   "arms": {
+    "A": "bfloat16 weights, bfloat16 pool",
+    "B": "float16 weights, float16 pool"
+   },
+   "shape": {
+    "batch": 8,
+    "prompt": 256,
+    "steps": 32
+   },
+   "overflow": {
+    "limit": 30000.0,
+    "max": 7232.0,
+    "worst_layer": 25,
+    "finite": true,
+    "passed": true,
+    "per_layer": [
+     484.75,
+     201.25,
+     7216.0,
+     7212.0,
+     7212.0,
+     7212.0,
+     7212.0,
+     7212.0,
+     7208.0,
+     7204.0,
+     7204.0,
+     7200.0,
+     7196.0,
+     7192.0,
+     7188.0,
+     7188.0,
+     7188.0,
+     7188.0,
+     7192.0,
+     7204.0,
+     7208.0,
+     7216.0,
+     7220.0,
+     7224.0,
+     7228.0,
+     7232.0,
+     7216.0,
+     6976.0
+    ],
+    "prompt_lengths": [
+     64,
+     96,
+     128,
+     160,
+     192,
+     256,
+     384,
+     512
+    ]
+   },
+   "greedy_tokens": {
+    "equal": 204,
+    "total": 314,
+    "first_difference_per_request": [
+     null,
+     null,
+     12,
+     6,
+     null,
+     22,
+     null,
+     6
+    ]
+   },
+   "A": {
+    "runs": [
+     57.1579164970899,
+     58.44283299666131,
+     59.824291500262916,
+     59.13160449563293,
+     59.39483350084629
+    ],
+    "median": 59.13160449563293,
+    "q1": 58.44283299666131,
+    "q3": 59.39483350084629,
+    "mean": 58.79029579809867,
+    "n": 5
+   },
+   "B": {
+    "runs": [
+     49.00814600841841,
+     49.76170850568451,
+     48.76333300489932,
+     51.48160400131019,
+     48.627145995851606
+    ],
+    "median": 49.00814600841841,
+    "q1": 48.76333300489932,
+    "q3": 49.76170850568451,
+    "mean": 49.52838750323281,
+    "n": 5
+   },
+   "ratio_b_over_a": 0.8287978387604522,
+   "iqr_overlap": false,
+   "b_wins": true,
+   "decision": "float16 weights"
+  },
+  "6": {
+   "item": 6,
+   "name": "--spec-k auto",
+   "skipped": true,
+   "reason": "stretch item, first to cut; not built in this pass"
   }
  },
  "mlx_peak_bytes": 2734897576,
@@ -512,6 +797,85 @@
     "source": "AC Power",
     "battery_percent": 100,
     "low_power_mode": false
+   }
+  }
+ },
+ "pass_b": {
+  "date": "2026-12-20",
+  "provisional": true,
+  "mlx_peak_bytes": 1499550376,
+  "wall_s": 231.08074745800695,
+  "env": {
+   "static": {
+    "git_sha": "279b5b0",
+    "git_dirty": true,
+    "python": "3.12.2",
+    "mlx": "0.32.5",
+    "mlx_lm": "0.32.2",
+    "macos": "26.5.1",
+    "chip": "Apple M2",
+    "ram_bytes": 17179869184,
+    "cpu_count": 8
+   },
+   "start": {
+    "time_unix": 1797764572.607,
+    "loadavg": [
+     9.83,
+     6.98,
+     5.47
+    ],
+    "swap": {
+     "total_mb": 3072.0,
+     "used_mb": 2267.25,
+     "free_mb": 804.75
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 79729071,
+     "pageouts": 3443570,
+     "swapins": 3494741,
+     "swapouts": 5497532
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
+   },
+   "end": {
+    "time_unix": 1797764803.902,
+    "loadavg": [
+     10.95,
+     9.88,
+     7.15
+    ],
+    "swap": {
+     "total_mb": 3072.0,
+     "used_mb": 2251.25,
+     "free_mb": 820.75
+    },
+    "vm": {
+     "page_size": 16384,
+     "pageins": 80053210,
+     "pageouts": 3444241,
+     "swapins": 3496130,
+     "swapouts": 5497532
+    },
+    "therm": {
+     "limits": {},
+     "throttled": false,
+     "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "power": {
+     "source": "AC Power",
+     "battery_percent": 100,
+     "low_power_mode": false
+    }
    }
   }
  }

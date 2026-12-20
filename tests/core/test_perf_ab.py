@@ -57,3 +57,28 @@ def test_best_value_per_parameter():
     }
     assert perf_ab.best_value(rows, "span") == 4
     assert perf_ab.best_value(rows, "tg_scores") == 32
+
+
+def test_overflow_verdict_needs_every_layer_below_the_limit_and_finite():
+    ok = perf_ab.overflow_verdict([1.0, 2.9e4, 10.0], finite=True)
+    assert ok["passed"] and ok["max"] == 2.9e4 and ok["worst_layer"] == 1
+    assert not perf_ab.overflow_verdict([1.0, 3e4], finite=True)["passed"]  # limit is strict
+    assert not perf_ab.overflow_verdict([1.0, 2.0], finite=False)["passed"]
+
+
+def test_fp16_decision_needs_a_win_and_no_overflow():
+    win = perf_ab.decide([10, 10.1, 10.2, 10, 10.1], [8, 8.1, 8.2, 8, 8.1])
+    lose = perf_ab.decide([8, 8.1, 8.2, 8, 8.1], [10, 10.1, 10.2, 10, 10.1])
+    safe = perf_ab.overflow_verdict([100.0], finite=True)
+    hot = perf_ab.overflow_verdict([4e4], finite=True)
+    assert perf_ab.fp16_decision(win, safe) == "float16 weights"
+    assert perf_ab.fp16_decision(win, hot) == "bfloat16 weights"
+    assert perf_ab.fp16_decision(lose, safe) == "bfloat16 weights"
+
+
+def test_spec_graph_decision_needs_a_win_on_every_temperature_and_the_guard():
+    win = perf_ab.decide([10, 10.1, 10.2, 10, 10.1], [8, 8.1, 8.2, 8, 8.1])
+    tie = perf_ab.decide([10, 10.1, 10.2, 10, 10.1], [10, 10.1, 10.2, 10, 10.1])
+    assert perf_ab.spec_graph_decision("tail", [win, win], guard_passed=True) == "tail"
+    assert perf_ab.spec_graph_decision("tail", [win, tie], guard_passed=True) == "steps"
+    assert perf_ab.spec_graph_decision("full", [win], guard_passed=False) == "steps"
