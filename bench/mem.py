@@ -2,9 +2,9 @@
 
 One method for every engine (slipstream, mlx_lm.server, llama-server, mlx-lm in process): the
 kernel's `ri_phys_footprint` from `proc_pid_rusage` (libproc, RUSAGE_INFO_V4), the number
-Activity Monitor shows as "Memory". It counts Metal buffers, which resident size does not: in a
-helper that allocates 512 MB through MLX, resident size grows by about 30 MB and the footprint
-by about 530 MB. It also counts compressed and swapped pages that belong to the process.
+Activity Monitor shows as "Memory". It counts Metal buffers, which resident size does not (the
+self-test prints both for an MLX helper), and compressed and swapped pages of the process. It
+does not count clean file-backed pages, such as memory-mapped weights that were never written.
 
     s = Sampler(pid).start()
     ...                       # load the model
@@ -55,19 +55,29 @@ class _RUsageInfoV4(ctypes.Structure):
 _libproc = None
 
 
-def phys_footprint(pid: int) -> int:
-    """Physical footprint of `pid` in bytes. Raises OSError if the process cannot be read
-    (gone, another user's, or not macOS)."""
+def _rusage(pid: int) -> _RUsageInfoV4:
+    """`proc_pid_rusage` of `pid`. Raises OSError if the process cannot be read (gone,
+    another user's, or not macOS)."""
     global _libproc
     if sys.platform != "darwin":
-        raise OSError("phys_footprint needs macOS (proc_pid_rusage)")
+        raise OSError("proc_pid_rusage needs macOS")
     if _libproc is None:
         _libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
     info = _RUsageInfoV4()
     if _libproc.proc_pid_rusage(int(pid), RUSAGE_INFO_V4, ctypes.byref(info)) != 0:
         err = ctypes.get_errno()
         raise OSError(err, f"proc_pid_rusage({pid}) failed")
-    return int(info.phys_footprint)
+    return info
+
+
+def phys_footprint(pid: int) -> int:
+    """Physical footprint of `pid` in bytes."""
+    return int(_rusage(pid).phys_footprint)
+
+
+def resident_size(pid: int) -> int:
+    """Resident size of `pid` in bytes (shown by the self-test for comparison only)."""
+    return int(_rusage(pid).resident_size)
 
 
 def summarize(samples: list[tuple[float, int]], marks: dict[str, int], base: str | None) -> dict:
@@ -180,11 +190,13 @@ def run_helper(kind: str, nbytes: int, hz: float = 5.0, hold_s: float = 1.0) -> 
         _expect(proc, "base")
         time.sleep(2.0 / hz)
         s.mark("base")
+        rss0 = resident_size(proc.pid)
         proc.stdin.write("\n")
         proc.stdin.flush()
         _expect(proc, "ready")
         time.sleep(hold_s)
         s.mark("allocated")
+        rss1 = resident_size(proc.pid)
     finally:
         s.stop()
         proc.stdin.write("\n")
@@ -193,7 +205,8 @@ def run_helper(kind: str, nbytes: int, hz: float = 5.0, hold_s: float = 1.0) -> 
     summ = s.summary(base="base")
     delta = summ["peak_delta_bytes"]
     return {"helper": kind, "expected_bytes": nbytes, "measured_delta_bytes": delta,
-            "relative_error": round(delta / nbytes - 1.0, 4), "sampler": summ}  # fmt: skip
+            "relative_error": round(delta / nbytes - 1.0, 4), "resident_delta_bytes": rss1 - rss0,
+            "sampler": summ}  # fmt: skip
 
 
 def selftest(mb: int = 512, rel: float = 0.10, kinds: tuple[str, ...] | None = None) -> dict:
@@ -224,10 +237,12 @@ def main(argv: list[str] | None = None) -> int:
         p.error("give --selftest or --pid")
     res = selftest(args.mb)
     for r in res["results"]:
+        ok = "pass" if r["pass"] else "FAIL"
         print(f"mem selftest {r['helper']}: expected {r['expected_bytes'] / MIB:.1f} MiB, "
               f"sampled peak minus base {r['measured_delta_bytes'] / MIB:.1f} MiB "
               f"({100 * r['relative_error']:+.2f}%, {r['sampler']['samples']} samples at "
-              f"{r['sampler']['hz']:g} Hz): {'pass' if r['pass'] else 'FAIL'}")  # fmt: skip
+              f"{r['sampler']['hz']:g} Hz; resident size grew "
+              f"{r['resident_delta_bytes'] / MIB:.1f} MiB): {ok}")  # fmt: skip
     if args.json:
         print(json.dumps(res, indent=1))
     verdict = "pass" if res["pass"] else "FAIL"
