@@ -1,0 +1,1362 @@
+r"""Benchmark runner: every benchmark of SPEC section 7 as resumable points.
+
+    uv run python bench/run.py --smoke --only tune,b1,b2,b3,b3i,b7,b7m --out results/provisional
+    uv run python bench/run.py --status --out results/provisional
+    uv run python bench/run.py --full --quiet --pass headline --resume --out results/quiet
+
+A benchmark is a fixed list of points. A point is one unit of work that writes one JSON file,
+`<out>/<size>/<bench>/<point>.json`, atomically and only when it finished, so `--resume` skips
+every point whose file exists and a killed run loses at most the point it was in. Rate searches
+also keep one file per measured rate under `<out>/<size>/<bench>/<point>/`, and a resumed
+search reads them back instead of measuring again (bench/ratesearch.py measures a rate once).
+`--status` compares the files on disk with the plan of each size (`<out>/<size>/plan.json`,
+written when a run starts) and prints `complete` when every planned point is there and every
+file carries the environment block.
+
+Benchmarks (sizes and engines per size in `SIZES`):
+  tune  per engine: coarse rate grid of the default configuration with the tuning seed, then at
+        most 8 configurations at that rate; the winner has the lowest p99 TTFT among
+        configurations whose mean time per output token meets the limit
+  b1    closed-loop throughput against batch size, uniform and mixed prompt lengths:
+        slipstream (kernel and gather) and mlx-lm in process, llama-server over HTTP
+  b2    time to first token against prompt length, idle and under 8 decoding sequences
+        (slipstream sweeps prefill_tokens_per_step), and batch TTFT on ragged prefill shapes,
+        slipstream and mlx-lm in process
+  b3    open-loop BurstGPT load over HTTP: rate search per engine configuration, confirmation
+        of the bracket rates in ABBA order, and a verdict with sustained-rate intervals and
+        ratio intervals
+  b3i   the same schedule in process (slipstream `Engine.submit`, mlx-lm
+        `BatchGenerator.insert`): rate search per engine, then the memory runs (needed, held
+        and footprint delta; slipstream's pool right-sized from a generous run), then a verdict
+  b7    attention micro-benchmark (bench/micro/paged_attn.py) per dtype
+  b7m   decode step of the B7 shapes inside the real model: slipstream kernel and gather, and
+        mlx-lm in process (the padded dense arm)
+
+Engines that load a model run in a child process (`--point`), so one model is in memory at a
+time and each process's peak is recorded (largest of ru_maxrss, MLX peak and, where sampled,
+the physical footprint; servers: footprint and resident size of the server process).
+
+Every point JSON records `provisional`, the environment block (bench/env.py: git sha, versions,
+macOS, chip, RAM, then load average, swap, thermal and power before and after), the model and
+its revision, weight dtype, pool dtype, engine configuration and seed. `--quiet` waits before
+each point until the 1-minute load average is at most 1.0 and no thermal limit is reported,
+and only then writes `"provisional": false`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import math
+import os
+import resource
+import signal
+import subprocess
+import sys
+import time
+from collections import Counter
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT / "bench" / "baselines", ROOT / "bench" / "load", ROOT / "bench"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import env as benv  # noqa: E402
+import ratesearch as rs  # noqa: E402
+
+BENCHES = ("tune", "b1", "b2", "b3", "b3i", "b7", "b7m")
+PASSES = {"headline": ("tune", "b1", "b3", "b3i", "b7", "b7m"), "secondary": ("b2",)}
+HIDDEN = ("fake",)  # test-only benchmark, run only when named in --only
+SERVERS = ("slipstream", "mlx_lm.server", "llama-server")
+MEMORY_LIMIT_BYTES = 3 * 2**30
+TUNING_SEED, REPORTING_SEED = 1, 2
+QUIET_MAX_LOAD = 1.0
+VENV_BIN = ROOT / ".venv" / "bin"
+PORT = 8110
+REQUIRED_KEYS = ("provisional", "environment", "model", "weight_dtype", "pool_dtype",
+                 "engine_config", "seed")  # fmt: skip
+DEFAULTS = {
+    "slipstream": {"prefill_tokens": 256, "max_prefill_segments": 4, "attn_mode": "kernel"},
+    "mlx_lm.server": {"prompt_concurrency": 8, "decode_concurrency": 32,
+                      "prefill_step_size": 2048},
+    "llama-server": {"np": 8},
+}  # fmt: skip
+
+
+def _grid_slipstream() -> list[dict]:
+    return [{"prefill_tokens": p, "max_prefill_segments": m, "attn_mode": "kernel"}
+            for p in (64, 256, 1024) for m in (1, 4)]  # fmt: skip
+
+
+def _grid_mlx() -> list[dict]:
+    return [{"prompt_concurrency": p, "decode_concurrency": d, "prefill_step_size": 2048}
+            for p in (1, 2, 8) for d in (8, 32)]  # fmt: skip
+
+
+SIZES: dict[str, dict] = {
+    "smoke": {
+        "model": "qwen3-0.6b",
+        "reps": 1,
+        "b1": {"batches": [1, 4], "prompt": 128, "new": 16, "long": 512,
+               "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm", "llama-server"]},
+        "b2": {"lens": [64, 256], "prefill_sweep": [64, 256], "load_seqs": 8, "load_prompt": 64,
+               "ragged": {"1x512+7x128": [512] + [128] * 7}, "engines": ["slipstream", "mlx_lm"]},
+        "b7": {"dtypes": ["float16", "bfloat16"], "shapes": ["B1 T1024", "B8 1x4096+7x256"],
+               "steps": 10, "warmup": 2, "sweep": False},
+        "b7m": {"shapes": {"B1 T512": [512], "B8 T512": [512] * 8,
+                           "B8 1x1024+7x128": [1024] + [128] * 7},
+                "new": 24, "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm"]},
+        "load": {"prompt_clip": 512, "output_clip": 64, "requests": 10, "warm": 2,
+                 "search": rs.SearchConfig(start=1.0, factor=2.0, bisect_steps=1, max_rate=4.0),
+                 "confirm_levels": [rs.HEADLINE_LEVEL_S], "confirm_requests": 10,
+                 "tune_requests": 10, "timeout": 120.0, "kv_blocks": 384,
+                 "llama_ctx": 8192, "mlx_prompt_cache_bytes": 256 * 2**20,
+                 "memory_rate": 1.0, "generous_blocks": 512},
+        "tune": {"slipstream": [DEFAULTS["slipstream"],
+                                {"prefill_tokens": 1024, "max_prefill_segments": 1,
+                                 "attn_mode": "kernel"}],
+                 "mlx_lm.server": [DEFAULTS["mlx_lm.server"],
+                                   {"prompt_concurrency": 1, "decode_concurrency": 8,
+                                    "prefill_step_size": 2048}],
+                 "mlx_lm.server_stage2": [],
+                 "llama-server": [{"np": 4}, DEFAULTS["llama-server"]]},
+        "b3": ["slipstream-tuned", "mlx_lm.server-tuned", "llama-server-tuned"],
+        "b3i": ["slipstream", "mlx_lm"],
+    },
+    "full": {
+        "model": "qwen3-0.6b",
+        "reps": 3,
+        "b1": {"batches": [1, 2, 4, 8, 16, 32], "prompt": 256, "new": 128, "long": 2048,
+               "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm", "llama-server"]},
+        "b2": {"lens": [64, 256, 1024, 2048], "prefill_sweep": [64, 256, 1024], "load_seqs": 8,
+               "load_prompt": 128,
+               "ragged": {"1x1024+7x128": [1024] + [128] * 7,
+                          "1x2048+7x128": [2048] + [128] * 7},
+               "engines": ["slipstream", "mlx_lm"]},
+        "b7": {"dtypes": ["float16", "bfloat16"], "shapes": None, "steps": 200, "warmup": 20,
+               "sweep": True},
+        "b7m": {"shapes": {"B1 T1024": [1024], "B1 T4096": [4096], "B8 T1024": [1024] * 8,
+                           "B8 T2048": [2048] * 8, "B32 T512": [512] * 32,
+                           "B8 1x4096+7x256": [4096] + [256] * 7,
+                           "B32 2x2048+30x128": [2048] * 2 + [128] * 30},
+                "new": 64, "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm"]},
+        "load": {"prompt_clip": 2048, "output_clip": 256, "requests": 300, "warm": 20,
+                 "search": rs.SearchConfig(), "confirm_levels": [rs.HEADLINE_LEVEL_S],
+                 "confirm_requests": 500, "tune_requests": 200, "timeout": 600.0,
+                 "kv_blocks": 2048, "llama_ctx": 32768, "mlx_prompt_cache_bytes": None,
+                 "memory_rate": None, "generous_blocks": 4096},
+        "tune": {"slipstream": _grid_slipstream(), "mlx_lm.server": _grid_mlx(),
+                 "mlx_lm.server_stage2": [512, 2048],
+                 "llama-server": [{"np": n} for n in (4, 8, 16, 32)]},
+        "b3": ["slipstream-default", "slipstream-tuned", "slipstream-gather-tuned",
+               "mlx_lm.server-default", "mlx_lm.server-tuned",
+               "llama-server-default", "llama-server-tuned"],
+        "b3i": ["slipstream", "mlx_lm"],
+    },
+}  # fmt: skip
+
+
+# plan
+@dataclass(frozen=True)
+class Point:
+    bench: str
+    pid: str
+    params: dict = field(default_factory=dict, hash=False, compare=False)
+    child: bool = True  # run in a child process (it loads a model or starts a server)
+
+    @property
+    def name(self) -> str:
+        return f"{self.bench}/{self.pid}"
+
+
+def plan(bench: str, size: str) -> list[Point]:
+    S = SIZES[size]
+    reps = S["reps"]
+    if bench == "fake":
+        n = int(os.environ.get("SLIPSTREAM_FAKE_POINTS", "5"))
+        return [Point("fake", f"p{k}", {"k": k}, child=False) for k in range(n)]
+    if bench == "tune":
+        return [Point("tune", e, {"engine": e}) for e in SERVERS]
+    if bench == "b1":
+        out = []
+        for rep, e in rs.abba(S["b1"]["engines"], reps):
+            for v in ("uniform", "mixed"):
+                out.append(Point("b1", f"{e}-{v}-rep{rep}", {"engine": e, "variant": v,
+                                                             "rep": rep}))
+        return out
+    if bench == "b2":
+        return [Point("b2", f"{e}-rep{rep}", {"engine": e, "rep": rep})
+                for rep, e in rs.abba(S["b2"]["engines"], reps)]  # fmt: skip
+    if bench == "b3":
+        cfgs = S["b3"]
+        out = [Point("b3", f"search-{c}", {"cfg": c}) for c in cfgs]
+        out += [Point("b3", f"confirm-{c}-rep{rep}", {"cfg": c, "rep": rep})
+                for rep, c in rs.abba(cfgs, reps)]  # fmt: skip
+        return out + [Point("b3", "verdict", {}, child=False)]
+    if bench == "b3i":
+        es = S["b3i"]
+        out = [Point("b3i", f"search-{e}", {"engine": e}) for e in es]
+        out += [Point("b3i", f"memory-{e}", {"engine": e}) for e in es]
+        return out + [Point("b3i", "verdict", {}, child=False)]
+    if bench == "b7":
+        return [Point("b7", dt, {"dtype": dt}, child=False) for dt in S["b7"]["dtypes"]]
+    if bench == "b7m":
+        return [Point("b7m", f"{e}-rep{rep}", {"engine": e, "rep": rep})
+                for rep, e in rs.abba(S["b7m"]["engines"], reps)]  # fmt: skip
+    raise ValueError(f"unknown benchmark {bench!r}")
+
+
+# store
+class Store:
+    def __init__(self, out: Path, size: str):
+        self.out, self.size = Path(out), size
+        self.root = self.out / size
+
+    def path(self, p: Point) -> Path:
+        return self.root / p.bench / f"{p.pid}.json"
+
+    def subdir(self, p: Point) -> Path:
+        return self.root / p.bench / p.pid
+
+    def done(self, p: Point) -> bool:
+        return self.read(p) is not None
+
+    def read(self, p: Point) -> dict | None:
+        f = self.path(p)
+        if not f.is_file():
+            return None
+        try:
+            doc = json.loads(f.read_text())
+        except json.JSONDecodeError:
+            return None
+        return doc if doc.get("complete") else None
+
+    def read_id(self, bench: str, pid: str) -> dict | None:
+        return self.read(Point(bench, pid))
+
+    @staticmethod
+    def write_json(path: Path, doc: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(json.dumps(doc, indent=1) + "\n")
+        os.replace(tmp, path)
+
+    def write(self, p: Point, doc: dict) -> None:
+        self.write_json(self.path(p), doc)
+
+    def plan_file(self) -> Path:
+        return self.root / "plan.json"
+
+    def record_plan(self, benches: list[str]) -> None:
+        f = self.plan_file()
+        cur = json.loads(f.read_text()) if f.is_file() else {"size": self.size, "benches": {}}
+        for b in benches:
+            cur["benches"][b] = [p.pid for p in plan(b, self.size)]
+        self.write_json(f, cur)
+
+
+def cached_measure(path_fn, measure):
+    """Wrap `measure(rate) -> doc` so a rate whose file exists is read back, not measured.
+    The doc must hold `verdict`; the wrapped function returns that verdict."""
+
+    def m(rate: float) -> dict:
+        f = path_fn(rate)
+        if f.is_file():
+            return json.loads(f.read_text())["verdict"]
+        doc = measure(rate)
+        Store.write_json(f, doc)
+        return doc["verdict"]
+
+    return m
+
+
+def rate_file(d: Path, rate: float, tag: str = "") -> Path:
+    return d / f"rate-{rs.rate_key(rate):g}{tag}.json"
+
+
+# environment and point documents
+def quiet_gate(max_load: float = QUIET_MAX_LOAD, poll_s: float = 30.0, loadavg=os.getloadavg,
+               therm=None, sleep=time.sleep, log=print) -> dict:  # fmt: skip
+    """Wait until the 1-minute load average is at most `max_load` and no thermal limit is
+    reported; return what was waited for."""
+    therm = therm or (lambda: (benv.snapshot().get("therm") or {}).get("throttled"))
+    waited, polls = 0.0, 0
+    while True:
+        load = loadavg()[0]
+        hot = bool(therm())
+        if load <= max_load and not hot:
+            return {"load_at_start": load, "waited_s": waited, "polls": polls}
+        log(f"quiet: load {load:.2f} (limit {max_load}), thermal limit {hot}; waiting {poll_s} s")
+        sleep(poll_s)
+        waited += poll_s
+        polls += 1
+
+
+def model_meta(name: str | None) -> dict | None:
+    if name is None:
+        return None
+    from slipstream import fetch
+
+    art = next((a for a in fetch.load_manifest(fetch.default_manifest()) if a.name == name), None)
+    return {"name": name, "repo": art.repo if art else None,
+            "revision": art.revision if art else None}  # fmt: skip
+
+
+def process_peak() -> dict:
+    """This process: ru_maxrss (bytes on macOS) and the MLX peak if MLX is loaded."""
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    mlx_peak = None
+    if "mlx.core" in sys.modules:
+        mlx_peak = int(sys.modules["mlx.core"].get_peak_memory())
+    return {"max_rss_bytes": rss, "mlx_peak_bytes": mlx_peak}
+
+
+def memory_block(*peaks: int | None) -> dict:
+    vals = [int(v) for v in peaks if v]
+    top = max(vals) if vals else None
+    return {"max_process_bytes": top, "limit_bytes": MEMORY_LIMIT_BYTES,
+            "under_limit": top is not None and top < MEMORY_LIMIT_BYTES}  # fmt: skip
+
+
+def point_doc(p: Point, size: str, quiet: dict | None, env_start: dict, result: dict,
+              meta: dict) -> dict:  # fmt: skip
+    env_end = benv.snapshot()
+    return {
+        "schema": "slipstream.bench.point/v1",
+        "bench": p.bench, "point": p.pid, "size": size, "params": p.params,
+        "provisional": quiet is None, "quiet_gate": quiet,
+        "date": date.today().isoformat(),
+        "command": "uv run python bench/run.py " + " ".join(sys.argv[1:]),
+        "environment": {"static": benv.static_info(), "start": env_start, "end": env_end,
+                        "swap_growth_mb": benv.swap_growth_mb(env_start, env_end)},
+        "model": meta.get("model"), "weight_dtype": meta.get("weight_dtype"),
+        "pool_dtype": meta.get("pool_dtype"), "engine_config": meta.get("engine_config"),
+        "seed": meta.get("seed"), "memory": meta.get("memory"),
+        "result": result, "complete": True,
+    }  # fmt: skip
+
+
+# workloads
+def load_requests(model: str, n: int, seed: int, L: dict) -> tuple[list[dict], dict]:
+    """n BurstGPT requests for `seed`, lengths clipped further to the size's caps."""
+    import workloads
+
+    rows, stats = workloads.read_burstgpt(workloads.trace_path("burstgpt", "BurstGPT_1.csv"))
+    tok, tok_id = workloads.load_tokenizer(model)
+    lengths = [workloads.Sampled(s.row, min(s.prompt, L["prompt_clip"]),
+                                 min(s.output, L["output_clip"]))
+               for s in workloads.sample_lengths(rows, n, seed)]  # fmt: skip
+    reqs = workloads.text_requests(lengths, workloads.wikitext_ids(tok), tok, seed)
+    meta = {"workload": "burstgpt", "seed": seed, "tokenizer": tok_id, "burstgpt": stats,
+            "prompt_clip": L["prompt_clip"], "output_clip": L["output_clip"]}  # fmt: skip
+    return reqs, meta
+
+
+def compact(r: dict) -> dict:
+    keys = ("i", "ok", "error", "scheduled_s", "send_lag_s", "prompt_tokens", "output_tokens",
+            "max_tokens", "finish_reason", "ttft_s", "e2e_s", "tpot_s")
+    return {k: r.get(k) for k in keys}  # fmt: skip
+
+
+def rate_doc(rate: float, seed: int, recs: list[dict], warm: int, levels, extra: dict) -> dict:
+    """One measured rate: verdict and summary over the timed requests (warm-ups dropped)."""
+    import client
+
+    timed = recs[warm:]
+    ok = [r for r in timed if r["ok"]]
+    full = sum(1 for r in ok if r["output_tokens"] == r["max_tokens"])
+    return {
+        "rate": rate, "seed": seed, "warmup_requests": warm, "requests": len(timed),
+        "verdict": rs.slo_verdict(timed, levels), "summary": client.summarize(timed),
+        "full_length_fraction": full / len(timed) if timed else 0.0,
+        "valid": bool(timed) and full / len(timed) >= 0.99,
+        "records": [compact(r) for r in timed], **extra,
+    }  # fmt: skip
+
+
+# servers
+def server_cmd(engine: str, cfg: dict, model: str, port: int, L: dict) -> list[str]:
+    base = ROOT / "bench" / "baselines"
+    if engine == "slipstream":
+        return [str(VENV_BIN / "slipstream"), "serve", "--model", model, "--port", str(port),
+                "--kv-blocks", str(L["kv_blocks"]), "--prefill-tokens",
+                str(cfg["prefill_tokens"]), "--max-prefill-segments",
+                str(cfg["max_prefill_segments"]), "--attn-mode", cfg["attn_mode"]]  # fmt: skip
+    if engine == "mlx_lm.server":
+        cmd = ["bash", str(base / "mlx_lm_server.sh"), model, str(port),
+               "--prompt-concurrency", str(cfg["prompt_concurrency"]),
+               "--decode-concurrency", str(cfg["decode_concurrency"]),
+               "--prefill-step-size", str(cfg["prefill_step_size"])]  # fmt: skip
+        if L["mlx_prompt_cache_bytes"]:
+            cmd += ["--prompt-cache-bytes", str(L["mlx_prompt_cache_bytes"])]
+        return cmd
+    if engine == "llama-server":
+        return ["bash", str(base / "llama_server.sh"), model, str(port), "-np", str(cfg["np"]),
+                "-c", str(L["llama_ctx"]), "-kvu"]  # fmt: skip
+    raise ValueError(engine)
+
+
+@dataclass
+class Server:
+    engine: str
+    base_url: str
+    model_field: str
+    extra: dict
+    fp: object
+    rss: object
+
+    def memory(self) -> dict:
+        fp = self.fp.summary(base="loaded")
+        rss_peak = max((b for _, b in self.rss.samples), default=None)
+        return {"footprint": {k: v for k, v in fp.items() if k != "samples"},
+                "rss_peak_bytes": rss_peak, **memory_block(fp.get("peak_bytes"), rss_peak)}
+
+
+@contextmanager
+def serve(engine: str, cfg: dict, model: str, L: dict, logname: str):
+    import mem
+    import sanity
+
+    port = PORT
+    if not sanity._port_free(port):
+        raise RuntimeError(f"port {port} is in use")
+    eng_cfg = sanity.engines_config(model, _model_dir(model), {e: port for e in SERVERS})[engine]
+    logdir = ROOT / ".scratch" / "bench-logs"
+    logdir.mkdir(parents=True, exist_ok=True)
+    cmd = server_cmd(engine, cfg, model, port, L)
+    with open(logdir / f"{logname}.log", "w") as log:
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT)
+        fp = mem.Sampler(proc.pid).start()
+        rss = mem.Sampler(proc.pid, read=mem.resident_size).start()
+        srv = Server(engine, f"http://127.0.0.1:{port}", eng_cfg["model_field"],
+                     eng_cfg["extra"], fp, rss)  # fmt: skip
+        try:
+            sanity._wait_health(srv.base_url, proc, 300)
+            body = {"model": srv.model_field, "prompt": "Hello", "max_tokens": 1,
+                    "temperature": 0.0, "stream": True, **srv.extra}  # fmt: skip
+            req = {"prompt": "Hello", "max_tokens": 1}
+            asyncio.run(sanity.closed_loop(srv.base_url, [body], [req], 1))
+            fp.mark("loaded")
+            yield srv
+        finally:
+            fp.stop()
+            rss.stop()
+            sanity._stop(proc)
+
+
+def _model_dir(model: str) -> Path:
+    from slipstream import fetch
+
+    return fetch.cache_root() / "models" / model
+
+
+def http_rate(srv: Server, reqs: list[dict], rate: float, seed: int, warm: int, levels,
+              timeout: float) -> dict:  # fmt: skip
+    import client
+
+    schedule = client.poisson_schedule(len(reqs), rate, seed)
+    recs, _ = asyncio.run(client.run_open_loop(
+        srv.base_url, reqs, schedule, srv.model_field, timeout=timeout, ignore_eos=False,
+        extra=srv.extra))  # fmt: skip
+    return rate_doc(rate, seed, recs, warm, levels, {"engine": srv.engine})
+
+
+def split_cfg(name: str) -> tuple[str, str]:
+    """'mlx_lm.server-tuned' -> ('mlx_lm.server', 'tuned'); 'slipstream-gather-tuned' ->
+    ('slipstream', 'gather-tuned')."""
+    for e in SERVERS:
+        if name.startswith(e + "-"):
+            return e, name[len(e) + 1 :]
+    raise ValueError(name)
+
+
+def resolve_cfg(store: Store, name: str) -> tuple[str, dict]:
+    engine, kind = split_cfg(name)
+    if kind == "default":
+        return engine, dict(DEFAULTS[engine])
+    tuned = store.read_id("tune", engine)
+    if tuned is None:
+        raise RuntimeError(f"{name} needs tune/{engine}: run --only tune first")
+    cfg = dict(tuned["result"]["winner"]["config"])
+    if kind == "gather-tuned":
+        cfg["attn_mode"] = "gather"
+    return engine, cfg
+
+
+# point functions (child side unless noted)
+def pt_fake(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    log = os.environ.get("SLIPSTREAM_FAKE_LOG")
+    if log:
+        with open(log, "a") as f:
+            f.write(p.pid + "\n")
+    if os.environ.get("SLIPSTREAM_FAKE_KILL_AT") == p.pid:
+        os.kill(os.getpid(), signal.SIGKILL)
+    return {"value": p.params["k"]}, {}
+
+
+def pt_tune(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    engine, L, model = p.params["engine"], S["load"], S["model"]
+    level = rs.HEADLINE_LEVEL_S
+    reqs, wmeta = load_requests(model, L["tune_requests"] + L["warm"], TUNING_SEED, L)
+    d = store.subdir(p)
+    coarse_cfg = rs.SearchConfig(start=L["search"].start, factor=L["search"].factor,
+                                 bisect_steps=0, max_rate=L["search"].max_rate,
+                                 levels=(level,))  # fmt: skip
+    default = DEFAULTS[engine]
+    mems = []
+    with serve(engine, default, model, L, f"tune-{engine}-coarse") as srv:
+        m = cached_measure(lambda r: rate_file(d / "coarse", r),
+                           lambda r: http_rate(srv, reqs, r, TUNING_SEED, L["warm"], (level,),
+                                               L["timeout"]))  # fmt: skip
+        coarse = rs.search(m, coarse_cfg)
+        mems.append(srv.memory())
+    r_tune = rs.coarse_pass(coarse, level)
+    rate = r_tune if r_tune is not None else coarse_cfg.start
+    grid = list(S["tune"][engine])
+    results = []
+
+    def run_cfg(k: int, cfg: dict) -> dict:
+        f = d / f"cfg{k}.json"
+        if f.is_file():
+            return json.loads(f.read_text())
+        with serve(engine, cfg, model, L, f"tune-{engine}-cfg{k}") as srv:
+            doc = http_rate(srv, reqs, rate, TUNING_SEED, L["warm"], (level,), L["timeout"])
+            doc["config"] = cfg
+            doc["memory"] = srv.memory()
+        Store.write_json(f, doc)
+        return doc
+
+    for k, cfg in enumerate(grid):
+        results.append(run_cfg(k, cfg))
+    if engine == "mlx_lm.server" and S["tune"]["mlx_lm.server_stage2"]:
+        best = pick_winner(results)["config"]
+        for step in S["tune"]["mlx_lm.server_stage2"]:
+            cfg = {**best, "prefill_step_size": step}
+            if cfg not in [r["config"] for r in results]:
+                results.append(run_cfg(len(results), cfg))
+    winner = pick_winner(results)
+    mems += [r["memory"] for r in results]
+    top = max((m["max_process_bytes"] or 0) for m in mems)
+    result = {
+        "engine": engine, "level_s": level, "tuning_seed": TUNING_SEED,
+        "coarse": coarse, "coarse_r_pass": r_tune, "rate": rate,
+        "rate_note": None if r_tune is not None else
+        "the default configuration failed at the first grid rate; tuned at that rate",
+        "configs": [{"config": r["config"], "p99_ttft_s": r["verdict"]["p99_ttft_s"],
+                     "mean_tpot_s": r["verdict"]["mean_tpot_s"], "valid": r["valid"],
+                     "memory": r["memory"]} for r in results],
+        "winner": winner, "workload": wmeta,
+    }  # fmt: skip
+    return result, {"model": model_meta(model), "engine_config": {"grid": grid},
+                    "seed": TUNING_SEED, "memory": memory_block(top), "weight_dtype": "bfloat16",
+                    "pool_dtype": None}  # fmt: skip
+
+
+def pick_winner(results: list[dict]) -> dict:
+    """Lowest p99 TTFT among configurations whose mean time per output token meets the limit;
+    a configuration with failures (p99 None) ranks last. Ties keep grid order."""
+    def key(r):
+        v = r["verdict"]
+        tpot_ok = v["mean_tpot_s"] is not None and v["mean_tpot_s"] <= rs.TPOT_LIMIT_S
+        p99 = v["p99_ttft_s"] if v["p99_ttft_s"] is not None else math.inf
+        return (not tpot_ok, p99)
+
+    best = min(results, key=key)
+    return {"config": best["config"], "p99_ttft_s": best["verdict"]["p99_ttft_s"],
+            "mean_tpot_s": best["verdict"]["mean_tpot_s"]}  # fmt: skip
+
+
+def pt_b3_search(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    L, model = S["load"], S["model"]
+    engine, cfg = resolve_cfg(store, p.params["cfg"])
+    reqs, wmeta = load_requests(model, L["requests"] + L["warm"], REPORTING_SEED, L)
+    d = store.subdir(p)
+    with serve(engine, cfg, model, L, f"b3-{p.pid}") as srv:
+        m = cached_measure(lambda r: rate_file(d, r),
+                           lambda r: http_rate(srv, reqs, r, REPORTING_SEED, L["warm"],
+                                               L["search"].levels, L["timeout"]))  # fmt: skip
+        res = rs.search(m, L["search"])
+        mem_ = srv.memory()
+    res["workload"] = wmeta
+    return res, {"model": model_meta(model), "engine_config": {"engine": engine, **cfg},
+                 "seed": REPORTING_SEED, "memory": mem_, "weight_dtype": _wdtype(engine),
+                 "pool_dtype": _pdtype(engine)}  # fmt: skip
+
+
+def _wdtype(engine: str) -> str:
+    return "f16 (GGUF converted from the bf16 snapshot)" if engine == "llama-server" else "bfloat16"
+
+
+def _pdtype(engine: str) -> str:
+    if engine.startswith("slipstream"):
+        return "bfloat16"
+    if engine.startswith("llama"):
+        return "f16 (llama.cpp default KV type)"
+    return "bfloat16 (contiguous cache, left padded)"
+
+
+def bracket_rates(search_doc: dict, levels) -> list[float]:
+    out = []
+    for lvl in levels:
+        b = search_doc["result"]["brackets"][str(lvl)]
+        out += [r for r in (b["r_pass"], b["r_fail"]) if r is not None]
+    return sorted(set(out))
+
+
+def pt_b3_confirm(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    L, model = S["load"], S["model"]
+    name, rep = p.params["cfg"], p.params["rep"]
+    engine, cfg = resolve_cfg(store, name)
+    search = store.read_id("b3", f"search-{name}")
+    if search is None:
+        raise RuntimeError(f"b3/confirm needs b3/search-{name}")
+    seed = REPORTING_SEED + 4 * rep  # same pool of BurstGPT rows as the search, new draw
+    reqs, wmeta = load_requests(model, L["confirm_requests"] + L["warm"], seed, L)
+    rates = bracket_rates(search, L["confirm_levels"])
+    runs = {}
+    d = store.subdir(p)
+    with serve(engine, cfg, model, L, f"b3-{p.pid}") as srv:
+        for r in rates:
+            f = rate_file(d, r)
+            if not f.is_file():
+                Store.write_json(f, http_rate(srv, reqs, r, seed, L["warm"],
+                                              L["search"].levels, L["timeout"]))  # fmt: skip
+            runs[str(r)] = json.loads(f.read_text())["verdict"]
+        mem_ = srv.memory()
+    return {"cfg": name, "rep": rep, "rates": rates, "verdicts": runs, "workload": wmeta}, {
+        "model": model_meta(model), "engine_config": {"engine": engine, **cfg}, "seed": seed,
+        "memory": mem_, "weight_dtype": _wdtype(engine), "pool_dtype": _pdtype(engine)}
+
+
+def confirmed_intervals(store: Store, bench: str, name: str, S: dict) -> dict:
+    """Pool the confirmation repetitions of one configuration into sustained intervals."""
+    search = store.read_id(bench, f"search-{name}")
+    out = {}
+    for lvl in S["load"]["search"].levels:
+        b = search["result"]["brackets"][str(lvl)]
+        if lvl not in S["load"]["confirm_levels"]:
+            out[str(lvl)] = {**b, "confirmed": None, "note": "search bracket, not confirmed"}
+            continue
+        ends = {}
+        for which in ("r_pass", "r_fail"):
+            r = b[which]
+            if r is None:
+                ends[which] = None
+                continue
+            reps = []
+            for rep in range(S["reps"]):
+                d = store.subdir(Point(bench, f"confirm-{name}-rep{rep}"))
+                reps.append(json.loads(rate_file(d, r).read_text())["records"])
+            ends[which] = rs.confirm_rate(reps, S["load"]["search"].levels)
+        out[str(lvl)] = {**rs.sustained(b, ends["r_pass"], ends["r_fail"], lvl),
+                         "confirm": ends}  # fmt: skip
+    return out
+
+
+def pt_b3_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    """Inline: pool confirmations, then ratio intervals of slipstream against each baseline."""
+    cfgs = S["b3"]
+    sus = {c: confirmed_intervals(store, "b3", c, S) for c in cfgs}
+    ratios = ratio_table(sus, [c for c in cfgs if c.startswith("slipstream")],
+                         [c for c in cfgs if not c.startswith("slipstream")])  # fmt: skip
+    return {"sustained": sus, "ratios": ratios}, {"engine_config": {"configs": cfgs}}
+
+
+def ratio_table(sus: dict, mine: list[str], theirs: list[str]) -> dict:
+    out = {}
+    for a in mine:
+        for b in theirs:
+            out[f"{a} / {b}"] = {lvl: rs.ratio_interval(sus[a][lvl], sus[b][lvl])
+                                 for lvl in sus[a]}  # fmt: skip
+    return out
+
+
+# in-process engines
+def slipstream_kw(cfg: dict) -> dict:
+    return {"prefill_tokens": cfg["prefill_tokens"],
+            "max_prefill_segments": cfg["max_prefill_segments"], "attn_mode": cfg["attn_mode"]}
+
+
+def mlx_kw(cfg: dict) -> dict:
+    return {"prefill_batch_size": cfg["prompt_concurrency"],
+            "completion_batch_size": cfg["decode_concurrency"],
+            "prefill_step_size": cfg["prefill_step_size"]}  # fmt: skip
+
+
+def inproc_cfg(store: Store, engine: str) -> tuple[dict, str]:
+    """B3i uses the tuned server configuration of the same engine when tuning has run."""
+    server = "slipstream" if engine == "slipstream" else "mlx_lm.server"
+    t = store.read_id("tune", server)
+    if t is None:
+        return dict(DEFAULTS[server]), "default (no tune result)"
+    return dict(t["result"]["winner"]["config"]), f"tuned (tune/{server})"
+
+
+def token_requests(model: str, reqs: list[dict]) -> list[tuple[list[int], int]]:
+    """Text requests re-encoded with the slipstream tokenizer: (prompt ids, max tokens)."""
+    from slipstream.backend_mlx import weights
+    from slipstream.tokenizer import Tokenizer
+
+    tok = Tokenizer.from_dir(weights.model_dir(model))
+    return [(tok.encode(r["prompt"], add_special_tokens=False), r["max_tokens"]) for r in reqs]
+
+
+class OpenLoop:
+    """Drive one in-process engine from an arrival schedule: submit each request at its
+    scheduled time (late if a step is running), step, and stamp tokens. TTFT counts from the
+    scheduled time, so a long step cannot hide queueing (no coordinated omission)."""
+
+    def __init__(self, per_token: int):
+        self.per_token = per_token
+
+    def records(self, reqs, schedule, first, last, counts, submit) -> list[dict]:
+        out = []
+        for i, (ids, mt) in enumerate(reqs):
+            n = counts.get(i, 0)
+            ok = n == mt
+            rec = {"i": i, "ok": ok, "error": None if ok else f"{n} of {mt} tokens",
+                   "scheduled_s": schedule[i], "send_s": submit.get(i),
+                   "send_lag_s": submit[i] - schedule[i] if i in submit else None,
+                   "prompt_tokens": len(ids), "output_tokens": n, "max_tokens": mt,
+                   "finish_reason": "length" if ok else None,
+                   "ttft_s": first[i] - schedule[i] if i in first else None,
+                   "e2e_s": last[i] - schedule[i] if i in last else None,
+                   "tpot_s": (last[i] - first[i]) / (n - 1) if n > 1 else None}  # fmt: skip
+            out.append(rec)
+        return out
+
+
+def run_slipstream_open(lm, reqs, schedule, cfg: dict, n_blocks: int, sampler=None) -> dict:
+    import mlx.core as mx
+
+    from slipstream.backend_mlx.loader import build_engine
+    from slipstream.core.scheduler import Request
+
+    eng = build_engine(lm, n_blocks, evict="none", **slipstream_kw(cfg))
+    rn = eng.runner
+    per_token = rn.geometry.bytes_per_token()
+    block_bytes = 16 * per_token
+    mx.reset_peak_memory()
+    first, last, submit, counts = {}, {}, {}, Counter()
+    held_peak = needed_peak = 0
+    k, n = 0, len(reqs)
+    t0 = time.perf_counter()
+    while k < n or eng.has_work():
+        now = time.perf_counter() - t0
+        while k < n and schedule[k] <= now:
+            ids, mt = reqs[k]
+            eng.submit(Request(k, ids, mt, eos_ids=lm.eos_ids, ignore_eos=True))
+            submit[k] = now
+            k += 1
+        if not eng.has_work():
+            time.sleep(max(0.0, schedule[k] - (time.perf_counter() - t0)))
+            continue
+        events = eng.step()
+        tn = time.perf_counter() - t0
+        for e in events:
+            if e.token is not None:
+                first.setdefault(e.req_id, tn)
+                last[e.req_id] = tn
+                counts[e.req_id] += 1
+        live = [i for i in submit if counts[i] < reqs[i][1]]
+        needed_peak = max(needed_peak, sum(len(reqs[i][0]) + counts[i] for i in live) * per_token)
+        held_peak = max(held_peak, eng.scheduler.alloc.live_count() * block_bytes)
+        if sampler is not None and eng.steps % 10 == 0:
+            sampler.mark(f"step{eng.steps}")
+    recs = OpenLoop(per_token).records(reqs, schedule, first, last, counts, submit)
+    out = {"records": recs, "needed_kv_bytes_peak": needed_peak, "held_kv_bytes_peak": held_peak,
+           "peak_live_blocks": eng.peak_live_blocks, "pool_blocks": n_blocks,
+           "preemptions": eng.scheduler.preemptions, "steps": eng.steps,
+           "kv_bytes_per_token": per_token,
+           "pool_dtype": str(rn.pool.dtype).replace("mlx.core.", "")}  # fmt: skip
+    del eng
+    mx.clear_cache()
+    return out
+
+
+def run_mlx_open(model, reqs, schedule, cfg: dict, per_token: int, sampler=None) -> dict:
+    import mlx.core as mx
+    from baselines import mlx_lm_inproc
+    from mlx_lm.generate import BatchGenerator
+
+    gen = BatchGenerator(model, max_tokens=max(m for _, m in reqs), **mlx_kw(cfg))
+    mx.reset_peak_memory()
+    first, last, submit, counts = {}, {}, {}, Counter()
+    uid2i: dict[int, int] = {}
+    held_peak = needed_peak = 0
+    k, n, done = 0, len(reqs), 0
+    t0 = time.perf_counter()
+    while done < n:
+        now = time.perf_counter() - t0
+        new = []
+        while k < n and schedule[k] <= now:
+            new.append(k)
+            submit[k] = now
+            k += 1
+        if new:
+            uids = gen.insert([reqs[i][0] for i in new], max_tokens=[reqs[i][1] for i in new])
+            uid2i.update(zip(uids, new, strict=True))
+        if len(submit) == done:  # nothing in flight
+            time.sleep(max(0.0, schedule[k] - (time.perf_counter() - t0)))
+            continue
+        resp = gen.next_generated()
+        tn = time.perf_counter() - t0
+        for r in resp:
+            i = uid2i[r.uid]
+            first.setdefault(i, tn)
+            last[i] = tn
+            counts[i] += 1
+            if r.finish_reason is not None or counts[i] >= reqs[i][1]:
+                done += 1
+        live = [i for i in submit if counts[i] < reqs[i][1]]
+        needed_peak = max(needed_peak, sum(len(reqs[i][0]) + counts[i] for i in live) * per_token)
+        held_peak = max(held_peak, mlx_lm_inproc._held_bytes(gen))
+        if sampler is not None:
+            sampler.mark("step")
+    gen.close()
+    recs = OpenLoop(per_token).records(reqs, schedule, first, last, counts, submit)
+    del gen
+    mx.clear_cache()
+    return {"records": recs, "needed_kv_bytes_peak": needed_peak,
+            "held_kv_bytes_peak": held_peak, "kv_bytes_per_token": per_token}  # fmt: skip
+
+
+class InProc:
+    """One in-process engine with its model loaded, for B3i."""
+
+    def __init__(self, engine: str, model: str, cfg: dict):
+        import mlx.core as mx
+
+        from slipstream.backend_mlx import weights
+
+        self.engine, self.model_name, self.cfg = engine, model, cfg
+        c = weights.load_config(weights.model_dir(model))
+        self.per_token = c.n_layers * 2 * c.n_kv_heads * c.head_dim * 2  # bf16
+        if engine == "slipstream":
+            from slipstream.backend_mlx.loader import load_model
+
+            self.lm = load_model(model)
+        else:
+            from baselines import mlx_lm_inproc
+
+            mx.set_cache_limit(512 * 2**20)  # slipstream's default MLX cache limit
+            self.lm = mlx_lm_inproc.load(model)
+
+    def run(self, reqs, schedule, n_blocks: int, sampler=None) -> dict:
+        if self.engine == "slipstream":
+            return run_slipstream_open(self.lm, reqs, schedule, self.cfg, n_blocks, sampler)
+        return run_mlx_open(self.lm, reqs, schedule, self.cfg, self.per_token, sampler)
+
+
+def b3i_rate(ip: InProc, reqs, rate, seed, warm, levels, n_blocks) -> dict:
+    import client
+
+    schedule = client.poisson_schedule(len(reqs), rate, seed)
+    raw = ip.run(reqs, schedule, n_blocks)
+    recs = raw.pop("records")
+    return rate_doc(rate, seed, recs, warm, levels, {"engine": ip.engine, **raw})
+
+
+def pt_b3i_search(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    L, model, engine = S["load"], S["model"], p.params["engine"]
+    cfg, cfg_from = inproc_cfg(store, engine)
+    text, wmeta = load_requests(model, L["requests"] + L["warm"], REPORTING_SEED, L)
+    reqs = token_requests(model, text)
+    ip = InProc(engine, model, cfg)
+    d = store.subdir(p)
+    m = cached_measure(lambda r: rate_file(d, r),
+                       lambda r: b3i_rate(ip, reqs, r, REPORTING_SEED, L["warm"],
+                                          L["search"].levels, L["kv_blocks"]))  # fmt: skip
+    res = rs.search(m, L["search"])
+    res.update(workload=wmeta, config_from=cfg_from)
+    pk = process_peak()
+    return res, {"model": model_meta(model), "engine_config": {"engine": engine, **cfg},
+                 "seed": REPORTING_SEED, "weight_dtype": "bfloat16", "pool_dtype": _pdtype(engine),
+                 "memory": memory_block(pk["max_rss_bytes"], pk["mlx_peak_bytes"])}  # fmt: skip
+
+
+def memory_rate(store: Store, S: dict) -> tuple[float, str]:
+    """The common rate of the memory runs: the lower of the two engines' B3i passing rates at
+    the headline level, so both engines meet the SLO there."""
+    lvl = str(rs.HEADLINE_LEVEL_S)
+    rates = []
+    for e in S["b3i"]:
+        doc = store.read_id("b3i", f"search-{e}")
+        r = doc["result"]["brackets"][lvl]["r_pass"] if doc else None
+        if r is not None:
+            rates.append(r)
+    if len(rates) == len(S["b3i"]):
+        return min(rates), "lower of the B3i r_pass values at the headline level"
+    fallback = S["load"]["memory_rate"] or S["load"]["search"].start
+    return fallback, "B3i search missing or found no passing rate; fixed fallback rate"
+
+
+def pt_b3i_memory(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    import mem
+
+    L, model, engine = S["load"], S["model"], p.params["engine"]
+    cfg, cfg_from = inproc_cfg(store, engine)
+    rate, why = memory_rate(store, S)
+    text, wmeta = load_requests(model, L["requests"] + L["warm"], REPORTING_SEED, L)
+    reqs = token_requests(model, text)
+    import client
+
+    schedule = client.poisson_schedule(len(reqs), rate, REPORTING_SEED)
+    sampler = mem.Sampler(os.getpid()).start()
+    ip = InProc(engine, model, cfg)
+    sampler.mark("loaded")
+    levels = L["search"].levels
+    out: dict = {"rate": rate, "rate_from": why, "config_from": cfg_from, "workload": wmeta}
+    if engine == "slipstream":
+        gen = ip.run(reqs, schedule, L["generous_blocks"])
+        peak = gen["peak_live_blocks"]
+        sized = math.ceil(1.1 * peak)
+        base = sampler.mark("before_sized")
+        i0 = len(sampler.samples)
+        run = ip.run(reqs, schedule, sized, sampler)
+        v_gen = rs.slo_verdict(gen["records"][L["warm"]:], levels)
+        v_run = rs.slo_verdict(run["records"][L["warm"]:], levels)
+        out["generous"] = {k: v for k, v in gen.items() if k != "records"} | {"verdict": v_gen}
+        out["right_sized"] = {
+            "pool_blocks": sized, "rule": "ceil(1.1 * peak live blocks of the generous run)",
+            "zero_preemptions": run["preemptions"] == 0,
+            "same_verdict": v_run["pass"] == v_gen["pass"],
+        }  # fmt: skip
+        out["right_sized"]["ok"] = (out["right_sized"]["zero_preemptions"]
+                                    and out["right_sized"]["same_verdict"])  # fmt: skip
+    else:
+        base = sampler.mark("before_run")
+        i0 = len(sampler.samples)
+        run = ip.run(reqs, schedule, 0, sampler)
+    sampler.mark("end")
+    sampler.stop()
+    summ = sampler.summary(base="loaded")
+    run_peak = max(b for _, b in sampler.samples[i0:])
+    recs = run.pop("records")
+    out["run"] = run | {"verdict": rs.slo_verdict(recs[L["warm"]:], levels),
+                        "records": [compact(r) for r in recs[L["warm"]:]]}  # fmt: skip
+    out["memory"] = {
+        "needed_bytes": run["needed_kv_bytes_peak"],
+        "held_bytes": run["held_kv_bytes_peak"],
+        "footprint_delta_bytes": run_peak - summ["marks"]["loaded"],
+        "footprint_loaded_bytes": summ["marks"]["loaded"],
+        "footprint_before_run_bytes": base,
+        "footprint_run_peak_bytes": run_peak,
+        "footprint_process_peak_bytes": summ["peak_bytes"],
+        "method": "proc_pid_rusage ri_phys_footprint at 5 Hz plus marks; delta = peak during the "
+                  "reported run minus the footprint after model load (slipstream: the "
+                  "right-sized run, not the generous one)",
+        "prefix_cache": "off (slipstream evict none; mlx-lm BatchGenerator has none)",
+    }  # fmt: skip
+    pk = process_peak()
+    return out, {"model": model_meta(model), "engine_config": {"engine": engine, **cfg},
+                 "seed": REPORTING_SEED, "weight_dtype": "bfloat16", "pool_dtype": _pdtype(engine),
+                 "memory": memory_block(pk["max_rss_bytes"], pk["mlx_peak_bytes"],
+                                        summ["peak_bytes"])}  # fmt: skip
+
+
+def pt_b3i_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    """Inline: B3i brackets, the in-process ratio, and its overlap with the HTTP ratio."""
+    br = {e: store.read_id("b3i", f"search-{e}")["result"]["brackets"] for e in S["b3i"]}
+    ratio = {lvl: rs.ratio_interval(br["slipstream"][lvl], br["mlx_lm"][lvl])
+             for lvl in br["slipstream"]}  # fmt: skip
+    mems = {e: store.read_id("b3i", f"memory-{e}")["result"]["memory"] for e in S["b3i"]}
+    fd = {e: m["footprint_delta_bytes"] for e, m in mems.items()}
+    out = {"brackets": br, "ratio_slipstream_over_mlx_lm": ratio, "memory": mems,
+           "footprint_ratio_mlx_lm_over_slipstream":
+               fd["mlx_lm"] / fd["slipstream"] if fd["slipstream"] else None}  # fmt: skip
+    http = store.read_id("b3", "verdict")
+    if http is not None:
+        hr = {k: v for k, v in http["result"]["ratios"].items()
+              if k.startswith("slipstream-tuned / mlx_lm.server-tuned")}  # fmt: skip
+        out["http_ratio"] = hr
+        out["overlap"] = {lvl: _overlap(ratio[lvl], iv[lvl]) for iv in hr.values()
+                          for lvl in ratio}  # fmt: skip
+    return out, {"engine_config": {"engines": S["b3i"]}}
+
+
+def _overlap(a: list, b: list) -> bool | None:
+    if None in a or None in b:
+        return None
+    return a[0] <= b[1] and b[0] <= a[1]
+
+
+# closed-loop benchmarks
+def _inproc_bench(engine: str, model: str, cfg: dict | None = None):
+    sys.path.insert(0, str(ROOT / "bench"))
+    import inproc
+
+    if engine.startswith("slipstream"):
+        mode = "gather" if engine.endswith("gather") else "kernel"
+        kw = {"attn_mode": mode}
+        if cfg:
+            kw |= slipstream_kw(cfg) | {"attn_mode": mode}
+        return inproc, inproc.SlipstreamBench(model, inproc.CACHE_MB, **kw)
+    return inproc, inproc.MlxLmBench(model, inproc.CACHE_MB, **(mlx_kw(cfg) if cfg else {}))
+
+
+def b1_lens(B: int, variant: str, S: dict) -> list[int]:
+    c = S["b1"]
+    if variant == "uniform":
+        return [c["prompt"]] * B
+    return [c["long"]] + [128] * (B - 1)
+
+
+def pt_b1(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    engine, variant, model, c = p.params["engine"], p.params["variant"], S["model"], S["b1"]
+    if engine == "llama-server":
+        return b1_llama(p, S)
+    inproc, bench = _inproc_bench(engine, model)
+    ids = inproc.wikitext_ids(model)
+    bench.run(inproc.prompt_windows(ids[50_000:], inproc.WARMUP), inproc.WARMUP_NEW)
+    rows = {}
+    for B in c["batches"]:
+        lens = b1_lens(B, variant, S)
+        stride = max(max(lens), inproc.STRIDE)
+        raw = bench.run(inproc.prompt_windows(ids, lens, stride), c["new"])
+        out_tok = sum(raw["output_tokens"])
+        rows[str(B)] = {"lens": lens, "output_tokens": out_tok, "wall_s": raw["wall_s"],
+                        "output_tokens_per_s": out_tok / raw["wall_s"],
+                        "decode": inproc.decode_step_ms(raw["stamps"]),
+                        "full_length": all(n == c["new"] for n in raw["output_tokens"]),
+                        "held_kv_bytes_peak": raw["held_kv_bytes_peak"],
+                        "mlx_peak_bytes": raw["mlx_peak_bytes"]}  # fmt: skip
+    pk = process_peak()
+    peak = max([pk["max_rss_bytes"]] + [r["mlx_peak_bytes"] for r in rows.values()])
+    cfg = bench.config
+    return {"engine": engine, "variant": variant, "new_tokens": c["new"], "batches": rows,
+            "warmup": {"lens": inproc.WARMUP, "new_tokens": inproc.WARMUP_NEW}}, {
+        "model": model_meta(model), "engine_config": cfg, "seed": None,
+        "weight_dtype": bench.weight_dtype(), "pool_dtype": cfg.get("pool_dtype",
+                                                                    _pdtype(engine)),
+        "memory": memory_block(peak)}  # fmt: skip
+
+
+def b1_llama(p: Point, S: dict) -> tuple[dict, dict]:
+    import sanity
+    import workloads
+
+    variant, model, c = p.params["variant"], S["model"], S["b1"]
+    tok, _ = workloads.load_tokenizer(model)
+    ids = workloads.wikitext_ids(tok)
+    np_ = max(c["batches"])
+    # one unified KV buffer (-kvu) shared by the slots: size it for the largest batch
+    need = max(sum(b1_lens(B, variant, S)) + B * (c["new"] + 16) for B in c["batches"])
+    L = dict(S["load"], llama_ctx=max(S["load"]["llama_ctx"], 1024 * math.ceil(need / 1024)))
+    rows = {}
+    with serve("llama-server", {"np": np_}, model, L, f"b1-{p.pid}") as srv:
+        for B in c["batches"]:
+            lens = b1_lens(B, variant, S)
+            sampled = [workloads.Sampled(-1, n, c["new"]) for n in lens]
+            reqs = workloads.text_requests(sampled, ids, tok, seed=B)
+            bodies = [{"model": srv.model_field, "prompt": r["prompt"], "max_tokens": c["new"],
+                       "temperature": 0.0, "stream": True,
+                       "stream_options": {"include_usage": True}, **srv.extra} for r in reqs]
+            recs, wall = asyncio.run(sanity.closed_loop(srv.base_url, bodies, reqs, B))
+            ok = [r for r in recs if r["ok"]]
+            out_tok = sum(r["output_tokens"] for r in ok)
+            gaps = [b - a for r in ok for a, b in zip(r["token_times_s"], r["token_times_s"][1:],
+                                                       strict=False)]  # fmt: skip
+            rows[str(B)] = {"lens": lens, "prompt_tokens": [r["prompt_tokens"] for r in recs],
+                            "output_tokens": out_tok, "wall_s": wall,
+                            "output_tokens_per_s": out_tok / wall,
+                            "median_token_gap_ms": 1e3 * sorted(gaps)[len(gaps) // 2]
+                            if gaps else None,
+                            "full_length": len(ok) == B and all(r["output_tokens"] == c["new"]
+                                                                for r in ok),
+                            "errors": [r["error"] for r in recs if not r["ok"]]}  # fmt: skip
+        mem_ = srv.memory()
+    return {"engine": "llama-server", "variant": variant, "new_tokens": c["new"],
+            "batches": rows, "client": "closed loop over HTTP, B concurrent requests",
+            "step_time": "median gap between streamed tokens (no engine step stamps)"}, {
+        "model": model_meta(model), "engine_config": {"np": np_, "ctx": L["llama_ctx"],
+                                                      "kv_unified": True},
+        "seed": None, "weight_dtype": _wdtype("llama-server"),
+        "pool_dtype": _pdtype("llama-server"), "memory": mem_}  # fmt: skip
+
+
+def pt_b7m(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    engine, model, c = p.params["engine"], S["model"], S["b7m"]
+    inproc, bench = _inproc_bench(engine, model)
+    ids = inproc.wikitext_ids(model)
+    bench.run(inproc.prompt_windows(ids[50_000:], inproc.WARMUP), inproc.WARMUP_NEW)
+    rows = {}
+    for name, lens in c["shapes"].items():
+        raw = bench.run(inproc.prompt_windows(ids, lens, max(max(lens), inproc.STRIDE)),
+                        c["new"])  # fmt: skip
+        rows[name] = {"lens": lens, "decode": inproc.decode_step_ms(raw["stamps"]),
+                      "full_length": all(n == c["new"] for n in raw["output_tokens"]),
+                      "mlx_peak_bytes": raw["mlx_peak_bytes"], "wall_s": raw["wall_s"]}
+    pk = process_peak()
+    peak = max([pk["max_rss_bytes"]] + [r["mlx_peak_bytes"] for r in rows.values()])
+    cfg = bench.config
+    return {"engine": engine, "new_tokens": c["new"], "shapes": rows,
+            "method": "decode step = median gap between full-batch steps, first 4 dropped"}, {
+        "model": model_meta(model), "engine_config": cfg, "seed": None,
+        "weight_dtype": bench.weight_dtype(),
+        "pool_dtype": cfg.get("pool_dtype", _pdtype(engine)), "memory": memory_block(peak)}
+
+
+def pt_b7(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    """Inline: bench/micro/paged_attn.py in its own process, one dtype."""
+    c = S["b7"]
+    tmp = store.subdir(p).with_suffix(".raw.json")
+    cmd = [sys.executable, str(ROOT / "bench" / "micro" / "paged_attn.py"), "--out", str(tmp),
+           "--dtype", p.params["dtype"], "--steps", str(c["steps"]),
+           "--warmup", str(c["warmup"])]  # fmt: skip
+    for s in c["shapes"] or []:
+        cmd += ["--shape", s]
+    if not c["sweep"]:
+        cmd.append("--skip-sweep")
+    subprocess.run(cmd, check=True, cwd=ROOT)
+    raw = json.loads(tmp.read_text())
+    tmp.unlink()
+    peak = max(raw["peak_mlx_memory_mb"], raw["max_rss_mb_without_metal_buffers"]) * 2**20
+    return raw, {"model": None, "engine_config": raw["config"], "seed": None,
+                 "weight_dtype": p.params["dtype"], "pool_dtype": p.params["dtype"],
+                 "memory": memory_block(int(peak))}  # fmt: skip
+
+
+def pt_b2(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
+    engine, model, c = p.params["engine"], S["model"], S["b2"]
+    inproc, bench = _inproc_bench(engine, model)
+    ids = inproc.wikitext_ids(model)
+    bench.run(inproc.prompt_windows(ids[50_000:], inproc.WARMUP), inproc.WARMUP_NEW)
+    out: dict = {"engine": engine, "idle": {}, "under_load": {}, "ragged": {}}
+    if engine == "slipstream":
+        sweep = c["prefill_sweep"]
+    else:
+        sweep = [None]  # mlx-lm has no per-step prefill budget; one row
+    for budget in sweep:
+        key = "default" if budget is None else f"prefill_tokens_{budget}"
+        out["idle"][key] = {}
+        out["under_load"][key] = {}
+        for n in c["lens"]:
+            prompt = ids[100_000 : 100_000 + n]
+            out["idle"][key][str(n)] = ttft_probe(bench, engine, ids, prompt, 0, c, budget)
+            out["under_load"][key][str(n)] = ttft_probe(bench, engine, ids, prompt,
+                                                        c["load_seqs"], c, budget)  # fmt: skip
+    for name, lens in c["ragged"].items():
+        raw = bench.run(inproc.prompt_windows(ids, lens, max(max(lens), inproc.STRIDE)), 4)
+        out["ragged"][name] = {"lens": lens, **inproc.batch_ttft_s(raw["t0"], raw["first"],
+                                                                   len(lens))}  # fmt: skip
+        out["ragged"][name]["mlx_peak_bytes"] = raw["mlx_peak_bytes"]
+    pk = process_peak()
+    return out, {"model": model_meta(model), "engine_config": bench.config or None,
+                 "seed": None, "weight_dtype": bench.weight_dtype(),
+                 "pool_dtype": _pdtype(engine),
+                 "memory": memory_block(pk["max_rss_bytes"], pk["mlx_peak_bytes"])}
+
+
+def ttft_probe(bench, engine: str, ids, prompt, n_bg: int, c: dict, budget) -> dict:
+    """Time to first token of one prompt, on an idle engine or after `n_bg` background
+    requests are all decoding."""
+    import mlx.core as mx
+
+    bg = [ids[20_000 + 300 * k : 20_000 + 300 * k + c["load_prompt"]] for k in range(n_bg)]
+    bg_new = 512
+    if engine == "slipstream":
+        from slipstream.backend_mlx.loader import build_engine
+        from slipstream.core.plan import blocks_for
+        from slipstream.core.scheduler import Request
+
+        lm = bench.lm
+        need = sum(blocks_for(len(b) + bg_new + 1, 16) for b in bg) + blocks_for(len(prompt) + 2,
+                                                                                 16)
+        kw = dict(bench.engine_kw)
+        if budget is not None:
+            kw["prefill_tokens"] = budget
+        eng = build_engine(lm, need + 8, evict="none", **kw)
+        for k, b in enumerate(bg):
+            eng.submit(Request(k + 1, b, bg_new, eos_ids=lm.eos_ids, ignore_eos=True))
+        started: set[int] = set()
+        while len(started) < n_bg:
+            started |= {e.req_id for e in eng.step() if e.token is not None}
+        t0 = time.perf_counter()
+        eng.submit(Request(0, prompt, 2, eos_ids=lm.eos_ids, ignore_eos=True))
+        steps = 0
+        while True:
+            steps += 1
+            if any(e.req_id == 0 and e.token is not None for e in eng.step()):
+                break
+        ttft = time.perf_counter() - t0
+        del eng
+    else:
+        from mlx_lm.generate import BatchGenerator
+
+        gen = BatchGenerator(bench.model, max_tokens=bg_new, **bench.batch_kw)
+        if bg:
+            gen.insert(bg)
+            started = set()
+            while len(started) < n_bg:
+                started |= {r.uid for r in gen.next_generated()}
+        t0 = time.perf_counter()
+        (uid,) = gen.insert([prompt], max_tokens=[2])
+        steps = 0
+        while True:
+            steps += 1
+            if any(r.uid == uid for r in gen.next_generated()):
+                break
+        ttft = time.perf_counter() - t0
+        gen.close()
+        del gen
+    mx.clear_cache()
+    return {"prompt_tokens": len(prompt), "background": n_bg, "ttft_s": ttft, "steps": steps}
+
+
+POINT_FUNCS = {
+    "fake": pt_fake, "tune": pt_tune, "b1": pt_b1, "b2": pt_b2, "b7": pt_b7, "b7m": pt_b7m,
+}  # fmt: skip
+
+
+def point_func(p: Point):
+    if p.bench == "b3":
+        return {"search": pt_b3_search, "confirm": pt_b3_confirm,
+                "verdict": pt_b3_verdict}[p.pid.split("-")[0]]  # fmt: skip
+    if p.bench == "b3i":
+        return {"search": pt_b3i_search, "memory": pt_b3i_memory,
+                "verdict": pt_b3i_verdict}[p.pid.split("-")[0]]  # fmt: skip
+    return POINT_FUNCS[p.bench]
+
+
+def execute_point(p: Point, store: Store, size: str, quiet: dict | None) -> None:
+    env_start = benv.snapshot()
+    result, meta = point_func(p)(p, store, SIZES[size])
+    store.write(p, point_doc(p, size, quiet, env_start, result, meta))
+
+
+# orchestration
+def select(args) -> list[str]:
+    if args.only:
+        names = [b.strip() for b in args.only.split(",") if b.strip()]
+        bad = [b for b in names if b not in BENCHES + HIDDEN]
+        if bad:
+            raise SystemExit(f"unknown benchmark(s) {bad}; known: {', '.join(BENCHES)}")
+        return [b for b in BENCHES + HIDDEN if b in names]
+    if args.pass_:
+        return list(PASSES[args.pass_])
+    return list(BENCHES)
+
+
+def run(args, size: str) -> int:
+    store = Store(args.out, size)
+    benches = select(args)
+    store.record_plan(benches)
+    failed, ran, skipped = [], 0, 0
+    for b in benches:
+        for p in plan(b, size):
+            if args.resume and store.done(p):
+                skipped += 1
+                print(f"skip {p.name} (done)", flush=True)
+                continue
+            quiet = quiet_gate() if args.quiet else None
+            t = time.perf_counter()
+            print(f"run  {p.name}", flush=True)
+            if p.child:
+                cmd = [sys.executable, __file__, "--point", p.name, "--size", size,
+                       "--out", str(args.out)]  # fmt: skip
+                if quiet:
+                    cmd += ["--quiet-gate", json.dumps(quiet)]
+                rc = subprocess.run(cmd, cwd=ROOT).returncode
+                if rc != 0 or not store.done(p):
+                    failed.append(p.name)
+            else:
+                try:
+                    execute_point(p, store, size, quiet)
+                except Exception as e:  # noqa: BLE001
+                    print(f"fail {p.name}: {type(e).__name__}: {e}", flush=True)
+                    failed.append(p.name)
+            ran += 1
+            print(f"done {p.name} in {time.perf_counter() - t:.1f} s"
+                  + (" (FAILED)" if p.name in failed else ""), flush=True)  # fmt: skip
+    print(f"run {size}: {ran} points run, {skipped} skipped, {len(failed)} failed"
+          + (f": {failed}" if failed else ""))  # fmt: skip
+    status(args.out, [size], benches)
+    return 1 if failed else 0
+
+
+def status(out: Path, sizes: list[str] | None, benches: list[str] | None) -> bool:
+    """Print per-benchmark progress against the recorded plans; True when complete."""
+    out = Path(out)
+    sizes = sizes or [s for s in SIZES if (out / s / "plan.json").is_file()]
+    if not sizes:
+        print(f"no plan under {out}: nothing has been run there")
+        print("incomplete")
+        return False
+    missing, invalid, total, top = [], [], 0, 0
+    for size in sizes:
+        store = Store(out, size)
+        if not store.plan_file().is_file():
+            print(f"{size}: no plan")
+            missing.append(f"{size}: no plan")
+            continue
+        recorded = json.loads(store.plan_file().read_text())["benches"]
+        for b, pids in recorded.items():
+            if benches and b not in benches:
+                continue
+            have = 0
+            for pid in pids:
+                total += 1
+                doc = store.read(Point(b, pid))
+                if doc is None:
+                    missing.append(f"{size}/{b}/{pid}")
+                    continue
+                have += 1
+                gaps = [k for k in REQUIRED_KEYS if k not in doc]
+                envb = doc.get("environment") or {}
+                if gaps or not envb.get("static") or not envb.get("start"):
+                    invalid.append(f"{size}/{b}/{pid}: missing {gaps or 'environment'}")
+                mb = (doc.get("memory") or {}).get("max_process_bytes") or 0
+                top = max(top, mb)
+            print(f"{size} {b:5s} {have}/{len(pids)}")
+    if top:
+        print(f"largest process peak over finished points: {top / 2**30:.2f} GiB "
+              f"(limit {MEMORY_LIMIT_BYTES / 2**30:.0f} GiB)")
+    for m in missing:
+        print(f"missing {m}")
+    for m in invalid:
+        print(f"invalid {m}")
+    ok = not missing and not invalid and total > 0
+    print("complete" if ok else f"incomplete: {len(missing)} missing, {len(invalid)} invalid "
+          f"of {total}")  # fmt: skip
+    return ok
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="slipstream benchmark runner")
+    size = ap.add_mutually_exclusive_group()
+    size.add_argument("--smoke", action="store_true", help="small shapes, under 3 GB")
+    size.add_argument("--full", action="store_true", help="the sizes of SPEC section 7")
+    ap.add_argument("--only", default=None, help="comma list of: " + ",".join(BENCHES))
+    ap.add_argument("--pass", dest="pass_", choices=list(PASSES), default=None)
+    ap.add_argument("--quiet", action="store_true", help="wait for load <= 1.0 before points")
+    ap.add_argument("--resume", action="store_true", help="skip points already written")
+    ap.add_argument("--status", action="store_true", help="report progress and exit")
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--point", default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--size", default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--quiet-gate", default=None, help=argparse.SUPPRESS)
+    args = ap.parse_args(argv)
+    chosen = "smoke" if args.smoke else "full" if args.full else None
+    if args.point:
+        bench, pid = args.point.split("/", 1)
+        size_name = args.size or chosen or "smoke"
+        p = next(q for q in plan(bench, size_name) if q.pid == pid)
+        quiet = json.loads(args.quiet_gate) if args.quiet_gate else None
+        execute_point(p, Store(args.out, size_name), size_name, quiet)
+        return 0
+    if args.status:
+        benches = select(args) if (args.only or args.pass_) else None
+        return 0 if status(args.out, [chosen] if chosen else None, benches) else 1
+    if chosen is None:
+        raise SystemExit("choose --smoke or --full (or --status)")
+    return run(args, chosen)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
