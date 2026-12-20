@@ -1,0 +1,49 @@
+{
+ "size": "smoke",
+ "benches": {
+  "tune": [
+   "slipstream",
+   "mlx_lm.server",
+   "llama-server"
+  ],
+  "b1": [
+   "slipstream-kernel-uniform-rep0",
+   "slipstream-kernel-mixed-rep0",
+   "slipstream-gather-uniform-rep0",
+   "slipstream-gather-mixed-rep0",
+   "mlx_lm-uniform-rep0",
+   "mlx_lm-mixed-rep0",
+   "llama-server-uniform-rep0",
+   "llama-server-mixed-rep0"
+  ],
+  "b2": [
+   "slipstream-rep0",
+   "mlx_lm-rep0"
+  ],
+  "b3": [
+   "search-slipstream-tuned",
+   "search-mlx_lm.server-tuned",
+   "search-llama-server-tuned",
+   "confirm-slipstream-tuned-rep0",
+   "confirm-mlx_lm.server-tuned-rep0",
+   "confirm-llama-server-tuned-rep0",
+   "verdict"
+  ],
+  "b3i": [
+   "search-slipstream",
+   "search-mlx_lm",
+   "memory-slipstream",
+   "memory-mlx_lm",
+   "verdict"
+  ],
+  "b7": [
+   "float16",
+   "bfloat16"
+  ],
+  "b7m": [
+   "slipstream-kernel-rep0",
+   "slipstream-gather-rep0",
+   "mlx_lm-rep0"
+  ]
+ }
+}

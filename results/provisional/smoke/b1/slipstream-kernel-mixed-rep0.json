@@ -1,0 +1,166 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b1",
+ "point": "slipstream-kernel-mixed-rep0",
+ "size": "smoke",
+ "params": {
+  "engine": "slipstream-kernel",
+  "variant": "mixed",
+  "rep": 0
+ },
+ "provisional": true,
+ "quiet_gate": null,
+ "date": "2026-12-19",
+ "command": "uv run python bench/run.py --point b1/slipstream-kernel-mixed-rep0 --size smoke --out results/provisional --fresh",
+ "environment": {
+  "static": {
+   "git_sha": "899c855",
+   "git_dirty": true,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797732828.575,
+   "loadavg": [
+    12.21,
+    11.46,
+    11.34
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2314.75,
+    "free_mb": 757.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 43465365,
+    "pageouts": 3186923,
+    "swapins": 1847980,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797732835.351,
+   "loadavg": [
+    13.47,
+    11.74,
+    11.44
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2314.75,
+    "free_mb": 757.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 43493868,
+    "pageouts": 3186958,
+    "swapins": 1848004,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "block_size": 16,
+  "max_seqs": 32,
+  "prefill_tokens_per_step": 256,
+  "prefill_tokens_idle": 1024,
+  "max_prefill_segments": 4,
+  "evict": "none",
+  "attn_mode": "kernel",
+  "kernel_max_q": 2,
+  "pool_dtype": "bfloat16",
+  "pool": "sized per shape: batch blocks plus the 2% watermark",
+  "cache_mb": 512
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 2016296960,
+  "point_process_footprint_peak_bytes": 1985579744,
+  "limit_bytes": 3221225472,
+  "under_limit": true
+ },
+ "result": {
+  "engine": "slipstream-kernel",
+  "variant": "mixed",
+  "new_tokens": 16,
+  "batches": {
+   "1": {
+    "lens": [
+     512
+    ],
+    "output_tokens": 16,
+    "wall_s": 0.6935272080008872,
+    "output_tokens_per_s": 23.07047195180774,
+    "decode": {
+     "median_ms": 23.72470800037263,
+     "min_ms": 22.71670899790479,
+     "steps": 11
+    },
+    "full_length": true,
+    "held_kv_bytes_peak": 60555264,
+    "mlx_peak_bytes": 1511679528
+   },
+   "4": {
+    "lens": [
+     512,
+     128,
+     128,
+     128
+    ],
+    "output_tokens": 64,
+    "wall_s": 1.8854516669962322,
+    "output_tokens_per_s": 33.94412125236828,
+    "decode": {
+     "median_ms": 66.28458300110651,
+     "min_ms": 65.09087499580346,
+     "steps": 11
+    },
+    "full_length": true,
+    "held_kv_bytes_peak": 110100480,
+    "mlx_peak_bytes": 1541205508
+   }
+  },
+  "warmup": {
+   "lens": [
+    128,
+    128
+   ],
+   "new_tokens": 16
+  }
+ },
+ "complete": true
+}

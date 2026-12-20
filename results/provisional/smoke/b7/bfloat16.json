@@ -1,0 +1,353 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b7",
+ "point": "bfloat16",
+ "size": "smoke",
+ "params": {
+  "dtype": "bfloat16"
+ },
+ "provisional": true,
+ "quiet_gate": null,
+ "date": "2026-12-19",
+ "command": "uv run python bench/run.py --smoke --only tune,b1,b2,b3,b3i,b7,b7m --out results/provisional",
+ "environment": {
+  "static": {
+   "git_sha": "899c855",
+   "git_dirty": true,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797733195.841,
+   "loadavg": [
+    14.77,
+    12.85,
+    11.99
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2258.75,
+    "free_mb": 813.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 45037457,
+    "pageouts": 3188946,
+    "swapins": 1851193,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797733198.58,
+   "loadavg": [
+    14.77,
+    12.85,
+    11.99
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2258.75,
+    "free_mb": 813.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 45038101,
+    "pageouts": 3188956,
+    "swapins": 1851193,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": null,
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "query_heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "hidden": 1024,
+  "block_size": 16,
+  "span": 4,
+  "max_layers": 8,
+  "dense_budget_mb": 1024,
+  "steps": 10,
+  "warmup": 2,
+  "interleaved": true,
+  "pool_dtype": "same as the weight dtype",
+  "attention_only": "per round: variant step time minus noattn step time"
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 2282120806,
+  "point_process_footprint_peak_bytes": 25756344,
+  "limit_bytes": 3221225472,
+  "under_limit": true
+ },
+ "result": {
+  "schema": "slipstream.bench.paged_attn/v1",
+  "provisional": true,
+  "date": "2026-12-19",
+  "git_sha": "899c855",
+  "git_dirty": true,
+  "mlx_version": "0.32.5",
+  "chip": "Apple M2",
+  "os": "macOS-26.5.1-arm64-arm-64bit",
+  "loadavg_start": [
+   14.77,
+   12.85,
+   11.99
+  ],
+  "loadavg_end": [
+   14.77,
+   12.85,
+   11.99
+  ],
+  "config": {
+   "query_heads": 16,
+   "kv_heads": 8,
+   "head_dim": 128,
+   "hidden": 1024,
+   "block_size": 16,
+   "span": 4,
+   "max_layers": 8,
+   "dense_budget_mb": 1024,
+   "steps": 10,
+   "warmup": 2,
+   "interleaved": true,
+   "pool_dtype": "same as the weight dtype",
+   "attention_only": "per round: variant step time minus noattn step time"
+  },
+  "decode": [
+   {
+    "name": "B1 T1024",
+    "dtype": "bfloat16",
+    "qn": 1,
+    "batch": 1,
+    "lens": [
+     1024
+    ],
+    "context_tokens": 1024,
+    "layers": 8,
+    "steps": 10,
+    "warmup": 2,
+    "variants": {
+     "noattn": {
+      "step": {
+       "median_ms": 1.869,
+       "q25_ms": 1.6949,
+       "q75_ms": 2.399,
+       "iqr_ms": 0.7041,
+       "per_layer_median_us": 233.6
+      }
+     },
+     "dense": {
+      "step": {
+       "median_ms": 3.6896,
+       "q25_ms": 3.2439,
+       "q75_ms": 3.9967,
+       "iqr_ms": 0.7528,
+       "per_layer_median_us": 461.2
+      },
+      "attention_only": {
+       "median_ms": 1.7523,
+       "q25_ms": 1.4019,
+       "q75_ms": 1.9049,
+       "iqr_ms": 0.503,
+       "per_layer_median_us": 219.0
+      }
+     },
+     "gather": {
+      "step": {
+       "median_ms": 8.3779,
+       "q25_ms": 6.4663,
+       "q75_ms": 9.4767,
+       "iqr_ms": 3.0104,
+       "per_layer_median_us": 1047.2
+      },
+      "attention_only": {
+       "median_ms": 6.2752,
+       "q25_ms": 4.6848,
+       "q75_ms": 7.7275,
+       "iqr_ms": 3.0426,
+       "per_layer_median_us": 784.4
+      }
+     },
+     "kernel": {
+      "step": {
+       "median_ms": 5.6102,
+       "q25_ms": 5.0059,
+       "q75_ms": 6.4303,
+       "iqr_ms": 1.4244,
+       "per_layer_median_us": 701.3
+      },
+      "attention_only": {
+       "median_ms": 3.2482,
+       "q25_ms": 2.8189,
+       "q75_ms": 4.8071,
+       "iqr_ms": 1.9882,
+       "per_layer_median_us": 406.0
+      }
+     },
+     "hybrid": {
+      "step": {
+       "median_ms": 5.33,
+       "q25_ms": 4.6529,
+       "q75_ms": 6.0547,
+       "iqr_ms": 1.4017,
+       "per_layer_median_us": 666.2
+      },
+      "attention_only": {
+       "median_ms": 3.0892,
+       "q25_ms": 2.8054,
+       "q75_ms": 4.0139,
+       "iqr_ms": 1.2085,
+       "per_layer_median_us": 386.1
+      }
+     }
+    },
+    "attention_only_ratio_of_medians": {
+     "gather_over_dense": 3.581,
+     "kernel_over_dense": 1.854,
+     "hybrid_over_dense": 1.763
+    },
+    "first_step_max_abs_diff_vs_dense": {
+     "gather": 0.0,
+     "kernel": 0.0156,
+     "hybrid": 0.0156
+    },
+    "peak_mlx_memory_mb": 328.5
+   },
+   {
+    "name": "B8 1x4096+7x256",
+    "dtype": "bfloat16",
+    "qn": 1,
+    "batch": 8,
+    "lens": [
+     4096,
+     256
+    ],
+    "context_tokens": 5888,
+    "layers": 8,
+    "steps": 10,
+    "warmup": 2,
+    "variants": {
+     "noattn": {
+      "step": {
+       "median_ms": 2.9719,
+       "q25_ms": 2.9305,
+       "q75_ms": 3.1254,
+       "iqr_ms": 0.1949,
+       "per_layer_median_us": 371.5
+      }
+     },
+     "dense": {
+      "step": {
+       "median_ms": 15.8707,
+       "q25_ms": 15.3542,
+       "q75_ms": 17.7786,
+       "iqr_ms": 2.4244,
+       "per_layer_median_us": 1983.8
+      },
+      "attention_only": {
+       "median_ms": 13.0035,
+       "q25_ms": 12.3776,
+       "q75_ms": 13.4691,
+       "iqr_ms": 1.0915,
+       "per_layer_median_us": 1625.4
+      }
+     },
+     "gather": {
+      "step": {
+       "median_ms": 32.6219,
+       "q25_ms": 31.7024,
+       "q75_ms": 34.1442,
+       "iqr_ms": 2.4418,
+       "per_layer_median_us": 4077.7
+      },
+      "attention_only": {
+       "median_ms": 29.7048,
+       "q25_ms": 28.3021,
+       "q75_ms": 30.7572,
+       "iqr_ms": 2.455,
+       "per_layer_median_us": 3713.1
+      }
+     },
+     "kernel": {
+      "step": {
+       "median_ms": 13.2804,
+       "q25_ms": 13.0282,
+       "q75_ms": 13.8319,
+       "iqr_ms": 0.8036,
+       "per_layer_median_us": 1660.0
+      },
+      "attention_only": {
+       "median_ms": 10.2559,
+       "q25_ms": 10.021,
+       "q75_ms": 10.3981,
+       "iqr_ms": 0.377,
+       "per_layer_median_us": 1282.0
+      }
+     },
+     "hybrid": {
+      "step": {
+       "median_ms": 12.5608,
+       "q25_ms": 12.2057,
+       "q75_ms": 14.2591,
+       "iqr_ms": 2.0534,
+       "per_layer_median_us": 1570.1
+      },
+      "attention_only": {
+       "median_ms": 9.592,
+       "q25_ms": 9.1941,
+       "q75_ms": 11.4223,
+       "iqr_ms": 2.2282,
+       "per_layer_median_us": 1199.0
+      }
+     }
+    },
+    "attention_only_ratio_of_medians": {
+     "gather_over_dense": 2.284,
+     "kernel_over_dense": 0.789,
+     "hybrid_over_dense": 0.738
+    },
+    "first_step_max_abs_diff_vs_dense": {
+     "gather": 0.0,
+     "kernel": 0.0312,
+     "hybrid": 0.0312
+    },
+    "peak_mlx_memory_mb": 2176.4
+   }
+  ],
+  "qn_sweep": [],
+  "kernel_max_q": {},
+  "peak_mlx_memory_mb": 2176.4,
+  "max_rss_mb_without_metal_buffers": 67.7
+ },
+ "complete": true
+}

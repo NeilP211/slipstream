@@ -1,0 +1,165 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b1",
+ "point": "llama-server-mixed-rep0",
+ "size": "smoke",
+ "params": {
+  "engine": "llama-server",
+  "variant": "mixed",
+  "rep": 0
+ },
+ "provisional": true,
+ "quiet_gate": null,
+ "date": "2026-12-19",
+ "command": "uv run python bench/run.py --point b1/llama-server-mixed-rep0 --size smoke --out results/provisional --fresh",
+ "environment": {
+  "static": {
+   "git_sha": "899c855",
+   "git_dirty": true,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797732878.156,
+   "loadavg": [
+    12.66,
+    11.89,
+    11.52
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2314.75,
+    "free_mb": 757.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 43691134,
+    "pageouts": 3187221,
+    "swapins": 1848115,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797732885.261,
+   "loadavg": [
+    11.97,
+    11.76,
+    11.47
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2314.75,
+    "free_mb": 757.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 43710011,
+    "pageouts": 3187224,
+    "swapins": 1848115,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "f16 (GGUF converted from the bf16 snapshot)",
+ "pool_dtype": "f16 (llama.cpp default KV type)",
+ "engine_config": {
+  "np": 4,
+  "ctx": 8192,
+  "kv_unified": true
+ },
+ "seed": null,
+ "memory": {
+  "footprint": {
+   "method": "proc_pid_rusage ri_phys_footprint",
+   "hz": 5.0,
+   "duration_s": 2.804,
+   "peak_bytes": 1099713128,
+   "last_bytes": 1099647592,
+   "marks": {
+    "loaded": 1028917792
+   },
+   "base": "loaded",
+   "peak_delta_bytes": 70795336
+  },
+  "rss_peak_bytes": 2698231808,
+  "max_process_bytes": 2698231808,
+  "point_process_footprint_peak_bytes": 271779448,
+  "limit_bytes": 3221225472,
+  "under_limit": true
+ },
+ "result": {
+  "engine": "llama-server",
+  "variant": "mixed",
+  "new_tokens": 16,
+  "batches": {
+   "1": {
+    "lens": [
+     512
+    ],
+    "prompt_tokens": [
+     512
+    ],
+    "output_tokens": 16,
+    "wall_s": 0.4968073749987525,
+    "output_tokens_per_s": 32.20564106972079,
+    "median_token_gap_ms": 17.056208998837974,
+    "full_length": true,
+    "errors": []
+   },
+   "4": {
+    "lens": [
+     512,
+     128,
+     128,
+     128
+    ],
+    "prompt_tokens": [
+     512,
+     128,
+     128,
+     128
+    ],
+    "output_tokens": 64,
+    "wall_s": 1.184388041998318,
+    "output_tokens_per_s": 54.036344281235905,
+    "median_token_gap_ms": 31.850250001298264,
+    "full_length": true,
+    "errors": []
+   }
+  },
+  "client": "closed loop over HTTP, B concurrent requests",
+  "step_time": "median gap between streamed tokens (no engine step stamps)"
+ },
+ "complete": true
+}

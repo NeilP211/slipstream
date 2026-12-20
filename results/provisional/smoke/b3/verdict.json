@@ -1,0 +1,299 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b3",
+ "point": "verdict",
+ "size": "smoke",
+ "params": {},
+ "provisional": true,
+ "quiet_gate": null,
+ "date": "2026-12-19",
+ "command": "uv run python bench/run.py --smoke --only tune,b1,b2,b3,b3i,b7,b7m --out results/provisional",
+ "environment": {
+  "static": {
+   "git_sha": "899c855",
+   "git_dirty": true,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797733082.042,
+   "loadavg": [
+    9.77,
+    11.56,
+    11.47
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2282.75,
+    "free_mb": 789.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 44609400,
+    "pageouts": 3188495,
+    "swapins": 1850070,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797733082.12,
+   "loadavg": [
+    9.77,
+    11.56,
+    11.47
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2282.75,
+    "free_mb": 789.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 44609429,
+    "pageouts": 3188495,
+    "swapins": 1850070,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": null,
+ "weight_dtype": null,
+ "pool_dtype": null,
+ "engine_config": {
+  "configs": [
+   "slipstream-tuned",
+   "mlx_lm.server-tuned",
+   "llama-server-tuned"
+  ]
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 24560288,
+  "point_process_footprint_peak_bytes": 24560288,
+  "limit_bytes": 3221225472,
+  "under_limit": true
+ },
+ "result": {
+  "sustained": {
+   "slipstream-tuned": {
+    "1.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 4.0,
+     "r_fail": null,
+     "confirmed": true,
+     "confirm_pass_rate_passed": true,
+     "confirm_fail_rate_failed": null,
+     "confirm": {
+      "r_pass": {
+       "reps": 1,
+       "need_alone": 1,
+       "pooled": {
+        "requests": 10,
+        "failures": 0,
+        "p99_ttft_s": 0.5267100000055507,
+        "mean_tpot_s": 0.07694202754880462,
+        "pass": {
+         "1.0": true,
+         "2.0": true,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": true,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": true,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "r_fail": null
+     }
+    },
+    "4.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "mlx_lm.server-tuned": {
+    "1.0": {
+     "r_pass": 1.0,
+     "r_fail": 1.414,
+     "width": 0.4139999999999999,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 4.0,
+     "r_fail": null,
+     "confirmed": true,
+     "confirm_pass_rate_passed": true,
+     "confirm_fail_rate_failed": null,
+     "confirm": {
+      "r_pass": {
+       "reps": 1,
+       "need_alone": 1,
+       "pooled": {
+        "requests": 10,
+        "failures": 0,
+        "p99_ttft_s": 1.359618208000029,
+        "mean_tpot_s": 0.076762031332175,
+        "pass": {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "r_fail": null
+     }
+    },
+    "4.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "llama-server-tuned": {
+    "1.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 4.0,
+     "r_fail": null,
+     "confirmed": true,
+     "confirm_pass_rate_passed": true,
+     "confirm_fail_rate_failed": null,
+     "confirm": {
+      "r_pass": {
+       "reps": 1,
+       "need_alone": 1,
+       "pooled": {
+        "requests": 10,
+        "failures": 0,
+        "p99_ttft_s": 0.861744333000388,
+        "mean_tpot_s": 0.03674885650538308,
+        "pass": {
+         "1.0": true,
+         "2.0": true,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": true,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": true,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "r_fail": null
+     }
+    },
+    "4.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   }
+  },
+  "ratios": {
+   "slipstream-tuned / mlx_lm.server-tuned": {
+    "1.0": [
+     2.828854314002829,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-tuned / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   }
+  }
+ },
+ "complete": true
+}

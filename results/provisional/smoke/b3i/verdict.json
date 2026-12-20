@@ -1,0 +1,200 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b3i",
+ "point": "verdict",
+ "size": "smoke",
+ "params": {},
+ "provisional": true,
+ "quiet_gate": null,
+ "date": "2026-12-19",
+ "command": "uv run python bench/run.py --smoke --only tune,b1,b2,b3,b3i,b7,b7m --out results/provisional",
+ "environment": {
+  "static": {
+   "git_sha": "899c855",
+   "git_dirty": true,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797733192.229,
+   "loadavg": [
+    14.92,
+    12.84,
+    11.98
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2258.75,
+    "free_mb": 813.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 45034414,
+    "pageouts": 3188933,
+    "swapins": 1851189,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797733192.372,
+   "loadavg": [
+    14.92,
+    12.84,
+    11.98
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2258.75,
+    "free_mb": 813.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 45034594,
+    "pageouts": 3188933,
+    "swapins": 1851189,
+    "swapouts": 2773108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": null,
+ "weight_dtype": null,
+ "pool_dtype": null,
+ "engine_config": {
+  "engines": [
+   "slipstream",
+   "mlx_lm"
+  ]
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 25363128,
+  "point_process_footprint_peak_bytes": 25363128,
+  "limit_bytes": 3221225472,
+  "under_limit": true
+ },
+ "result": {
+  "brackets": {
+   "slipstream": {
+    "1.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null
+    },
+    "2.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null
+    },
+    "4.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null
+    }
+   },
+   "mlx_lm": {
+    "1.0": {
+     "r_pass": 1.0,
+     "r_fail": 1.414,
+     "width": 0.4139999999999999
+    },
+    "2.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null
+    },
+    "4.0": {
+     "r_pass": 4.0,
+     "r_fail": null,
+     "width": null
+    }
+   }
+  },
+  "ratio_slipstream_over_mlx_lm": {
+   "1.0": [
+    2.828854314002829,
+    null
+   ],
+   "2.0": [
+    null,
+    null
+   ],
+   "4.0": [
+    null,
+    null
+   ]
+  },
+  "memory": {
+   "slipstream": {
+    "needed_bytes": 218710016,
+    "held_bytes": 231211008,
+    "footprint_delta_bytes": 456376272,
+    "footprint_loaded_bytes": 1779157608,
+    "footprint_before_run_bytes": 2301823520,
+    "footprint_run_peak_bytes": 2235533880,
+    "footprint_process_peak_bytes": 2874198512,
+    "method": "proc_pid_rusage ri_phys_footprint at 5 Hz plus marks; delta = peak during the reported run minus the footprint after model load (slipstream: the right-sized run, not the generous one)",
+    "prefix_cache": "off (slipstream evict none; mlx-lm BatchGenerator has none)"
+   },
+   "mlx_lm": {
+    "needed_bytes": 218136576,
+    "held_bytes": 360579072,
+    "footprint_delta_bytes": 1103085664,
+    "footprint_loaded_bytes": 1319750152,
+    "footprint_before_run_bytes": 1319750152,
+    "footprint_run_peak_bytes": 2422835816,
+    "footprint_process_peak_bytes": 2422835816,
+    "method": "proc_pid_rusage ri_phys_footprint at 5 Hz plus marks; delta = peak during the reported run minus the footprint after model load (slipstream: the right-sized run, not the generous one)",
+    "prefix_cache": "off (slipstream evict none; mlx-lm BatchGenerator has none)"
+   }
+  },
+  "footprint_ratio_mlx_lm_over_slipstream": 2.4170530583588272,
+  "http_ratio": {
+   "slipstream-tuned / mlx_lm.server-tuned": {
+    "1.0": [
+     2.828854314002829,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   }
+  },
+  "overlap": {
+   "1.0": null,
+   "2.0": null,
+   "4.0": null
+  }
+ },
+ "complete": true
+}
