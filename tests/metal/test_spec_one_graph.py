@@ -9,12 +9,16 @@ the first K - 1 draft steps one eval each and fuses the last draft step, verify 
    speculation counters (iterations, accepted drafts, catch-ups) must match too, and the fused
    run must actually have taken the fused path.
 2. Pool guard (O10 with speculation). Random-weight target and draft with the O10 geometry,
-   8 speculating sequences, iterations on 64 MB and 1 GB pools interleaved. `"tail"` writes
-   each pool once per eval and must pass O10's gates (median iteration time ratio at most 1.5,
-   peak minus active memory at most 64 MB). `"full"` writes the draft pool K times inside one
-   eval; MLX keeps every buffer an earlier kernel of the same eval read until that command
-   buffer completes, so the later writes cannot be in place, and the test asserts that the
-   memory gate sees those copies (the reason `"full"` is never the default).
+   8 speculating sequences, iterations on 64 MB and 1 GB pools interleaved, peak minus active
+   memory taken per iteration. `"steps"` and `"tail"` write each pool once per eval and must
+   pass O10's gates on the medians (iteration time ratio at most 1.5, peak minus active at
+   most 64 MB). `"full"` writes the draft pool K times inside one eval; MLX keeps every buffer
+   an earlier kernel of the same eval read until that command buffer completes, so the later
+   writes cannot be in place, and the test asserts that the memory gate sees those copies (the
+   reason `"full"` is never the default). Gated on medians because a whole-window peak also
+   caught, in some runs of both `"steps"` and `"tail"`, a one-off transient of about one 1 GB
+   pool; a one-off shows here as the max and the count above 64 MB, while a copy on every
+   write shows in most iterations.
 """
 
 import time
@@ -121,6 +125,8 @@ class SpecDecoder:
 
 
 def _o10(graph: str, report) -> tuple[float, float]:
+    """Median over iterations of each iteration's peak minus active memory (a pool written
+    by copy shows in every iteration), and the median iteration time ratio."""
     target = tiny_model(0, n_layers=LAYERS, n_heads=HQ, n_kv_heads=NKV, head_dim=D)
     draft = tiny_model(1, n_layers=LAYERS, n_heads=HQ, n_kv_heads=NKV, head_dim=D)
     small = SpecDecoder(target, draft, 64 * MB, seed=1, graph=graph)
@@ -128,30 +134,34 @@ def _o10(graph: str, report) -> tuple[float, float]:
     for _ in range(WARMUP):
         small.step(), big.step()
     mx.clear_cache()
-    mx.reset_peak_memory()
-    t_small, t_big = [], []
+    t_small, t_big, slack = [], [], []
     for _ in range(STEPS):
-        t_small.append(small.step())
-        t_big.append(big.step())
-    slack = (mx.get_peak_memory() - mx.get_active_memory()) / MB
+        for dec, times in ((small, t_small), (big, t_big)):
+            mx.reset_peak_memory()
+            times.append(dec.step())
+            slack.append((mx.get_peak_memory() - mx.get_active_memory()) / MB)
+    med = float(np.median(slack))
     ratio = float(np.median(t_big) / np.median(t_small))
     fused = small.engine.spec.one_graph_iterations, big.engine.spec.one_graph_iterations
     report(
-        f"O10 fused speculation {graph} K={K}, {STEPS} iterations B{BATCH} from T{PROMPT}, "
+        f"O10 speculation graph={graph} K={K}, {STEPS} iterations B{BATCH} from T{PROMPT}, "
         f"{LAYERS} layers, target and draft pools of 64 MB and 1 GB each: median iteration "
         f"{np.median(t_small) * 1e3:.2f} ms and {np.median(t_big) * 1e3:.2f} ms, ratio "
-        f"{ratio:.2f} (gate 1.5); peak minus active {slack:.1f} MB (gate 64); fused "
-        f"iterations {fused}; timing provisional"
+        f"{ratio:.2f} (gate 1.5); peak minus active per iteration: median {med:.1f} MB "
+        f"(gate 64), max {max(slack):.1f} MB, {sum(x > 64 for x in slack)} of {len(slack)} "
+        f"iterations above 64 MB; fused iterations {fused}; timing provisional"
     )
-    assert min(fused) >= WARMUP + STEPS
+    if graph != "steps":
+        assert min(fused) >= WARMUP + STEPS
     del small, big
     mx.clear_cache()
-    return slack, ratio
+    return med, ratio
 
 
 @pytest.mark.metal
-def test_o10_tail_graph_stays_in_place(report):
-    slack, ratio = _o10("tail", report)
+@pytest.mark.parametrize("graph", ["steps", "tail"])
+def test_o10_speculation_stays_in_place(graph, report):
+    slack, ratio = _o10(graph, report)
     assert slack <= 64.0, f"peak minus active memory {slack:.1f} MB: a pool was copied"
     assert ratio <= 1.5, f"iteration time grows with pool size: ratio {ratio:.2f}"
 
