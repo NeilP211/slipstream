@@ -221,11 +221,12 @@ def prompts_sha(prompts: dict[str, list[list[int]]]) -> str:
 
 
 class SlipstreamBench:
-    def __init__(self, model: str, cache_mb: int):
+    def __init__(self, model: str, cache_mb: int, **engine_kw):
         from slipstream.backend_mlx.loader import load_model
 
         self.lm = load_model(model)
         self.cache_mb = cache_mb
+        self.engine_kw = engine_kw  # build_engine options, for example attn_mode="gather"
         self.config: dict = {}
 
     def weight_dtype(self) -> str:
@@ -240,7 +241,7 @@ class SlipstreamBench:
         lens = [len(p) for p in prompts]
         nblocks = pool_blocks(lens, new_tokens, BLOCK_SIZE)
         eng = build_engine(self.lm, nblocks, block_size=BLOCK_SIZE, evict="none",
-                           cache_mb=self.cache_mb)  # fmt: skip
+                           cache_mb=self.cache_mb, **self.engine_kw)  # fmt: skip
         sc, rn = eng.scheduler.cfg, eng.runner
         self.config = {
             "block_size": sc.block_size, "max_seqs": sc.max_seqs,
@@ -288,7 +289,7 @@ class SlipstreamBench:
 
 
 class MlxLmBench:
-    def __init__(self, model: str, cache_mb: int):
+    def __init__(self, model: str, cache_mb: int, **batch_kw):
         import mlx.core as mx
         from baselines import mlx_lm_inproc
 
@@ -296,6 +297,7 @@ class MlxLmBench:
         self.mod = mlx_lm_inproc
         self.model = mlx_lm_inproc.load(model)
         self.cache_mb = cache_mb
+        self.batch_kw = batch_kw  # BatchGenerator options, for example prefill_batch_size=1
         self.config: dict = {}
 
     def weight_dtype(self) -> str:
@@ -304,7 +306,7 @@ class MlxLmBench:
     def run(self, prompts: list[list[int]], new_tokens: int) -> dict:
         import mlx.core as mx
 
-        raw = self.mod.run_shape(self.model, prompts, new_tokens)
+        raw = self.mod.run_shape(self.model, prompts, new_tokens, **self.batch_kw)
         self.config = {**raw.pop("config"), "cache_mb": self.cache_mb}
         mx.clear_cache()
         return raw
