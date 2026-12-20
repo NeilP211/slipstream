@@ -55,11 +55,17 @@ class Segment:
         return [slot_of(self.table, t, block_size) for t in range(self.pos, self.end)]
 
 
+PENDING = -1  # input token of a lookahead row: the token the previous step samples for its seq
+
+
 @dataclass(frozen=True, slots=True)
 class StepPlan:
     space: Literal["target", "draft"]
     segments: tuple[Segment, ...]
     copies: tuple[Copy, ...] = ()
+    # Lookahead: every segment is one decode row whose input token is `PENDING`, to be taken
+    # from the previous step's sampled token for the same sequence (`Runner.launch`).
+    follows: bool = False
 
     @property
     def rows(self) -> int:

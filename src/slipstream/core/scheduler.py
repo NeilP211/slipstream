@@ -49,6 +49,7 @@ from dataclasses import dataclass, field, replace
 from slipstream.core import rng
 from slipstream.core.blocks import BlockAllocator, SeqState
 from slipstream.core.plan import (
+    PENDING,
     Copy,
     Segment,
     SpecPlan,
@@ -283,6 +284,49 @@ class Scheduler:
             StepPlan("target", prefill, tuple(tcopies)),
             StepPlan("draft", mirror, tuple(dcopies)),
         )
+
+    def plan_ahead(self, prev: StepPlan) -> StepPlan | None:
+        """Plan the step after `prev` before `prev` is committed (lookahead decode), or None if
+        that could change what the scheduler would do. Allowed only when `prev` is one decode
+        row for every running sequence and nothing else can happen at the next plan: no
+        waiting request (admission), no pending cancel, no teacher forcing, no sequence whose
+        `prev` row is its last token, no block copy, and every next row's block available
+        without preemption. Each row's input token is `PENDING`; the runner takes it from
+        `prev`'s sampled token. A sequence that stops at an EOS sampled in `prev` still has its
+        row in this plan: the row writes a slot of the sequence's own private tail, and commit
+        drops it."""
+        if self.k or self.waiting or self._cancel or prev.copies or prev.space != "target":
+            return None
+        if len(prev.segments) != len(self.running):
+            return None
+        need = 0
+        rows: list[tuple[Seq, int]] = []
+        for seg in prev.segments:
+            seq = self.seqs[seg.seq_id]
+            st = seq.state
+            if (seg.kind != "decode" or len(seg.tokens) != 1 or seg.sample != "last"
+                    or seq.prefilling or seq.req.forced is not None or st is None
+                    or st.len_t != seg.pos or len(seq.generated) + 1 >= seq.req.budget):
+                return None  # fmt: skip
+            end = seg.pos + 2
+            fresh = max(0, blocks_for(end, self.bs) - len(st.table))
+            if self.alloc.blocks_needed(st, end) != fresh:
+                return None  # a shared or published block would need a copy
+            need += fresh
+            rows.append((seq, end))
+        if need > self.alloc.available():
+            return None
+        segs = []
+        for seq, end in rows:
+            st = seq.state
+            copies = self.alloc.prepare_write(st, end)
+            assert copies == [], copies
+            r = seq.req
+            u = (rng.uniform(seq.seed, end, rng.STREAM_TOKEN),)
+            table = tuple(st.table[: blocks_for(end, self.bs)])
+            segs.append(Segment(seq.seq_id, "decode", end - 1, (PENDING,), table, "last",
+                                r.temperature, r.top_p, r.top_k, u))  # fmt: skip
+        return StepPlan("target", tuple(segs), (), follows=True)
 
     def _plan_rows(self, now: float) -> None:
         self._segs = {}

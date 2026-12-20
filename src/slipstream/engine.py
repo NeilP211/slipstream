@@ -15,6 +15,21 @@ and `cancel`; `step` must run on the one thread that owns the runner.
 With a draft runner (and `spec_k >= 1` in the scheduler config) each step is one speculative
 iteration: `scheduler.plan_spec`, `SpecController.execute` (draft steps, verify, accept),
 `scheduler.commit_spec`.
+
+Lookahead (`lookahead=True`, no draft): the runner must also offer `launch(plan, prev)` and
+`finish(handle)`. A step launches its plan without waiting for it; when the scheduler can plan
+the next step before this one is committed (`Scheduler.plan_ahead`: pure decode, nothing
+waiting), that step is built and launched too, with its input tokens taken from this step's
+unread outputs, and only then are this step's tokens read and committed. The next call to
+`step` commits the step already in flight. So the host work of one step (reading tokens,
+commit, events, planning, graph building) overlaps the device work of the next. Each call
+still commits exactly one step.
+
+Step timing: every step records `plan_s` (inbox and scheduler planning), `build_s` and
+`eval_s` (the runner's graph build and its eval plus token read-back), `commit_s` and the whole
+`step_s`; `host_s` is `step_s - build_s - eval_s`. `last_timing` holds the latest step and
+`timing()` the totals. Under lookahead a step's `build_s` is the build of the step it launched
+ahead, and `eval_s` is only the wait for its own tokens.
 """
 
 from __future__ import annotations
@@ -25,11 +40,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from slipstream.core.plan import Runner, SpecResult, StepResult
+from slipstream.core.plan import Runner, SpecResult, StepPlan, StepResult
 from slipstream.core.scheduler import Event, Request, RequestRejected, Scheduler, Seq
 from slipstream.spec import SpecController
 
 ClockKind = Literal["wall", "sim"]
+TIMING_KEYS = ("plan_s", "build_s", "eval_s", "commit_s", "host_s", "step_s")
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +70,7 @@ class Engine:
         clock: ClockKind = "wall",
         on_event: Callable[[Event], None] | None = None,
         draft: Runner | None = None,
+        lookahead: bool = False,
     ):
         if clock not in ("wall", "sim"):
             raise ValueError(f"unknown clock {clock!r}")
@@ -62,6 +79,13 @@ class Engine:
         self.scheduler = scheduler
         self.runner = runner
         self.spec = SpecController(runner, draft) if draft is not None else None
+        if lookahead and draft is not None:
+            raise ValueError("lookahead covers plain decode steps only, not speculation")
+        self.lookahead = lookahead
+        self.lookahead_steps = 0  # steps launched before the previous one was committed
+        self._inflight: tuple[StepPlan, object] | None = None
+        self.last_timing: dict[str, float] | None = None
+        self._totals = dict.fromkeys(TIMING_KEYS, 0.0)
         self.clock = clock
         self.on_event = on_event
         self.inbox: queue.SimpleQueue = queue.SimpleQueue()
@@ -101,7 +125,7 @@ class Engine:
         return self.scheduler.seqs.get(req_id)
 
     def has_work(self) -> bool:
-        return not self.inbox.empty() or self.scheduler.has_work()
+        return not self.inbox.empty() or self.scheduler.has_work() or self._inflight is not None
 
     def _drain(self, now: float) -> list[Event]:
         events = []
@@ -121,12 +145,16 @@ class Engine:
 
     # loop
     def step(self) -> list[Event]:
+        t0 = time.perf_counter()
         now = self.now
         events = self._drain(now)
         sched = self.scheduler
         if self.spec is not None:
-            return self._finish_step(events + self._spec_step(now))
+            return self._finish_step(events + self._spec_step(now), t0)
+        if self.lookahead:
+            return self._lookahead_step(events, now, t0)
         plan = sched.plan(now)
+        t1 = time.perf_counter()
         if plan.segments:
             result = self.runner.execute(plan)
             if self.clock == "sim":
@@ -135,8 +163,43 @@ class Engine:
             raise EngineStall(f"{len(sched.waiting)} requests wait and nothing was planned")
         else:
             result = StepResult({})
+        t2 = time.perf_counter()
         events += sched.commit(plan, result, self.now)
-        return self._finish_step(events)
+        return self._finish_step(events, t0, t1 - t0, result, time.perf_counter() - t2)
+
+    def _lookahead_step(self, events: list[Event], now: float, t0: float) -> list[Event]:
+        sched, runner = self.scheduler, self.runner
+        build = 0.0
+        if self._inflight is None:
+            plan = sched.plan(now)
+            if not plan.segments:
+                if sched.waiting and not sched.running:
+                    raise EngineStall(f"{len(sched.waiting)} requests wait and nothing was planned")
+                t1 = time.perf_counter()
+                events += sched.commit(plan, StepResult({}), self.now)
+                return self._finish_step(events, t0, t1 - t0, None, time.perf_counter() - t1)
+            tb = time.perf_counter()
+            handle = runner.launch(plan, None)
+            build += time.perf_counter() - tb
+        else:
+            plan, handle = self._inflight
+            self._inflight = None
+        tp = time.perf_counter()
+        ahead = sched.plan_ahead(plan) if self.inbox.empty() else None
+        plan_s = (tp - t0) - build + (time.perf_counter() - tp)
+        if ahead is not None:
+            tb = time.perf_counter()
+            self._inflight = (ahead, runner.launch(ahead, handle))
+            build += time.perf_counter() - tb
+            self.lookahead_steps += 1
+        result = runner.finish(handle)
+        if self.clock == "sim":
+            self._sim_now = now + result.t_build_s + result.t_eval_s
+        t2 = time.perf_counter()
+        events += sched.commit(plan, result, self.now)
+        commit_s = time.perf_counter() - t2
+        timed = StepResult(result.tokens, result.dists, build, result.t_eval_s)
+        return self._finish_step(events, t0, plan_s, timed, commit_s)
 
     def _spec_step(self, now: float) -> list[Event]:
         sched = self.scheduler
@@ -151,12 +214,28 @@ class Engine:
             res = SpecResult.empty()
         return sched.commit_spec(sp, res, self.now)
 
-    def _finish_step(self, events: list[Event]) -> list[Event]:
+    def _finish_step(self, events: list[Event], t0: float, plan_s: float = 0.0,
+                     result: StepResult | None = None, commit_s: float = 0.0) -> list[Event]:
         self.steps += 1
         if self.on_event is not None:
             for ev in events:
                 self.on_event(ev)
+        step_s = time.perf_counter() - t0
+        build_s = result.t_build_s if result is not None else 0.0
+        eval_s = result.t_eval_s if result is not None else 0.0
+        if self.clock == "sim":  # simulated runner times are not measurements of this host
+            build_s = eval_s = 0.0
+        t = {"plan_s": plan_s, "build_s": build_s, "eval_s": eval_s, "commit_s": commit_s,
+             "host_s": step_s - build_s - eval_s, "step_s": step_s}
+        self.last_timing = t
+        for k, v in t.items():
+            self._totals[k] += v
         return events
+
+    def timing(self) -> dict[str, float]:
+        """Totals over every step so far, in seconds, plus the step count. Speculative steps
+        report only `step_s`, `plan_s` 0 and everything else in `host_s`."""
+        return {"steps": self.steps, **self._totals}
 
     def generate(self, reqs: list[Request]) -> list[Seq]:
         """Submit `reqs`, step until the engine is idle, and return their sequences in order.

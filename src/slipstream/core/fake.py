@@ -31,7 +31,7 @@ from __future__ import annotations
 import hashlib
 import struct
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -243,6 +243,24 @@ class FakeRunner:
                 for i, h in enumerate(rows)
             )
         return StepResult(tokens, dists, 0.0, self.cost.step_time(plan))
+
+    def launch(self, plan: StepPlan, prev: StepResult | None = None) -> StepResult:
+        """Lookahead seam: start a step and return its handle. The fake runs it at once, which
+        is the order a real device runs queued steps in. A `follows` plan takes each row's
+        input token from `prev`, the handle of the step before it."""
+        if plan.follows:
+            if prev is None:
+                raise ValueError("a follows plan needs the previous step's handle")
+            segs = []
+            for s in plan.segments:
+                if s.tokens != (planmod.PENDING,) or s.seq_id not in prev.tokens:
+                    self._fail(s, "lookahead row without a pending token from the previous step")
+                segs.append(replace(s, tokens=(prev.tokens[s.seq_id][-1],)))
+            plan = replace(plan, segments=tuple(segs), follows=False)
+        return self.execute(plan)
+
+    def finish(self, handle: StepResult) -> StepResult:
+        return handle
 
     def accept(self, verify: StepResult, drafts: list[StepResult],
                req: AcceptRequest) -> AcceptResult:
