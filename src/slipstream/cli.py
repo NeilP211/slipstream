@@ -180,6 +180,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         engine = build_engine(
             lm, args.kv_blocks, block_size=args.block_size, max_seqs=args.max_seqs,
             max_seq_len=args.max_seq_len, prefill_tokens=args.prefill_tokens,
+            max_prefill_segments=args.max_prefill_segments,
             evict=args.evict, cache_blocks=args.cache_blocks, attn_mode=args.attn_mode,
             cache_mb=args.mlx_cache_mb,
         )  # fmt: skip
@@ -266,6 +267,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--max-seqs", type=int, default=32, help="sequences running at once")
     s.add_argument("--max-seq-len", type=int, default=None, help="default: pool capacity")
     s.add_argument("--prefill-tokens", type=int, default=256, help="prefill tokens per step")
+    s.add_argument(
+        "--max-prefill-segments", type=int, default=4,
+        help="prompts that may prefill in one step (default: %(default)s)",
+    )  # fmt: skip
     s.add_argument("--evict", choices=["lru", "fifo", "none"], default="lru")
     s.add_argument("--cache-blocks", type=int, default=None, help="cap on cached blocks")
     s.add_argument("--attn-mode", choices=["kernel", "gather"], default="kernel")
