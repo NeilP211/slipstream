@@ -1641,8 +1641,10 @@ def pt_b6(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
 
     ids = None
     runs: dict[str, list[dict]] = {a: [] for a, _ in arms}
+    lm = None
     for _rep, arm in rs.abba([a for a, _ in arms], c["reps"]):
         ch = change[arm]
+        lm = None  # drop this frame's reference too, so a dtype switch frees the old weights
         lm = model_for(ch.get("weights", "auto"))
         ids = ids or inproc.wikitext_ids(model)
         kw = {**slipstream_kw(cfg), "evict": "lru"}  # the default engine (serve defaults)
