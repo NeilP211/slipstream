@@ -107,3 +107,36 @@ def test_md_table_and_fmt():
     assert t.splitlines() == ["| a | b |", "|---|---|", "| 1 | 2 |"]
     assert fl.fmt(None) == "n/a" and fl.fmt(1.234) == "1.23"
     assert fl.fmt(-0.0942, 1, pct=True) == "-9.4%"
+
+
+def test_oracle_summary_and_common_rate():
+    import table_decomposition as td
+    import table_oracles as to
+
+    tests = [{"nodeid": "tests/metal/test_x.py::test_o2_a", "outcome": "passed", "lines": ["d 1"]},
+             {"nodeid": "tests/metal/test_x.py::test_o2_b", "outcome": "skipped", "lines": []},
+             {"nodeid": "tests/metal/test_x.py::test_other", "outcome": "failed", "lines": []}]
+    s = to.summarize(tests, ["tests/metal/test_x.py::test_o2"])
+    assert (s["passed"], s["failed"], s["skipped"], s["result"]) == (1, 0, 1, "pass")
+    assert to.summarize(tests, ["tests/metal/test_x.py"])["result"] == "fail"
+    assert to.summarize(tests, ["tests/none"])["result"] == "not run"
+    rates = {"a": {"1.0": {}, "2.0": {}, "4.0": {}}, "b": {"1.0": {}, "2.0": {}}}
+    assert td.common_rate(rates) == 2.0
+    assert td.common_rate({}) is None
+
+
+def test_make_all_on_the_committed_smoke_results(tmp_path):
+    import subprocess
+
+    out = tmp_path / "figs"
+    res = subprocess.run([sys.executable, str(ROOT / "bench" / "figures" / "make_all.py"),
+                          "--results", str(ROOT / "results" / "provisional"), "--out", str(out)],
+                         capture_output=True, text=True, timeout=300)
+    assert res.returncode == 0, res.stderr
+    names = sorted(p.name for p in out.iterdir())
+    stems = ["throughput", "paged_attn", "load", "prefix", "spec", "memory"]
+    figs = [f"F{i}_{n}.{ext}" for i, n in enumerate(stems, 1) for ext in ("pdf", "png")]
+    tables = ["T1_oracles.md", "T2_ablation.md", "T3_environment.md", "T4_decomposition.md"]
+    assert names == sorted(figs + tables)
+    for t in tables:
+        assert (out / t).read_text().startswith("**PROVISIONAL")
