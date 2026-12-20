@@ -51,6 +51,7 @@ import json
 import math
 import os
 import resource
+import shutil
 import signal
 import subprocess
 import sys
@@ -78,6 +79,7 @@ TUNING_SEED, REPORTING_SEED = 1, 2
 QUIET_MAX_LOAD = 1.0
 VENV_BIN = ROOT / ".venv" / "bin"
 PORT = 8110
+MLX_CACHE_MB = 512  # MLX buffer cache limit for both MLX servers (slipstream's default)
 REQUIRED_KEYS = ("provisional", "environment", "model", "weight_dtype", "pool_dtype",
                  "engine_config", "seed")  # fmt: skip
 DEFAULTS = {
@@ -111,11 +113,11 @@ SIZES: dict[str, dict] = {
         "b7m": {"shapes": {"B1 T512": [512], "B8 T512": [512] * 8,
                            "B8 1x1024+7x128": [1024] + [128] * 7},
                 "new": 24, "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm"]},
-        "load": {"prompt_clip": 512, "output_clip": 64, "requests": 10, "warm": 2,
+        "load": {"prompt_clip": 256, "output_clip": 64, "requests": 10, "warm": 2,
                  "search": rs.SearchConfig(start=1.0, factor=2.0, bisect_steps=1, max_rate=4.0),
                  "confirm_levels": [rs.HEADLINE_LEVEL_S], "confirm_requests": 10,
                  "tune_requests": 10, "timeout": 120.0, "kv_blocks": 384,
-                 "llama_ctx": 8192, "mlx_prompt_cache_bytes": 256 * 2**20,
+                 "llama_ctx": 8192, "mlx_prompt_cache_size": 0,
                  "memory_rate": 1.0, "generous_blocks": 512},
         "tune": {"slipstream": [DEFAULTS["slipstream"],
                                 {"prefill_tokens": 1024, "max_prefill_segments": 1,
@@ -148,7 +150,7 @@ SIZES: dict[str, dict] = {
         "load": {"prompt_clip": 2048, "output_clip": 256, "requests": 300, "warm": 20,
                  "search": rs.SearchConfig(), "confirm_levels": [rs.HEADLINE_LEVEL_S],
                  "confirm_requests": 500, "tune_requests": 200, "timeout": 600.0,
-                 "kv_blocks": 2048, "llama_ctx": 32768, "mlx_prompt_cache_bytes": None,
+                 "kv_blocks": 2048, "llama_ctx": 32768, "mlx_prompt_cache_size": None,
                  "memory_rate": None, "generous_blocks": 4096},
         "tune": {"slipstream": _grid_slipstream(), "mlx_lm.server": _grid_mlx(),
                  "mlx_lm.server_stage2": [512, 2048],
@@ -392,8 +394,10 @@ def server_cmd(engine: str, cfg: dict, model: str, port: int, L: dict) -> list[s
                "--prompt-concurrency", str(cfg["prompt_concurrency"]),
                "--decode-concurrency", str(cfg["decode_concurrency"]),
                "--prefill-step-size", str(cfg["prefill_step_size"])]  # fmt: skip
-        if L["mlx_prompt_cache_bytes"]:
-            cmd += ["--prompt-cache-bytes", str(L["mlx_prompt_cache_bytes"])]
+        if L["mlx_prompt_cache_size"] is not None:
+            # smoke only: the prompt cache held 5 to 6 GB after a 10-request smoke run, past
+            # the 3 GB wave budget, and --prompt-cache-bytes did not bound it
+            cmd += ["--prompt-cache-size", str(L["mlx_prompt_cache_size"])]
         return cmd
     if engine == "llama-server":
         return ["bash", str(base / "llama_server.sh"), model, str(port), "-np", str(cfg["np"]),
@@ -409,6 +413,7 @@ class Server:
     extra: dict
     fp: object
     rss: object
+    launch: dict
 
     def memory(self) -> dict:
         fp = self.fp.summary(base="loaded")
@@ -430,11 +435,16 @@ def serve(engine: str, cfg: dict, model: str, L: dict, logname: str):
     logdir.mkdir(parents=True, exist_ok=True)
     cmd = server_cmd(engine, cfg, model, port, L)
     with open(logdir / f"{logname}.log", "w") as log:
-        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT)
+        env = dict(os.environ)
+        if engine == "mlx_lm.server":
+            env["MLX_CACHE_MB"] = str(MLX_CACHE_MB)
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT, env=env)
         fp = mem.Sampler(proc.pid).start()
         rss = mem.Sampler(proc.pid, read=mem.resident_size).start()
+        launch = {"cmd": cmd, "request_extra": eng_cfg["extra"],
+                  "mlx_cache_mb": MLX_CACHE_MB if engine != "llama-server" else None}
         srv = Server(engine, f"http://127.0.0.1:{port}", eng_cfg["model_field"],
-                     eng_cfg["extra"], fp, rss)  # fmt: skip
+                     eng_cfg["extra"], fp, rss, launch)  # fmt: skip
         try:
             sanity._wait_health(srv.base_url, proc, 300)
             body = {"model": srv.model_field, "prompt": "Hello", "max_tokens": 1,
@@ -528,6 +538,7 @@ def pt_tune(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
             doc = http_rate(srv, reqs, rate, TUNING_SEED, L["warm"], (level,), L["timeout"])
             doc["config"] = cfg
             doc["memory"] = srv.memory()
+            doc["launch"] = srv.launch
         Store.write_json(f, doc)
         return doc
 
@@ -582,7 +593,7 @@ def pt_b3_search(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
                                                L["search"].levels, L["timeout"]))  # fmt: skip
         res = rs.search(m, L["search"])
         mem_ = srv.memory()
-    res["workload"] = wmeta
+    res.update(workload=wmeta, launch=srv.launch)
     return res, {"model": model_meta(model), "engine_config": {"engine": engine, **cfg},
                  "seed": REPORTING_SEED, "memory": mem_, "weight_dtype": _wdtype(engine),
                  "pool_dtype": _pdtype(engine)}  # fmt: skip
@@ -628,7 +639,8 @@ def pt_b3_confirm(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
                                               L["search"].levels, L["timeout"]))  # fmt: skip
             runs[str(r)] = json.loads(f.read_text())["verdict"]
         mem_ = srv.memory()
-    return {"cfg": name, "rep": rep, "rates": rates, "verdicts": runs, "workload": wmeta}, {
+    return {"cfg": name, "rep": rep, "rates": rates, "verdicts": runs, "workload": wmeta,
+            "launch": srv.launch}, {
         "model": model_meta(model), "engine_config": {"engine": engine, **cfg}, "seed": seed,
         "memory": mem_, "weight_dtype": _wdtype(engine), "pool_dtype": _pdtype(engine)}
 
@@ -1224,7 +1236,11 @@ def point_func(p: Point):
     return POINT_FUNCS[p.bench]
 
 
-def execute_point(p: Point, store: Store, size: str, quiet: dict | None) -> None:
+def execute_point(p: Point, store: Store, size: str, quiet: dict | None, fresh: bool) -> None:
+    """Run one point and write its JSON. `fresh` (a run without --resume) first deletes the
+    point's per-rate files, so only --resume reuses measurements of an earlier run."""
+    if fresh and store.subdir(p).is_dir():
+        shutil.rmtree(store.subdir(p))
     env_start = benv.snapshot()
     result, meta = point_func(p)(p, store, SIZES[size])
     store.write(p, point_doc(p, size, quiet, env_start, result, meta))
@@ -1259,7 +1275,7 @@ def run(args, size: str) -> int:
             print(f"run  {p.name}", flush=True)
             if p.child:
                 cmd = [sys.executable, __file__, "--point", p.name, "--size", size,
-                       "--out", str(args.out)]  # fmt: skip
+                       "--out", str(args.out)] + ([] if args.resume else ["--fresh"])  # fmt: skip
                 if quiet:
                     cmd += ["--quiet-gate", json.dumps(quiet)]
                 rc = subprocess.run(cmd, cwd=ROOT).returncode
@@ -1267,7 +1283,7 @@ def run(args, size: str) -> int:
                     failed.append(p.name)
             else:
                 try:
-                    execute_point(p, store, size, quiet)
+                    execute_point(p, store, size, quiet, fresh=not args.resume)
                 except Exception as e:  # noqa: BLE001
                     print(f"fail {p.name}: {type(e).__name__}: {e}", flush=True)
                     failed.append(p.name)
@@ -1341,6 +1357,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--point", default=None, help=argparse.SUPPRESS)
     ap.add_argument("--size", default=None, help=argparse.SUPPRESS)
     ap.add_argument("--quiet-gate", default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--fresh", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     chosen = "smoke" if args.smoke else "full" if args.full else None
     if args.point:
@@ -1348,7 +1365,7 @@ def main(argv: list[str] | None = None) -> int:
         size_name = args.size or chosen or "smoke"
         p = next(q for q in plan(bench, size_name) if q.pid == pid)
         quiet = json.loads(args.quiet_gate) if args.quiet_gate else None
-        execute_point(p, Store(args.out, size_name), size_name, quiet)
+        execute_point(p, Store(args.out, size_name), size_name, quiet, fresh=args.fresh)
         return 0
     if args.status:
         benches = select(args) if (args.only or args.pass_) else None

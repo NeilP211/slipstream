@@ -52,11 +52,17 @@ def test_killed_run_resumes_and_skips_finished_points(tmp_path):
     assert st.returncode == 0 and st.stdout.strip().splitlines()[-1] == "complete"
 
 
-def test_without_resume_every_point_runs_again(tmp_path):
+def test_without_resume_every_point_runs_again_and_drops_its_rate_files(tmp_path):
     out = tmp_path / "res"
     args = ["--smoke", "--only", "fake", "--out", str(out)]
     assert _run(args, tmp_path).returncode == 0
+    stale = out / "smoke" / "fake" / "p1" / "rate-1.json"
+    stale.parent.mkdir()
+    stale.write_text("{}")
+    assert _run(args + ["--resume"], tmp_path).returncode == 0
+    assert stale.is_file()  # --resume keeps per-rate files
     assert _run(args, tmp_path).returncode == 0
+    assert not stale.exists()  # a fresh run measures again
     assert _log(tmp_path) == [f"p{k}" for k in range(5)] * 2
 
 
