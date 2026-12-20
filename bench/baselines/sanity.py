@@ -181,10 +181,15 @@ def make_requests(model: str, n: int, max_tokens: int, seed: int) -> list[dict]:
 
 
 def eos_ids(model_dir: Path) -> list[int]:
-    """The ids mlx_lm.server stops on: mlx-lm's own tokenizer wrapper for the snapshot."""
+    """The ids mlx_lm.server stops on (mlx-lm loads them from config.json) together with the
+    generation_config.json ids slipstream stops on, so the bias covers every EOS token."""
     from mlx_lm.utils import load_tokenizer
 
-    return sorted(int(t) for t in load_tokenizer(model_dir).eos_token_ids)
+    from slipstream.tokenizer import read_eos_ids
+
+    cfg = json.loads((model_dir / "config.json").read_text())
+    mlx = load_tokenizer(model_dir, eos_token_ids=cfg.get("eos_token_id")).eos_token_ids
+    return sorted({int(t) for t in mlx} | set(read_eos_ids(model_dir)))
 
 
 def engines_config(model: str, model_dir: Path, ports: dict[str, int]) -> dict[str, dict]:
@@ -258,6 +263,14 @@ def _stop(proc: subprocess.Popen) -> None:
             proc.wait(timeout=10)
 
 
+def _trace(sampler) -> list[list[float]]:
+    """Every footprint sample as [seconds since the first sample, MiB]."""
+    if not sampler.samples:
+        return []
+    t0 = sampler.samples[0][0]
+    return [[round(t - t0, 2), round(b / 2**20, 1)] for t, b in sampler.samples]
+
+
 def _compact(r: dict) -> dict:
     keys = ("i", "ok", "error", "prompt_tokens", "target_prompt_tokens", "output_tokens",
             "output_tokens_source", "max_tokens", "finish_reason", "ttft_s", "e2e_s", "tpot_s")
@@ -280,11 +293,16 @@ def run_engine(name: str, cfg: dict, reqs: list[dict], port: int, logdir: Path) 
     levels = {}
     try:
         up_s = _wait_health(base_url, proc, 300)
+        # mlx_lm.server answers /health before its generation thread has loaded the weights,
+        # so the "loaded" footprint is taken after one single-token request has completed.
+        asyncio.run(closed_loop(base_url, [{**bodies[0], "max_tokens": 1}], reqs[:1], 1))
         sampler.mark("loaded")
         warm = [{**b, "max_tokens": 8} for b in bodies[:8]]
         asyncio.run(closed_loop(base_url, warm, reqs[:8], 8))
         for c in LEVELS:
+            sampler.mark(f"start_c{c}")
             recs, wall = asyncio.run(closed_loop(base_url, bodies, reqs, c))
+            sampler.mark(f"end_c{c}")
             levels[c] = {"records": recs, "wall_s": wall}
             ok = sum(r["ok"] for r in recs)
             toks = sum(r["output_tokens"] for r in recs if r["ok"])
@@ -298,6 +316,7 @@ def run_engine(name: str, cfg: dict, reqs: list[dict], port: int, logdir: Path) 
         "cmd": cfg["cmd"], "model_field": cfg["model_field"], "request_extra": cfg["extra"],
         "eos_suppression": cfg["eos_suppression"], "tuning_flags": flags,
         "startup_s": round(up_s, 2), "memory": sampler.summary(base="loaded"), "levels": levels,
+        "memory_trace_mib": _trace(sampler),
     }  # fmt: skip
 
 
