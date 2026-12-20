@@ -1,0 +1,518 @@
+{
+ "bench": "perf_ab",
+ "provisional": true,
+ "date": "2026-12-20",
+ "model": "qwen3-0.6b",
+ "weight_dtype": "bfloat16",
+ "rule": "ABBA over 5 alternations; B wins if its median is lower and the IQRs do not overlap",
+ "item1_step_profile": "results/provisional/step_profile.json",
+ "items": {
+  "2": {
+   "item": 2,
+   "name": "lookahead pipelining of pure decode steps (mx.async_eval)",
+   "metric": "median decode step ms per run",
+   "arms": {
+    "A": "synchronous (lookahead off)",
+    "B": "lookahead on"
+   },
+   "shape": {
+    "batch": 8,
+    "prompt": 256,
+    "steps": 32
+   },
+   "greedy_tokens_equal": true,
+   "A": {
+    "runs": [
+     40.806541495840065,
+     40.11154149338836,
+     39.99475000455277,
+     40.10889599157963,
+     40.1064374964335
+    ],
+    "median": 40.10889599157963,
+    "q1": 40.1064374964335,
+    "q3": 40.11154149338836,
+    "mean": 40.225633296358865,
+    "n": 5
+   },
+   "B": {
+    "runs": [
+     40.77039549883921,
+     41.065479003009386,
+     40.56445849710144,
+     41.399041503609624,
+     40.69260399410268
+    ],
+    "median": 40.77039549883921,
+    "q1": 40.69260399410268,
+    "q3": 41.065479003009386,
+    "mean": 40.89839569933247,
+    "n": 5
+   },
+   "ratio_b_over_a": 1.016492588262675,
+   "iqr_overlap": false,
+   "b_wins": false,
+   "decision": "lookahead off"
+  },
+  "3": {
+   "item": 3,
+   "span_threadgroup": {
+    "name": "SPAN and threadgroup sizes of the block-table kernel",
+    "metric": "median decode step ms per block of steps",
+    "shape": {
+     "batch": 8,
+     "prompt": 1024,
+     "context_range": [
+      1053,
+      1354
+     ]
+    },
+    "sweep": {
+     "rounds": 3,
+     "block_steps": 6,
+     "rows": {
+      "span=2": {
+       "config": {
+        "span": 2,
+        "tg_scores": 64,
+        "tg_wsum": 128
+       },
+       "vary": "span",
+       "blocks_ms": [
+        58.43875000573462,
+        60.933937507797964,
+        60.81041699508205
+       ],
+       "median_ms": 60.81041699508205
+      },
+      "span=4": {
+       "config": {
+        "span": 4,
+        "tg_scores": 64,
+        "tg_wsum": 128
+       },
+       "vary": "span",
+       "blocks_ms": [
+        57.49920799280517,
+        59.744333499111235,
+        60.072874497564044
+       ],
+       "median_ms": 59.744333499111235
+      },
+      "span=8": {
+       "config": {
+        "span": 8,
+        "tg_scores": 64,
+        "tg_wsum": 128
+       },
+       "vary": "span",
+       "blocks_ms": [
+        57.09622899303213,
+        59.78312549268594,
+        59.79597899568034
+       ],
+       "median_ms": 59.78312549268594
+      },
+      "span=16": {
+       "config": {
+        "span": 16,
+        "tg_scores": 64,
+        "tg_wsum": 128
+       },
+       "vary": "span",
+       "blocks_ms": [
+        57.696958509040996,
+        59.71879199933028,
+        60.350249499606434
+       ],
+       "median_ms": 59.71879199933028
+      },
+      "tg_scores=32": {
+       "config": {
+        "span": 4,
+        "tg_scores": 32,
+        "tg_wsum": 128
+       },
+       "vary": "tg_scores",
+       "blocks_ms": [
+        58.86289600312011,
+        59.531646002142224,
+        60.31233350222465
+       ],
+       "median_ms": 59.531646002142224
+      },
+      "tg_scores=64": {
+       "config": {
+        "span": 4,
+        "tg_scores": 64,
+        "tg_wsum": 128
+       },
+       "vary": "tg_scores",
+       "blocks_ms": [
+        59.77335400530137,
+        59.51458350318717,
+        60.30127099802485
+       ],
+       "median_ms": 59.77335400530137
+      },
+      "tg_scores=128": {
+       "config": {
+        "span": 4,
+        "tg_scores": 128,
+        "tg_wsum": 128
+       },
+       "vary": "tg_scores",
+       "blocks_ms": [
+        57.45900050533237,
+        58.59479149512481,
+        60.50527100160252
+       ],
+       "median_ms": 58.59479149512481
+      },
+      "tg_scores=256": {
+       "config": {
+        "span": 4,
+        "tg_scores": 256,
+        "tg_wsum": 128
+       },
+       "vary": "tg_scores",
+       "blocks_ms": [
+        57.70491650037002,
+        58.409291501448024,
+        60.23397899843985
+       ],
+       "median_ms": 58.409291501448024
+      },
+      "tg_wsum=32": {
+       "config": {
+        "span": 4,
+        "tg_scores": 64,
+        "tg_wsum": 32
+       },
+       "vary": "tg_wsum",
+       "blocks_ms": [
+        58.75683300109813,
+        59.1852915022173,
+        61.378249993140344
+       ],
+       "median_ms": 59.1852915022173
+      },
+      "tg_wsum=64": {
+       "config": {
+        "span": 4,
+        "tg_scores": 64,
+        "tg_wsum": 64
+       },
+       "vary": "tg_wsum",
+       "blocks_ms": [
+        57.89229149377206,
+        58.29695850115968,
+        60.5170624985476
+       ],
+       "median_ms": 58.29695850115968
+      },
+      "tg_wsum=128": {
+       "config": {
+        "span": 4,
+        "tg_scores": 64,
+        "tg_wsum": 128
+       },
+       "vary": "tg_wsum",
+       "blocks_ms": [
+        58.087333498406224,
+        58.204792003380135,
+        60.76722950092517
+       ],
+       "median_ms": 58.204792003380135
+      }
+     },
+     "failed": {}
+    },
+    "arms": {
+     "A": {
+      "span": 4,
+      "tg_scores": 64,
+      "tg_wsum": 128
+     },
+     "B": {
+      "span": 16,
+      "tg_scores": 256,
+      "tg_wsum": 128
+     }
+    },
+    "candidate_equals_default": false,
+    "A": {
+     "runs": [
+      61.08254150603898,
+      61.817833498935215,
+      61.9924374987022,
+      62.83324949617963,
+      61.15770849282853
+     ],
+     "median": 61.817833498935215,
+     "q1": 61.15770849282853,
+     "q3": 61.9924374987022,
+     "mean": 61.77675409853691,
+     "n": 5
+    },
+    "B": {
+     "runs": [
+      61.755271497531794,
+      62.13493749964982,
+      62.58668800001033,
+      62.976791501569096,
+      50.5300829972839
+     ],
+     "median": 62.13493749964982,
+     "q1": 61.755271497531794,
+     "q3": 62.58668800001033,
+     "mean": 59.99675429920899,
+     "n": 5
+    },
+    "ratio_b_over_a": 1.0051296524443885,
+    "iqr_overlap": true,
+    "b_wins": false,
+    "decision": {
+     "span": 4,
+     "tg_scores": 64,
+     "tg_wsum": 128
+    }
+   },
+   "kernel_max_q": {
+    "name": "kernel_max_q (bfloat16 pool)",
+    "metric": "median attention call ms per run of 20 calls (eval each call)",
+    "arms": {
+     "A": "batched gather plus SDPA",
+     "B": "block-table kernel"
+    },
+    "shape": {
+     "batch": 8,
+     "context": 1024,
+     "heads": [
+      16,
+      8
+     ],
+     "head_dim": 128,
+     "block_size": 16
+    },
+    "per_qn": {
+     "2": {
+      "A": {
+       "runs": [
+        1.7868124996311963,
+        1.8288539940840565,
+        1.7866039997898042,
+        1.8012084983638488,
+        1.7338745019515045
+       ],
+       "median": 1.7868124996311963,
+       "q1": 1.7866039997898042,
+       "q3": 1.8012084983638488,
+       "mean": 1.787470698764082,
+       "n": 5
+      },
+      "B": {
+       "runs": [
+        1.8036874971585348,
+        1.7980210104724392,
+        1.800083504349459,
+        1.8028954946203157,
+        1.809604000300169
+       ],
+       "median": 1.8028954946203157,
+       "q1": 1.800083504349459,
+       "q3": 1.8036874971585348,
+       "mean": 1.8028583013801835,
+       "n": 5
+      },
+      "ratio_b_over_a": 1.0090009416166716,
+      "iqr_overlap": true,
+      "b_wins": false
+     },
+     "3": {
+      "A": {
+       "runs": [
+        1.9646040018415079,
+        1.9911249983124435,
+        1.985979499295354,
+        1.9892084965249524,
+        1.9769170030485839
+       ],
+       "median": 1.985979499295354,
+       "q1": 1.9769170030485839,
+       "q3": 1.9892084965249524,
+       "mean": 1.9815667998045683,
+       "n": 5
+      },
+      "B": {
+       "runs": [
+        2.570124503108673,
+        2.578937499492895,
+        2.5786250043893233,
+        2.571167002315633,
+        2.5744379963725805
+       ],
+       "median": 2.5744379963725805,
+       "q1": 2.571167002315633,
+       "q3": 2.5786250043893233,
+       "mean": 2.574658401135821,
+       "n": 5
+      },
+      "ratio_b_over_a": 1.2963064307995213,
+      "iqr_overlap": false,
+      "b_wins": false
+     },
+     "4": {
+      "A": {
+       "runs": [
+        2.163270997698419,
+        2.207833000284154,
+        2.1566459981841035,
+        2.185854005801957,
+        2.1974579940433614
+       ],
+       "median": 2.185854005801957,
+       "q1": 2.163270997698419,
+       "q3": 2.1974579940433614,
+       "mean": 2.182212399202399,
+       "n": 5
+      },
+      "B": {
+       "runs": [
+        3.349687496665865,
+        3.3497495023766533,
+        3.342666503158398,
+        3.3488539993413724,
+        3.3458534962846898
+       ],
+       "median": 3.3488539993413724,
+       "q1": 3.3458534962846898,
+       "q3": 3.349687496665865,
+       "mean": 3.3473621995653957,
+       "n": 5
+      },
+      "ratio_b_over_a": 1.5320574889505156,
+      "iqr_overlap": false,
+      "b_wins": false
+     },
+     "5": {
+      "A": {
+       "runs": [
+        2.777437010081485,
+        2.774979002424516,
+        2.7656669917632826,
+        2.7419165053288452,
+        2.7406454901210964
+       ],
+       "median": 2.7656669917632826,
+       "q1": 2.7419165053288452,
+       "q3": 2.774979002424516,
+       "mean": 2.760128999943845,
+       "n": 5
+      },
+      "B": {
+       "runs": [
+        4.143312500673346,
+        4.141249992244411,
+        4.159958501986694,
+        4.133645998081192,
+        4.143666497839149
+       ],
+       "median": 4.143312500673346,
+       "q1": 4.141249992244411,
+       "q3": 4.143666497839149,
+       "mean": 4.1443666981649585,
+       "n": 5
+      },
+      "ratio_b_over_a": 1.4981241461871482,
+      "iqr_overlap": false,
+      "b_wins": false
+     }
+    },
+    "current": 2,
+    "decision": 2
+   },
+   "decision": {
+    "span": 4,
+    "tg_scores": 64,
+    "tg_wsum": 128,
+    "kernel_max_q_bfloat16": 2
+   }
+  }
+ },
+ "mlx_peak_bytes": 2734897576,
+ "wall_s": 56.418175708997296,
+ "env": {
+  "static": {
+   "git_sha": "14a73c3",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797762197.301,
+   "loadavg": [
+    2.37,
+    2.28,
+    2.18
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1992.62,
+    "free_mb": 1079.38
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 76719358,
+    "pageouts": 3437303,
+    "swapins": 3407112,
+    "swapouts": 5376632
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797762253.797,
+   "loadavg": [
+    2.56,
+    2.35,
+    2.21
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1992.62,
+    "free_mb": 1079.38
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 76900335,
+    "pageouts": 3437502,
+    "swapins": 3407164,
+    "swapouts": 5376632
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  }
+ }
+}
