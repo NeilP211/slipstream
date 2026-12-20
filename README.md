@@ -481,6 +481,67 @@ HTTP 500s and timeouts counted as misses. The two timing scenarios rerun up to 3
 pass if one run meets the gate, because the machine is shared with other builds; every run's
 numbers are printed. A client that waited for responses would miss by seconds.
 
+## Baseline servers and memory sampler
+
+```
+brew install llama.cpp                                    # llama-server 1.2.0 (build 13368)
+bash bench/baselines/convert_gguf.sh qwen3-0.6b           # f16 GGUF of the pinned safetensors
+bash bench/baselines/mlx_lm_server.sh qwen3-0.6b 8081     # mlx_lm.server 0.32.2
+bash bench/baselines/llama_server.sh qwen3-0.6b 8082      # llama-server, 8 slots
+uv run python bench/baselines/sanity.py --out results/provisional/baseline_sanity.json
+uv run python bench/mem.py --selftest
+```
+
+Both baselines run the same Qwen3-0.6B snapshot slipstream loads. `convert_gguf.sh` runs
+llama.cpp's `convert_hf_to_gguf.py` from the release tag that matches the installed
+`llama-server` (`b13368`, checked against the binary's commit) in a throwaway uv environment
+under `~/.cache/slipstream/gguf/` (torch included; safe to delete after the run), and writes
+`qwen3-0.6b-f16.gguf` with its sha256 (`9cee2622...7aba`, 1,509,347,264 bytes; the converter
+keeps the checkpoint's separate `lm_head` tensor as `output.weight`). The launch scripts `exec`
+the server binary, so the script's pid is the server's pid. `mlx_lm.server` requests must use
+`"model": "default_model"` and must not carry `seed` (a seeded request is served outside the
+batch). `llama_server.sh` serves the model under its slipstream name with continuous batching,
+the prompt cache and all layers on the GPU; `-np` and `-c` default to 8 and 8192 and can be
+overridden after the port.
+
+EOS suppression, per engine: slipstream and llama-server take `"ignore_eos": true` in the
+request. `mlx_lm.server` has no such field (it ignores unknown fields), so requests carry
+`logit_bias` -100 on the EOS ids 151643 and 151645 (mlx-lm's own stop id from `config.json`
+plus the `generation_config.json` ids).
+
+`bench/baselines/sanity.py` is oracle O13. It starts each engine in turn, sends the same 16
+wikitext prompts (64 to 256 tokens, 64 output tokens, greedy, streaming, no `seed`) through the
+load client's request code, closed loop at concurrency 1 and then 8, and applies three gates:
+output tokens per second at concurrency 8 at least 2x concurrency 1 (the engine batches),
+`usage.prompt_tokens` equal across engines within 1 token on every request, and output tokens
+equal to `max_tokens` on at least 99% of requests. It also records each engine's tuning flags
+as its `--help` lists them, with the default as printed or, where `--help` prints none, as the
+installed source defines it: `mlx_lm.server --prompt-concurrency` 8, `--decode-concurrency` 32,
+`--prefill-step-size` 2048; `llama-server --parallel` -1 (auto), `--ctx-size` 0 (from the
+model); `slipstream serve --prefill-tokens` 256, `--max-prefill-segments` 4.
+
+The run in `results/provisional/baseline_sanity.json` (1-minute load average 25.0 at the start
+and 6.4 at the end, from other builds, so the speeds are not results) passed all three gates:
+
+| engine | tok/s at 1 | tok/s at 8 | ratio | full length | footprint after load, peak |
+|---|---|---|---|---|---|
+| slipstream | 33.26 | 106.99 | 3.217 | 32 of 32 | 2.12 GiB, 2.31 GiB |
+| mlx_lm.server | 40.57 | 83.94 | 2.069 | 32 of 32 | 1.33 GiB, 3.28 GiB |
+| llama-server | 37.65 | 258.84 | 6.875 | 32 of 32 | 0.96 GiB, 1.32 GiB |
+
+Prompt token counts were identical on all three engines for every request (spread 0).
+
+`bench/mem.py` is the one memory method for every engine: the process's physical footprint
+(`ri_phys_footprint` from `proc_pid_rusage`, the number Activity Monitor shows), polled at 5 Hz
+from a thread, with named marks such as "loaded" so a run reports its peak minus the footprint
+after model load. Resident size would not do: it misses Metal buffers (in the self-test an MLX
+helper that allocates 512 MiB grows its footprint by 512.2 MiB and its resident size by 0.2
+MiB). The footprint does not include
+clean file-backed pages, so llama-server's memory-mapped weights are outside it, which is one
+reason the comparison uses the delta after load. `--selftest` starts helpers that allocate and
+touch 512 MB (a Python `bytearray` and an MLX array) and requires the sampled peak minus the
+footprint after imports to be within 10% of 512 MB.
+
 ## Early head-to-head against mlx-lm (provisional)
 
 `bench/inproc.py checkpoint` runs closed-loop batches through slipstream's engine and through
