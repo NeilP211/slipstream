@@ -688,7 +688,7 @@ measurement lines it reported. An oracle passes when every one of its tests that
 
 `check_readme_numbers.py` reads every number in the prose of `README.md` and
 `docs/RESULTS.md` and fails unless each equals some value in the result JSON at the precision
-it is written with (`435.2` must lie in [435.15, 435.25]). A unit scales the value first: `%`
+it is written with (`435.2` must lie in `[435.15, 435.25]`). A unit scales the value first: `%`
 multiplies a fraction by 100, `ms` and `us` convert seconds, `MiB` and `GiB` convert bytes,
 and `MB` or `GB` accept either the decimal or the binary divisor. Code, link targets, dates,
 version strings, and numbers glued to letters (model names, shape names like `B8` or `1x1024`)
