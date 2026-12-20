@@ -1,0 +1,4 @@
+{"bench": "b3", "provisional": false,
+ "result": {"sustained": {"slipstream-tuned": {"2.0": {"r_pass": 3.364, "r_fail": 3.668}},
+                          "mlx_lm.server-tuned": {"2.0": {"r_pass": 2.0, "r_fail": 2.181}}},
+            "ratios": {"slipstream-tuned / mlx_lm.server-tuned": {"2.0": [1.5424, 1.834]}}}}

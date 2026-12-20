@@ -1,0 +1,4 @@
+{"bench": "b3i", "provisional": false,
+ "result": {"memory": {"slipstream": {"footprint_delta_bytes": 456376272},
+                       "mlx_lm": {"footprint_delta_bytes": 1103085664}},
+            "footprint_ratio_mlx_lm_over_slipstream": 2.4170530583588272}}
