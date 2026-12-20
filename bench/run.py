@@ -150,7 +150,7 @@ SIZES: dict[str, dict] = {
                "temps": [0.0, 0.8], "prompt": 128, "new": 32},
         "b6": {"reps": 1, "batch": [512] + [128] * 7, "new": 16, "requests": 10, "warm": 2,
                "rate": 2.0, "b1_prompt": 512, "b1_new": 32, "spec_pair": ["smol135", "smol360"],
-               "spec_k": 4, "block_sizes": [8, 16, 32, 64]},
+               "spec_k": 4, "spec_kv_blocks": 384, "block_sizes": [8, 16, 32, 64]},
     },
     "full": {
         "model": "qwen3-0.6b",
@@ -190,7 +190,9 @@ SIZES: dict[str, dict] = {
                "prompt": 256, "new": 128},
         "b6": {"reps": 2, "batch": [2048] + [128] * 7, "new": 128, "requests": 200, "warm": 20,
                "rate": None, "b1_prompt": 1024, "b1_new": 128,
-               "spec_pair": ["qwen3-0.6b", "qwen3-1.7b"], "spec_k": 4,
+               # both arms of the speculation switch: two mirrored 1024-block pools plus
+               # qwen3-1.7b and qwen3-0.6b weights stay under the 10 GB quiet-pass budget
+               "spec_pair": ["qwen3-0.6b", "qwen3-1.7b"], "spec_k": 4, "spec_kv_blocks": 1024,
                "block_sizes": [8, 16, 32, 64]},
     },
 }  # fmt: skip
@@ -1671,7 +1673,8 @@ def pt_b6(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
         batch = closed_batch(lm, inproc.prompt_windows(ids, c["batch"], max(max(c["batch"]),
                                                                                inproc.STRIDE)),
                              c["new"], draft=d, spec_k=k_spec, **kw)  # fmt: skip
-        n_blocks = blocks_at(L["kv_blocks"], kw.get("block_size", 16))
+        pool = c["spec_kv_blocks"] if sw == "speculation" else L["kv_blocks"]
+        n_blocks = blocks_at(pool, kw.get("block_size", 16))
         raw = run_slipstream_open(lm, reqs, schedule, cfg, n_blocks,
                                   build_kw={**kw, "draft": d, "spec_k": max(k_spec, 1)})
         recs = raw.pop("records")

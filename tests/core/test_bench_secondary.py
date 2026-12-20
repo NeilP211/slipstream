@@ -145,3 +145,12 @@ def test_b4_sweep_runs_every_policy_at_every_cache_cap():
     assert [(s["evict"], s["cache_blocks"]) for s in sweep] == [
         (e, cb) for e in c["policies"] for cb in c["cache_blocks"]]
     assert set(c["policies"]) == {"lru", "fifo"}
+
+
+def test_b6_speculation_pool_fits_the_quiet_pass_budget():
+    # two mirrored pools of qwen3 geometry (114,688 bytes per token) plus both models' weights
+    c = run.SIZES["full"]["b6"]
+    pools = 2 * c["spec_kv_blocks"] * 16 * 114_688
+    weights = 4.06e9 + 1.50e9  # safetensors sizes of qwen3-1.7b and qwen3-0.6b
+    assert pools + weights < run.SIZES["full"]["memory_limit"]
+    assert run.SIZES["smoke"]["b6"]["spec_kv_blocks"] == run.SIZES["smoke"]["load"]["kv_blocks"]
