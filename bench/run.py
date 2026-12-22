@@ -46,7 +46,8 @@ the physical footprint; servers: footprint and resident size of the server proce
 Every point JSON records `provisional`, the environment block (bench/env.py: git sha, versions,
 macOS, chip, RAM, then load average, swap, thermal and power before and after), the model and
 its revision, weight dtype, pool dtype, engine configuration and seed. `--quiet` waits before
-each point until the 1-minute load average is at most 1.0 and no thermal limit is reported,
+each point until the 1-minute load average is at most QUIET_MAX_LOAD (2.2, amended from 1.0 on
+2026-12-22, see the README) and no thermal limit is reported,
 and only then writes `"provisional": false`.
 """
 
@@ -87,7 +88,9 @@ HIDDEN = ("fake",)  # test-only benchmark, run only when named in --only
 SERVERS = ("slipstream", "mlx_lm.server", "llama-server")
 MEMORY_LIMIT_BYTES = 3 * 2**30
 TUNING_SEED, REPORTING_SEED = 1, 2
-QUIET_MAX_LOAD = 1.0
+# Amended 2026-12-22 from 1.0, after a failed gate check on the idle machine and before any quiet
+# point was measured: 1.5 x the median of the idle samples in results/idle_load_2026-12-22.txt.
+QUIET_MAX_LOAD = 2.2
 VENV_BIN = ROOT / ".venv" / "bin"
 PORT = 8110
 MLX_CACHE_MB = 512  # MLX buffer cache limit for both MLX servers (slipstream's default)
@@ -334,7 +337,8 @@ def quiet_gate(max_load: float = QUIET_MAX_LOAD, poll_s: float = 30.0, loadavg=o
         load = loadavg()[0]
         hot = bool(therm())
         if load <= max_load and not hot:
-            return {"load_at_start": load, "waited_s": waited, "polls": polls}
+            return {"load_at_start": load, "max_load": max_load, "waited_s": waited,
+                    "polls": polls}  # fmt: skip
         log(f"quiet: load {load:.2f} (limit {max_load}), thermal limit {hot}; waiting {poll_s} s")
         sleep(poll_s)
         waited += poll_s
@@ -1863,7 +1867,8 @@ def main(argv: list[str] | None = None) -> int:
     size.add_argument("--full", action="store_true", help="the sizes of SPEC section 7")
     ap.add_argument("--only", default=None, help="comma list of: " + ",".join(BENCHES))
     ap.add_argument("--pass", dest="pass_", choices=list(PASSES), default=None)
-    ap.add_argument("--quiet", action="store_true", help="wait for load <= 1.0 before points")
+    ap.add_argument("--quiet", action="store_true",
+                    help=f"wait for load <= {QUIET_MAX_LOAD} before points")  # fmt: skip
     ap.add_argument("--resume", action="store_true", help="skip points already written")
     ap.add_argument("--status", action="store_true", help="report progress and exit")
     ap.add_argument("--out", type=Path, required=True)

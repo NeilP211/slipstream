@@ -5,6 +5,7 @@ the real ones, so this runs on Linux without MLX, models or servers."""
 import json
 import os
 import signal
+import statistics
 import subprocess
 import sys
 from pathlib import Path
@@ -144,8 +145,17 @@ def test_quiet_gate_waits_for_a_low_load_and_no_thermal_limit():
     slept = []
     g = run.quiet_gate(loadavg=lambda: (next(loads), 0, 0), therm=lambda: next(hot),
                        sleep=slept.append, poll_s=30.0, log=lambda *_: None)
-    assert g == {"load_at_start": 0.5, "waited_s": 60.0, "polls": 2}
+    assert g == {"load_at_start": 0.5, "max_load": run.QUIET_MAX_LOAD, "waited_s": 60.0,
+                 "polls": 2}  # fmt: skip
     assert slept == [30.0, 30.0]
+
+
+def test_quiet_gate_line_is_one_and_a_half_times_the_idle_median():
+    lines = (ROOT / "results" / "idle_load_2026-12-22.txt").read_text().splitlines()
+    load1 = [float(x.split()[2]) for x in lines if x.strip() and not x.startswith("#")]
+    assert len(load1) == 45 and min(load1) > 1.0  # the original 1.0 line was never met idle
+    assert statistics.median(load1) == 1.49
+    assert run.QUIET_MAX_LOAD == round(1.5 * statistics.median(load1), 1) == 2.2
 
 
 def test_plans_are_fixed_and_interleaved():
