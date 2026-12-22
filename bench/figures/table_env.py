@@ -29,6 +29,8 @@ def machine_rows(points: dict[str, dict]) -> list[list[str]]:
     throttled = sum(1 for s in snaps if (s.get("therm") or {}).get("throttled"))
     swap_up = sum(1 for e in envs if (e.get("swap_growth_mb") or 0) > 0)
     quiet = [p.get("quiet_gate") for p in points.values()]
+    gated = [q for q in quiet if q]
+    above = sum(1 for q in gated if (q.get("load_at_start") or 0) > 1.0)
     return [
         ["Chip", _set(x.get("chip") for x in st)],
         ["RAM (GiB)", _set(f"{g:g}" for g in gib)],
@@ -46,7 +48,10 @@ def machine_rows(points: dict[str, dict]) -> list[list[str]]:
         ["1-minute load average at point start",
          f"{min(load1):.2f} to {max(load1):.2f}" if load1 else "n/a"],
         ["Points with swap growth", f"{swap_up} of {len(envs)}"],
-        ["Points passed through the quiet gate", f"{sum(1 for q in quiet if q)} of {len(quiet)}"],
+        ["Points passed through the quiet gate", f"{len(gated)} of {len(quiet)}"],
+        ["Quiet gate load line", _set(f"{q['max_load']:g}" for q in gated if "max_load" in q)],
+        ["Gated points that started above the original 1.0 load line",
+         f"{above} of {len(gated)}"],
     ]  # fmt: skip
 
 

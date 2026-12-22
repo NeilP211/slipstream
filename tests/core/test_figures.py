@@ -125,6 +125,19 @@ def test_oracle_summary_and_common_rate():
     assert td.common_rate({}) is None
 
 
+def test_environment_table_counts_points_above_the_original_load_line():
+    import table_env as te
+
+    pts = {"a": {"quiet_gate": {"load_at_start": 1.6, "max_load": 2.2}},
+           "b": {"quiet_gate": {"load_at_start": 0.9, "max_load": 2.2}},
+           "c": {"quiet_gate": {"load_at_start": 1.0}}, "d": {"quiet_gate": None}}  # fmt: skip
+    rows = dict(te.machine_rows(pts))
+    assert rows["Points passed through the quiet gate"] == "3 of 4"
+    assert rows["Quiet gate load line"] == "2.2"
+    assert rows["Gated points that started above the original 1.0 load line"] == "1 of 3"
+    assert dict(te.machine_rows({"d": {}}))["Quiet gate load line"] == "n/a"
+
+
 def test_make_all_on_the_committed_smoke_results(tmp_path):
     import subprocess
 
