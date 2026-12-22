@@ -655,8 +655,19 @@ compares the files with the plan recorded when the run started and prints `compl
 is missing. `--smoke` uses small shapes that keep every process under 3 GB on a shared machine;
 `--full` uses the sizes below. `--pass headline` is tune, B1, B3, B3i, B7 and B7m; `--pass
 secondary` is B2, B4, B5 and B6. `--quiet` waits before each point until the 1-minute
-load average is at most 1.0 and `pmset -g therm` reports no limit, and only then writes
-`"provisional": false`.
+load average is at most 2.2 and `pmset -g therm` reports no limit, and only then writes
+`"provisional": false`. Each point records the load it started at and the line it was held to
+(`quiet_gate`), and table T3 counts the points that started above 1.0.
+
+Gate amendment of 2026-12-22, written after a failed gate check on the idle machine and before
+any quiet point was measured. The line was first set at a 1-minute load of 1.0 without an idle
+sample. On the idle Mac (on AC power, the usual desktop apps open, no benchmark, build or test
+running, CPU about 95% idle) 45 samples taken about every 15 s ran from 1.20 to 2.42, none at
+or below 1.0, so a 1.0 gate would never start a point. The new line is 1.5 times the median of
+those samples (1.49), rounded to one decimal: 2.2. The samples are in
+`results/idle_load_2026-12-22.txt`, and `tests/core/test_bench_resume.py` recomputes the line
+from them. The thermal check is unchanged, and every point still records thermal state, load
+average and swap at its start and end.
 
 | Benchmark | What it measures | Engines |
 |---|---|---|
