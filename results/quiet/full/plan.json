@@ -1,0 +1,89 @@
+{
+ "size": "full",
+ "benches": {
+  "tune": [
+   "slipstream",
+   "mlx_lm.server",
+   "llama-server"
+  ],
+  "b1": [
+   "slipstream-kernel-uniform-rep0",
+   "slipstream-kernel-mixed-rep0",
+   "slipstream-gather-uniform-rep0",
+   "slipstream-gather-mixed-rep0",
+   "mlx_lm-uniform-rep0",
+   "mlx_lm-mixed-rep0",
+   "llama-server-uniform-rep0",
+   "llama-server-mixed-rep0",
+   "llama-server-uniform-rep1",
+   "llama-server-mixed-rep1",
+   "mlx_lm-uniform-rep1",
+   "mlx_lm-mixed-rep1",
+   "slipstream-gather-uniform-rep1",
+   "slipstream-gather-mixed-rep1",
+   "slipstream-kernel-uniform-rep1",
+   "slipstream-kernel-mixed-rep1",
+   "slipstream-kernel-uniform-rep2",
+   "slipstream-kernel-mixed-rep2",
+   "slipstream-gather-uniform-rep2",
+   "slipstream-gather-mixed-rep2",
+   "mlx_lm-uniform-rep2",
+   "mlx_lm-mixed-rep2",
+   "llama-server-uniform-rep2",
+   "llama-server-mixed-rep2"
+  ],
+  "b3": [
+   "search-slipstream-default",
+   "search-slipstream-tuned",
+   "search-slipstream-gather-tuned",
+   "search-mlx_lm.server-default",
+   "search-mlx_lm.server-tuned",
+   "search-llama-server-default",
+   "search-llama-server-tuned",
+   "confirm-slipstream-default-rep0",
+   "confirm-slipstream-tuned-rep0",
+   "confirm-slipstream-gather-tuned-rep0",
+   "confirm-mlx_lm.server-default-rep0",
+   "confirm-mlx_lm.server-tuned-rep0",
+   "confirm-llama-server-default-rep0",
+   "confirm-llama-server-tuned-rep0",
+   "confirm-llama-server-tuned-rep1",
+   "confirm-llama-server-default-rep1",
+   "confirm-mlx_lm.server-tuned-rep1",
+   "confirm-mlx_lm.server-default-rep1",
+   "confirm-slipstream-gather-tuned-rep1",
+   "confirm-slipstream-tuned-rep1",
+   "confirm-slipstream-default-rep1",
+   "confirm-slipstream-default-rep2",
+   "confirm-slipstream-tuned-rep2",
+   "confirm-slipstream-gather-tuned-rep2",
+   "confirm-mlx_lm.server-default-rep2",
+   "confirm-mlx_lm.server-tuned-rep2",
+   "confirm-llama-server-default-rep2",
+   "confirm-llama-server-tuned-rep2",
+   "verdict"
+  ],
+  "b3i": [
+   "search-slipstream",
+   "search-mlx_lm",
+   "memory-slipstream",
+   "memory-mlx_lm",
+   "verdict"
+  ],
+  "b7": [
+   "float16",
+   "bfloat16"
+  ],
+  "b7m": [
+   "slipstream-kernel-rep0",
+   "slipstream-gather-rep0",
+   "mlx_lm-rep0",
+   "mlx_lm-rep1",
+   "slipstream-gather-rep1",
+   "slipstream-kernel-rep1",
+   "slipstream-kernel-rep2",
+   "slipstream-gather-rep2",
+   "mlx_lm-rep2"
+  ]
+ }
+}

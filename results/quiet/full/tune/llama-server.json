@@ -1,0 +1,313 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "tune",
+ "point": "llama-server",
+ "size": "full",
+ "params": {
+  "engine": "llama-server"
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.70947265625,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-22",
+ "command": "uv run python bench/run.py --point tune/llama-server --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.70947265625, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "2d13592",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797981218.294,
+   "loadavg": [
+    1.71,
+    2.05,
+    2.28
+   ],
+   "swap": {
+    "total_mb": 5120.0,
+    "used_mb": 3398.75,
+    "free_mb": 1721.25
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 158918547,
+    "pageouts": 4479902,
+    "swapins": 4853979,
+    "swapouts": 7150608
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797984696.403,
+   "loadavg": [
+    2.51,
+    2.68,
+    2.8
+   ],
+   "swap": {
+    "total_mb": 8192.0,
+    "used_mb": 3936.19,
+    "free_mb": 4255.81
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 161741947,
+    "pageouts": 4497140,
+    "swapins": 6922820,
+    "swapouts": 17074902
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 537.44
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": null,
+ "engine_config": {
+  "grid": [
+   {
+    "np": 4
+   },
+   {
+    "np": 8
+   },
+   {
+    "np": 16
+   },
+   {
+    "np": 32
+   }
+  ]
+ },
+ "seed": 1,
+ "memory": {
+  "max_process_bytes": 12571159208,
+  "point_process_footprint_peak_bytes": 267454144,
+  "limit_bytes": 10000000000,
+  "under_limit": false
+ },
+ "result": {
+  "engine": "llama-server",
+  "level_s": 2.0,
+  "tuning_seed": 1,
+  "coarse": {
+   "config": {
+    "start": 0.25,
+    "factor": 2.0,
+    "bisect_steps": 0,
+    "max_rate": 64.0,
+    "levels": [
+     2.0
+    ]
+   },
+   "grid": [
+    0.25,
+    0.5,
+    1.0
+   ],
+   "measured_order": [
+    0.25,
+    0.5,
+    1.0
+   ],
+   "verdicts": {
+    "0.25": {
+     "requests": 200,
+     "failures": 0,
+     "p99_ttft_s": 1.3398699579993263,
+     "mean_tpot_s": 0.020646267056722102,
+     "pass": {
+      "2.0": true
+     }
+    },
+    "0.5": {
+     "requests": 200,
+     "failures": 0,
+     "p99_ttft_s": 1.8186709580477327,
+     "mean_tpot_s": 0.026721889745196785,
+     "pass": {
+      "2.0": true
+     }
+    },
+    "1.0": {
+     "requests": 200,
+     "failures": 0,
+     "p99_ttft_s": 54.3362112090108,
+     "mean_tpot_s": 0.05482035375223257,
+     "pass": {
+      "2.0": false
+     }
+    }
+   },
+   "brackets": {
+    "2.0": {
+     "r_pass": 0.5,
+     "r_fail": 1.0,
+     "width": 1.0
+    }
+   }
+  },
+  "coarse_r_pass": 0.5,
+  "rate": 0.5,
+  "rate_note": null,
+  "configs": [
+   {
+    "config": {
+     "np": 4
+    },
+    "p99_ttft_s": 7.254953042021953,
+    "mean_tpot_s": 0.029672350672675624,
+    "valid": true,
+    "memory": {
+     "footprint": {
+      "method": "proc_pid_rusage ri_phys_footprint",
+      "hz": 5.0,
+      "duration_s": 458.634,
+      "peak_bytes": 12481030704,
+      "last_bytes": 12325300664,
+      "marks": {
+       "loaded": 3847475688
+      },
+      "base": "loaded",
+      "peak_delta_bytes": 8633555016
+     },
+     "rss_peak_bytes": 9596502016,
+     "max_process_bytes": 12481030704
+    }
+   },
+   {
+    "config": {
+     "np": 8
+    },
+    "p99_ttft_s": 2.546157124976162,
+    "mean_tpot_s": 0.034090130112265485,
+    "valid": true,
+    "memory": {
+     "footprint": {
+      "method": "proc_pid_rusage ri_phys_footprint",
+      "hz": 5.0,
+      "duration_s": 455.804,
+      "peak_bytes": 12502690400,
+      "last_bytes": 12447836672,
+      "marks": {
+       "loaded": 3849490920
+      },
+      "base": "loaded",
+      "peak_delta_bytes": 8653199480
+     },
+     "rss_peak_bytes": 7709655040,
+     "max_process_bytes": 12502690400
+    }
+   },
+   {
+    "config": {
+     "np": 16
+    },
+    "p99_ttft_s": 4.6585941669764,
+    "mean_tpot_s": 0.03936613010884804,
+    "valid": true,
+    "memory": {
+     "footprint": {
+      "method": "proc_pid_rusage ri_phys_footprint",
+      "hz": 5.0,
+      "duration_s": 455.81,
+      "peak_bytes": 12524153392,
+      "last_bytes": 12306508264,
+      "marks": {
+       "loaded": 3854619160
+      },
+      "base": "loaded",
+      "peak_delta_bytes": 8669534232
+     },
+     "rss_peak_bytes": 7525335040,
+     "max_process_bytes": 12524153392
+    }
+   },
+   {
+    "config": {
+     "np": 32
+    },
+    "p99_ttft_s": 2.494341916986741,
+    "mean_tpot_s": 0.036214422534806806,
+    "valid": true,
+    "memory": {
+     "footprint": {
+      "method": "proc_pid_rusage ri_phys_footprint",
+      "hz": 5.0,
+      "duration_s": 456.61,
+      "peak_bytes": 12571159208,
+      "last_bytes": 12552284816,
+      "marks": {
+       "loaded": 3865055816
+      },
+      "base": "loaded",
+      "peak_delta_bytes": 8706103392
+     },
+     "rss_peak_bytes": 8043560960,
+     "max_process_bytes": 12571159208
+    }
+   }
+  ],
+  "winner": {
+   "config": {
+    "np": 32
+   },
+   "p99_ttft_s": 2.494341916986741,
+   "mean_tpot_s": 0.036214422534806806
+  },
+  "workload": {
+   "workload": "burstgpt",
+   "seed": 1,
+   "tokenizer": "Qwen/Qwen3-0.6B",
+   "burstgpt": {
+    "rows_total": 1429737,
+    "kept": 145707,
+    "dropped_api_log": 1275518,
+    "dropped_failed": 8512,
+    "dropped_empty_prompt": 0,
+    "prompt_clip": 2048,
+    "output_clip": 256,
+    "prompt_clipped": 5410,
+    "output_clipped": 67136,
+    "prompt_clip_rate": 0.037129307445764446,
+    "output_clip_rate": 0.46076029291660664
+   },
+   "prompt_clip": 2048,
+   "output_clip": 256
+  }
+ },
+ "complete": true
+}
