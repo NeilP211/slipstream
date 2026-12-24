@@ -669,6 +669,53 @@ those samples (1.49), rounded to one decimal: 2.2. The samples are in
 from them. The thermal check is unchanged, and every point still records thermal state, load
 average and swap at its start and end.
 
+### Quiet pass 1 (2026-12-22 to 2026-12-24)
+
+The headline pass (`--pass headline`: tune, B1, B3, B3i, B7, B7m) ran detached from 14:27:57 on
+2026-12-22 to 00:17:51 on 2026-12-24, 33 h 50 min of wall time, and finished 72 of 72 points. The
+gate held back 20 points with 69 waits of 30 s, about 35 minutes in total. 71 points started
+above the original 1.0 load line and none above 2.2. Figures and tables are in `docs/figures/`;
+`headline.py` prints every number below with the rule applied to it.
+
+**Runs that do not count.** A rate is valid only if at least 99% of its requests return
+full-length output. No mlx_lm.server run met that. The server's generation thread died with a
+Metal out-of-memory error in all of its runs (7 tuning configurations, the coarse tuning rate, 2
+searches, 6 confirmations), all at 0.25 req/s, the lowest rate; between 2% and 40% of the
+requests of a run finished. So there is no valid HTTP measurement of mlx-lm, and "mlx-lm tuned"
+only means the first configuration of the grid. The same batch generator run in process on the
+same schedule finished every request, so the failure belongs to the server process. Its prompt
+cache, left at the default size here and turned off in the smoke runs, is the likely cause, but
+this pass does not isolate it. llama-server (tuned) also has 3 invalid rates, 0.648 req/s and up.
+
+**Confirmation.** The 2 s pass rate of every configuration that had one failed its confirmation
+runs (3 x 500 requests): the confirmation p99 came out higher than in the 300-request search.
+The 2 s brackets are therefore search results, marked unconfirmed wherever they are shown.
+
+**Memory limit.** `bench/run.py` sets a limit of 10 GB (9.31 GiB) per process for full-size
+runs, a budget chosen before the pass for a 16 GB machine. A point above it is recorded and
+makes the run exit with an error; nothing is stopped, dropped or rerun. 24 points crossed it, at
+10.59 to 12.18 GiB: every mlx_lm.server and llama-server point of tune and B3, and mlx-lm in
+process on B1 mixed and on B7m. No slipstream point did (largest 8.91 GiB). Swap use grew during
+23 points, among them all of the mlx-lm B1 mixed and B7m runs, so those mlx-lm timings may be
+slower than the engine is with more memory.
+
+| Claim, as fixed before the pass | Measured | Verdict |
+|---|---|---|
+| C1: at least 1.2x the request rate of tuned mlx-lm at p99 TTFT 2 s | HTTP: void. In process: lower end 1.54, upper end unknown, because mlx-lm missed 2 s at the lowest rate (p99 2.09 s); at 4 s, 1.41 to 1.68. Search brackets only, against an untuned mlx-lm | not established |
+| C2: mlx-lm uses at least 2x the KV memory | footprint delta 2113 MiB against 3689 MiB, ratio 1.75, at 0.25 req/s | fails |
+| C3: cost of the block-table kernel, bf16, attention only | 1.53x to 2.19x dense on uniform batches of 8 or more; 0.91x and 1.04x on the two mixed-length shapes; gather is slower than the kernel on every shape | above the 1.5x line |
+
+Closed-loop output tokens per second at batch 32 (B1, median of 3):
+
+| Prompts | slipstream kernel | slipstream gather | mlx-lm | llama-server |
+|---|---|---|---|---|
+| uniform, 256 tokens | 291.8 | 243.0 | 377.8 | 417.5 |
+| mixed, 1 x 2048 + 31 x 128 | 318.3 | 149.2 | 191.2 (over the memory limit, swapping) | 448.6 |
+
+With the kernel, slipstream is slower than mlx-lm at every uniform batch size and faster at every
+mixed batch size from 2 up. llama-server, which runs f16 weights, has the highest throughput at
+every batch size from 2 up in both variants.
+
 | Benchmark | What it measures | Engines |
 |---|---|---|
 | tune | coarse rate grid of each server's default configuration with the tuning seed (1), then at most 8 configurations at that rate; winner: lowest p99 TTFT among those with mean time per output token at most 100 ms | slipstream (`prefill_tokens` x `max_prefill_segments`), mlx_lm.server (`--prompt-concurrency` x `--decode-concurrency`, then `--prefill-step-size`), llama-server (`-np`) |
