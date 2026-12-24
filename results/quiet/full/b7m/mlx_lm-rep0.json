@@ -1,0 +1,296 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b7m",
+ "point": "mlx_lm-rep0",
+ "size": "full",
+ "params": {
+  "engine": "mlx_lm",
+  "rep": 0
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.91259765625,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-24",
+ "command": "uv run python bench/run.py --point b7m/mlx_lm-rep0 --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.91259765625, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "2d13592",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798088845.944,
+   "loadavg": [
+    1.91,
+    1.72,
+    1.69
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2139.38,
+    "free_mb": 932.62
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 200544900,
+    "pageouts": 4801170,
+    "swapins": 25204695,
+    "swapouts": 99909265
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798088935.601,
+   "loadavg": [
+    0.96,
+    1.48,
+    1.6
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 2927.69,
+    "free_mb": 1168.31
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 200624107,
+    "pageouts": 4801568,
+    "swapins": 25204791,
+    "swapouts": 99959717
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 788.31
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16 (contiguous cache, left padded)",
+ "engine_config": {
+  "prefill_batch_size": 8,
+  "completion_batch_size": 32,
+  "prefill_step_size": 2048,
+  "stop_tokens": null,
+  "cache_mb": 512
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 11633035688,
+  "point_process_footprint_peak_bytes": 11633035688,
+  "limit_bytes": 10000000000,
+  "under_limit": false
+ },
+ "result": {
+  "engine": "mlx_lm",
+  "new_tokens": 64,
+  "shapes": {
+   "B1 T1024": {
+    "lens": [
+     1024
+    ],
+    "decode": {
+     "median_ms": 16.09512499999255,
+     "min_ms": 16.00766699993983,
+     "steps": 59
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 1755189696,
+    "wall_s": 1.660567999992054
+   },
+   "B1 T4096": {
+    "lens": [
+     4096
+    ],
+    "decode": {
+     "median_ms": 20.36420803051442,
+     "min_ms": 20.105000003241003,
+     "steps": 59
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 2207129972,
+    "wall_s": 5.124237624986563
+   },
+   "B8 T1024": {
+    "lens": [
+     1024,
+     1024,
+     1024,
+     1024,
+     1024,
+     1024,
+     1024,
+     1024
+    ],
+    "decode": {
+     "median_ms": 47.98899998422712,
+     "min_ms": 47.56766598438844,
+     "steps": 59
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 2690385848,
+    "wall_s": 8.189932125038467
+   },
+   "B8 T2048": {
+    "lens": [
+     2048,
+     2048,
+     2048,
+     2048,
+     2048,
+     2048,
+     2048,
+     2048
+    ],
+    "decode": {
+     "median_ms": 59.22166595701128,
+     "min_ms": 58.711124991532415,
+     "steps": 59
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 3708422012,
+    "wall_s": 16.297662750002928
+   },
+   "B32 T512": {
+    "lens": [
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512
+    ],
+    "decode": {
+     "median_ms": 69.56191698554903,
+     "min_ms": 67.19133298611268,
+     "steps": 53
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 6254956012,
+    "wall_s": 14.737935000041034
+   },
+   "B8 1x4096+7x256": {
+    "lens": [
+     4096,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "decode": {
+     "median_ms": 62.54718700074591,
+     "min_ms": 60.7712910277769,
+     "steps": 58
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 5767882018,
+    "wall_s": 19.131793582986575
+   },
+   "B32 2x2048+30x128": {
+    "lens": [
+     2048,
+     2048,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128
+    ],
+    "decode": {
+     "median_ms": 80.61599999200553,
+     "min_ms": 66.72329205321148,
+     "steps": 53
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 11403537576,
+    "wall_s": 20.950595833011903
+   }
+  },
+  "method": "decode step = median gap between full-batch steps, first 4 dropped"
+ },
+ "complete": true
+}
