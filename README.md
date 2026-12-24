@@ -683,9 +683,25 @@ Metal out-of-memory error in all of its runs (7 tuning configurations, the coars
 searches, 6 confirmations), all at 0.25 req/s, the lowest rate; between 2% and 40% of the
 requests of a run finished. So there is no valid HTTP measurement of mlx-lm, and "mlx-lm tuned"
 only means the first configuration of the grid. The same batch generator run in process on the
-same schedule finished every request, so the failure belongs to the server process. Its prompt
-cache, left at the default size here and turned off in the smoke runs, is the likely cause, but
-this pass does not isolate it. llama-server (tuned) also has 3 invalid rates, 0.648 req/s and up.
+same schedule finished every request, so the failure belongs to the server process. This pass does not
+isolate the cause; the diagnostic below does. llama-server (tuned) also has 3 invalid rates,
+0.648 req/s and up.
+
+**Why the mlx_lm.server runs died (diagnostic, 2026-12-24).** This was run after the pass and is
+outside the registered plan. It supports no timing claim, and the results above are unchanged.
+`bench/baselines/probe_prompt_cache.py` repeated the first tuning run (configuration 0, tuning
+seed, 0.25 req/s) twice, once per arm, with one flag changed:
+
+| Prompt cache | Full-length requests | Server | Metal memory in use, peak | Largest size the prompt cache reported |
+|---|---|---|---|---|
+| default (10 entries) | 43 of 200 | died, Metal out of memory | 11.27 GiB | 1.13 GiB |
+| `--prompt-cache-size 0` | 200 of 200 | stayed up | 3.51 GiB | 0 GiB |
+
+So with this workload on this machine the prompt cache is what runs the server out of memory. The
+cache counted at most 1.13 GiB for its own entries, far less than the difference between the two
+arms; the probe does not show where the rest is held. The registered runs keep the server's
+default, so C1 stays without a valid HTTP baseline. Data:
+`results/diagnostic/mlx_server_prompt_cache.json`.
 
 **Confirmation.** The 2 s pass rate of every configuration that had one failed its confirmation
 runs (3 x 500 requests): the confirmation p99 came out higher than in the 300-request search.
