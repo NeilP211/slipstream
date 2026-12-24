@@ -1,0 +1,4581 @@
+{
+ "schema": "slipstream.pytest_report/v1",
+ "date": "2026-12-24",
+ "args": [
+  "-q",
+  "tests",
+  "--report-json",
+  "results/quiet/pytest_report.json"
+ ],
+ "python": "3.12.2",
+ "exitstatus": 1,
+ "counts": {
+  "passed": 702,
+  "failed": 1,
+  "skipped": 5
+ },
+ "tests": [
+  {
+   "nodeid": "tests/core/test_bench_env.py::test_capture_never_raises_without_tools",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_env.py::test_power",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_env.py::test_swapusage",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_env.py::test_therm_quiet_and_limited",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_env.py::test_therm_warning_level_counts_as_throttled",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_env.py::test_vm_stat",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_killed_rate_search_resumes_from_its_rate_files",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_killed_run_resumes_and_skips_finished_points",
+   "outcome": "passed",
+   "duration_s": 0.715,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_plans_are_fixed_and_interleaved",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_point_json_carries_the_environment_block_and_provisional",
+   "outcome": "passed",
+   "duration_s": 0.453,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_quiet_gate_line_is_one_and_a_half_times_the_idle_median",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_quiet_gate_waits_for_a_low_load_and_no_thermal_limit",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_status_flags_a_point_without_the_environment_block",
+   "outcome": "passed",
+   "duration_s": 0.523,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_tuning_winner_is_the_lowest_p99_that_meets_the_token_rate",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_unfinished_files_do_not_count_as_done",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_resume.py::test_without_resume_every_point_runs_again_and_drops_its_rate_files",
+   "outcome": "passed",
+   "duration_s": 0.977,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b4_plan_is_one_child_point_per_trace[full]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b4_plan_is_one_child_point_per_trace[smoke]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b4_sweep_runs_every_policy_at_every_cache_cap",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b4_unscaled_statistics_of_the_selected_records",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b5_smoke_uses_pair_p1_and_full_uses_p2_and_p3",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b5_speedups_are_against_the_same_batch_and_temperature_without_a_draft",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b6_has_one_point_per_switch_with_the_baseline_arm_first[full]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b6_has_one_point_per_switch_with_the_baseline_arm_first[smoke]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b6_speculation_pool_fits_the_quiet_pass_budget",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_b6_summary_takes_medians_over_reps_and_compares_with_the_first_arm",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_block_size_arms_keep_the_pool_token_capacity",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_each_b6_arm_changes_exactly_one_knob",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_relative_change_and_none_handling",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_secondary_pass_holds_b2_b4_b5_b6",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_bench_secondary.py::test_spec_stats_acceptance_and_tokens_per_iteration",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_admit_publishes_full_blocks_and_second_admit_hits",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_alloc_prefers_free_list_over_cached_blocks",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_alloc_until_empty_then_none",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_cache_blocks_cap_holds",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_cache_blocks_zero_keeps_nothing",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_check_detects_a_broken_ref_count",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_decref_below_zero_and_bad_incref_raise",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_duplicate_prefix_computed_twice_publishes_once",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_eviction_never_returns_a_block_with_ref_above_zero",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_fifo_ignores_hits_and_lru_does_not",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_fork_at_block_boundary_needs_no_copy",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_fork_then_write_triggers_exactly_one_copy_and_leaves_sibling_untouched",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_fresh_pool",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_lookup_never_matches_the_whole_prompt",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_peak_live_blocks_counts_revival_once",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_policy_none_frees_everything_on_release",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_prepare_write_is_atomic_when_the_pool_is_short",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks.py::test_tail_first_release_order",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_blocks_stateful.py::TestAllocatorMachine::runTest",
+   "outcome": "passed",
+   "duration_s": 2.914,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_check_numbers.py::test_cli_exit_codes",
+   "outcome": "passed",
+   "duration_s": 0.115,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_check_numbers.py::test_correct_fixture_passes",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_check_numbers.py::test_extraction_reads_units_signs_and_separators",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_check_numbers.py::test_extraction_skips_code_dates_versions_identifiers_and_links",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_check_numbers.py::test_match_uses_the_written_precision",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_check_numbers.py::test_planted_wrong_number_fails",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_check_numbers.py::test_values_include_numeric_keys_and_skip_booleans",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_failures_and_timeouts_stay_in_the_denominator",
+   "outcome": "passed",
+   "duration_s": 1.094,
+   "lines": [
+    "O12 failures: 20 requests, 14 ok, errors {'HTTP 500: {\"error\":{\"message\":\"scripted ': 4, 'timeout': 2}, p99 ttft None, misses 6"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_parse_sse_line",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_percentile_counts_misses_as_infinite",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_poisson_schedule_is_seeded_and_has_the_rate",
+   "outcome": "passed",
+   "duration_s": 0.011,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_request_body_is_greedy_streaming_without_seed",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_send_times_hold_the_schedule_while_responses_are_slow",
+   "outcome": "failed",
+   "duration_s": 17.947,
+   "lines": [
+    "O12 send: 150 requests, peak in flight 150, client send lag max 3.77 ms, server arrival minus schedule max 8.64 ms (gate 5 ms) (run 1 of at most 3: miss)",
+    "O12 send: 150 requests, peak in flight 150, client send lag max 2.58 ms, server arrival minus schedule max 9.81 ms (gate 5 ms) (run 2 of at most 3: miss)",
+    "O12 send: 150 requests, peak in flight 150, client send lag max 2.45 ms, server arrival minus schedule max 8.66 ms (gate 5 ms) (run 3 of at most 3: miss)"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_summary_json_round_trips",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_client_mock.py::test_ttft_matches_the_injected_delay",
+   "outcome": "passed",
+   "duration_s": 2.086,
+   "lines": [
+    "O12 ttft: 30 requests, |measured - injected| max 4.94 ms, mean 3.31 ms (gate 5 ms); mock timer error max 2.22 ms; |tpot - 5 ms| max 0.67 ms (run 1 of at most 3: pass)"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_dashcheck.py::test_clean_file_and_exit_codes",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_dashcheck.py::test_flags_both_dashes_with_line_numbers",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_byte_level_splits_characters",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_deltas_join_to_full_decode",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_earliest_stop_wins_and_flush_returns_held_text",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_partial_match_released_when_it_is_not_a_stop",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_prefixes_never_emit_replacement_chars",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_random_ids_join_after_flush",
+   "outcome": "passed",
+   "duration_s": 0.01,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_real_templates_match_transformers[qwen3-0.6b-kwargs1]",
+   "outcome": "passed",
+   "duration_s": 0.365,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_real_templates_match_transformers[qwen3-0.6b-kwargs2]",
+   "outcome": "passed",
+   "duration_s": 0.339,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_real_templates_match_transformers[smol135-kwargs0]",
+   "outcome": "passed",
+   "duration_s": 1.122,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_real_tokenizers_stream[qwen3-0.6b]",
+   "outcome": "passed",
+   "duration_s": 0.145,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_real_tokenizers_stream[smol135]",
+   "outcome": "passed",
+   "duration_s": 0.035,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_skip_special_tokens",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_stop_at_start",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_stop_inside_one_delta",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_stop_spanning_deltas_and_held_back_text",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_template_errors_are_chat_template_errors",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_template_from_dir",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_template_is_sandboxed",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_detok.py::test_toy_template",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_cancel_through_inbox",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_on_event_callback_sees_every_event",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[0]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[10]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[11]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[12]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[13]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[14]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[15]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[16]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[17]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[18]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[19]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[1]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[2]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[3]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[4]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[5]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[6]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[7]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[8]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_outputs_equal_toy_lm_alone[9]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_peak_live_blocks_includes_allocation_before_same_plan_preemption",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_peak_live_blocks_tracked",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_rejected_request_becomes_an_error_event",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_sim_clock_advances_by_cost_model_and_jumps_idle_gaps",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_engine.py::test_unknown_clock_rejected",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_artifact_dir_layout",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_cli_fetch_reports_verified_artifacts_offline",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_cli_fetch_traces_pins_on_first_use_offline",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_compare_beyond_head",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_download_bad_checksum_raises_and_leaves_no_file",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_download_oversized_part_restarts",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_download_resumes_from_part_file",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_download_short_body_raises",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_download_writes_and_verifies",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_fetch_artifact_replaces_corrupt_file",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_fetch_artifact_skips_verified_files",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_file_url_model_and_dataset",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_load_manifest_and_select_set",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_load_manifest_rejects_bad_entries",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_load_manifest_trace_kind_allows_unpinned_files",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_model_identity_from_the_repo_manifest",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_model_identity_tracks_checksums_and_unknown_models",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_pin_manifest_refuses_a_missing_or_ambiguous_entry",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_repo_manifest_is_valid",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_sha256_file_matches_hashlib",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_trace_first_fetch_pins_size_and_sha_into_the_manifest",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_unsafe_paths_rejected",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_verify_missing",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_verify_ok",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_verify_sha_mismatch_same_size",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_fetch.py::test_verify_size_mismatch_skips_hash",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_a_pass_rate_that_failed_its_confirmation_is_unconfirmed",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_bootstrap_interval_brackets_the_estimate_and_is_seeded",
+   "outcome": "passed",
+   "duration_s": 0.017,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_c1_uses_the_conservative_end_and_the_lower_interval",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_environment_table_counts_points_above_the_original_load_line",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_f3_leaves_out_invalid_rates_and_says_so",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_headline_c1_holds_with_a_valid_confirmed_baseline",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_headline_does_not_claim_c1_against_an_invalid_baseline",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_headline_level_falls_back_to_4s_only_when_nobody_meets_2s",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_headline_prints_a_shape_without_full_batch_decode_steps",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_k3_reads_uniform_batches_of_eight_or_more_only",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_k4_trips_on_either_condition",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_load_points_skips_rate_folders",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_make_all_on_the_committed_smoke_results",
+   "outcome": "passed",
+   "duration_s": 1.723,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_md_table_and_fmt",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_oracle_summary_and_common_rate",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_percentile_matches_the_load_client",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_provisional_unless_every_point_says_false",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_rates_below_99_percent_full_length_are_invalid",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_run_flags_name_the_points_over_the_memory_limit_or_with_swap_growth",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_size_dir_prefers_full",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_figures.py::test_t4_marks_invalid_and_unconfirmed_brackets",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_batch_ttft_is_the_last_first_token",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_decode_step_drops_warmup_gaps_and_takes_the_median",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_k4_quiet_when_both_conditions_hold",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_k4_trips_on_slow_decode",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_k4_trips_on_ttft_not_below",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_kv_bytes_qwen3_geometry",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_median",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_pool_blocks_cover_the_shape_and_the_watermark",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_probe_check_uses_the_mean_of_the_probe_reps",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_prompt_windows_are_disjoint_and_sized",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_inproc_stats.py::test_summarize_takes_the_median_over_reps",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[0-12]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[0-40]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[1-12]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[1-40]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[10-12]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[10-40]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[11-12]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[11-40]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[12-12]",
+   "outcome": "passed",
+   "duration_s": 0.014,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[12-40]",
+   "outcome": "passed",
+   "duration_s": 0.012,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[13-12]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[13-40]",
+   "outcome": "passed",
+   "duration_s": 0.009,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[14-12]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[14-40]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[15-12]",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[15-40]",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[16-12]",
+   "outcome": "passed",
+   "duration_s": 0.011,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[16-40]",
+   "outcome": "passed",
+   "duration_s": 0.011,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[17-12]",
+   "outcome": "passed",
+   "duration_s": 0.01,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[17-40]",
+   "outcome": "passed",
+   "duration_s": 0.009,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[18-12]",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[18-40]",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[19-12]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[19-40]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[2-12]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[2-40]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[20-12]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[20-40]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[21-12]",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[21-40]",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[22-12]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[22-40]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[23-12]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[23-40]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[24-12]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[24-40]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[25-12]",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[25-40]",
+   "outcome": "passed",
+   "duration_s": 0.013,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[26-12]",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[26-40]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[27-12]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[27-40]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[28-12]",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[28-40]",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[29-12]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[29-40]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[3-12]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[3-40]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[4-12]",
+   "outcome": "passed",
+   "duration_s": 0.012,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[4-40]",
+   "outcome": "passed",
+   "duration_s": 0.011,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[5-12]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[5-40]",
+   "outcome": "passed",
+   "duration_s": 0.01,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[6-12]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[6-40]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[7-12]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[7-40]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[8-12]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[8-40]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[9-12]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_equals_synchronous_and_keeps_kv_integrity[9-40]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_steps_happen_and_eos_row_is_wasted_safely",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_with_cancel",
+   "outcome": "passed",
+   "duration_s": 0.047,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_lookahead_with_expected_history_check",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_plan_ahead_needs_no_preemption",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_plan_ahead_refuses_last_token_forced_and_prefill",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_plan_ahead_refuses_unsafe_states",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_lookahead.py::test_step_timing_breakdown",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mem.py::test_bytearray_helper_reads_within_ten_percent",
+   "outcome": "passed",
+   "duration_s": 1.527,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mem.py::test_footprint_of_this_process_is_positive",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mem.py::test_sampler_polls_marks_and_stops_when_the_process_is_gone",
+   "outcome": "passed",
+   "duration_s": 0.037,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mem.py::test_sampler_rate_is_close_to_hz",
+   "outcome": "passed",
+   "duration_s": 0.511,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mem.py::test_summarize_peak_last_and_delta_from_a_mark",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mem.py::test_summarize_without_samples_or_base",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mem.py::test_within_is_a_relative_band",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_allocator_mutant_is_caught[evicts_live_block]",
+   "outcome": "passed",
+   "duration_s": 0.058,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_allocator_mutant_is_caught[hash_entry_left_after_eviction]",
+   "outcome": "passed",
+   "duration_s": 0.026,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_allocator_mutant_is_caught[missing_decref_on_finish]",
+   "outcome": "passed",
+   "duration_s": 0.026,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_allocator_mutant_is_caught[publishes_partial_block]",
+   "outcome": "passed",
+   "duration_s": 0.019,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_machine_passes_without_mutants",
+   "outcome": "passed",
+   "duration_s": 3.535,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_scheduler_mutant_is_caught[preempted_victim_keeps_a_block]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_scheduler_mutant_is_caught[publish_before_commit]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_scheduler_mutant_is_caught[wrong_slot_at_block_boundary]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_simulation_passes_without_mutants",
+   "outcome": "passed",
+   "duration_s": 0.615,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_spec_mutant_is_caught[publishes_tentative_rows]",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_spec_simulation_passes_without_mutants",
+   "outcome": "passed",
+   "duration_s": 1.267,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_unrelated_exception_is_not_mutant_detection[check_allocator_mutant-missing_decref_on_finish]",
+   "outcome": "passed",
+   "duration_s": 0.01,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_mutants.py::test_unrelated_exception_is_not_mutant_detection[check_scheduler_mutant-preempted_victim_keeps_a_block]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_abba_order",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_best_value_per_parameter",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_decide_needs_lower_median_and_separate_iqr",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_fp16_decision_needs_a_win_and_no_overflow",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_overflow_verdict_needs_every_layer_below_the_limit_and_finite",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_pick_kernel_max_q",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_quartiles_linear_interpolation",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_spec_graph_decision_needs_a_win_on_every_temperature_and_the_guard",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_perf_ab.py::test_summarize_steps_shares",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_chain_depends_on_parent_and_order",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_chain_hash_is_blake2b_128_over_le_uint32",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_chain_rejects_partial_block_and_bad_tokens",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_dequeue_of_unqueued_block_is_an_error",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_evict_one_removes_hash_entry_and_returns_block",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_heap_stays_bounded_under_churn",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_lookup_respects_max_blocks_and_partial_tail",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_lookup_walks_from_root_and_stops_at_first_miss",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_lru_orders_by_last_release_and_fifo_by_first_publish",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_policy_none_never_publishes",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_publish_refuses_a_second_block_for_the_same_hash",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_root_depends_on_salt_fingerprint_dtype_and_block_size",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_prefix.py::test_unknown_policy_rejected",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_abba_order",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[0.37]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[0.9]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[1.0]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[12.0]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[2.6]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[31.0]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[47.5]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[5.3]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_contains_the_knee_and_is_at_most_10_percent_wide[7.77]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_bracket_property_over_many_random_knees",
+   "outcome": "passed",
+   "duration_s": 0.028,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_coarse_pass_is_the_last_grid_pass_before_the_first_fail",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_confirmation_needs_the_pooled_p99_and_two_of_three_repetitions",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_each_rate_is_measured_once_and_the_grid_stops_when_every_level_fails",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_edges_fail_at_the_first_rate_and_pass_up_to_the_cap",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_rate_keys_are_stable",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_ratio_interval_is_conservative_at_both_ends",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_slo_verdict_agrees_with_the_load_client_summary",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_slo_verdict_counts_failures_as_misses_and_checks_tpot",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rate_search.py::test_sustained_interval_and_confirmation_flags",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_arrival_during_step_includes_wait_until_next_step",
+   "outcome": "passed",
+   "duration_s": 0.023,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_arrival_timing_needs_arrival_field",
+   "outcome": "passed",
+   "duration_s": 0.026,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_arrival_timing_releases_at_scaled_arrival",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_bad_config_and_runner",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_cache_blocks_cap_limits_reuse",
+   "outcome": "passed",
+   "duration_s": 0.097,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_cached_tokens_never_cover_the_whole_prompt",
+   "outcome": "passed",
+   "duration_s": 0.024,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_cli_all_rejected_writes_reports_and_returns_failure",
+   "outcome": "passed",
+   "duration_s": 0.024,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_cli_replay_reports_bad_trace",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_cli_replay_writes_a_valid_report",
+   "outcome": "passed",
+   "duration_s": 0.053,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_closed_replay_waits_for_file_order_before_releasing_shared_prompts",
+   "outcome": "passed",
+   "duration_s": 0.023,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_closed_timing_keeps_sessions_sequential",
+   "outcome": "passed",
+   "duration_s": 0.085,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_empty_recorded_output_is_rejected_without_caching_a_continuation",
+   "outcome": "passed",
+   "duration_s": 0.023,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_evict_none_never_hits[auto]",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_evict_none_never_hits[closed]",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_example_forced_sessions_reuse_output_blocks",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_example_trace_is_the_documented_shape",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_replay_counts_evicted_rows_but_excludes_the_pending_token",
+   "outcome": "passed",
+   "duration_s": 0.023,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_replay_is_deterministic",
+   "outcome": "passed",
+   "duration_s": 0.097,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_request_larger_than_the_pool_is_an_error_row",
+   "outcome": "passed",
+   "duration_s": 0.023,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_salt_check_detects_dropped_salt",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_salt_isolates_namespaces",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_second_call_of_a_session_hits_the_cache[auto]",
+   "outcome": "passed",
+   "duration_s": 0.055,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_second_call_of_a_session_hits_the_cache[closed]",
+   "outcome": "passed",
+   "duration_s": 0.049,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_teacher_forced_output_is_reused_by_the_next_call",
+   "outcome": "passed",
+   "duration_s": 0.05,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_replay_fake.py::test_tiny_pool_preempts_and_still_finishes",
+   "outcome": "passed",
+   "duration_s": 0.043,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_100k_draws_pass_a_20_bin_chi_square",
+   "outcome": "passed",
+   "duration_s": 0.089,
+   "lines": [
+    "rng 20-bin chi-square on 100,000 draws: stat 14.54, p 0.7514"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_draws_across_seeds_and_streams_are_uniform",
+   "outcome": "passed",
+   "duration_s": 0.087,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_extreme_inputs_stay_in_range",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_neighbouring_seeds_and_positions_differ",
+   "outcome": "passed",
+   "duration_s": 0.017,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_non_integer_inputs_raise",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_numpy_integers_are_accepted",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_out_of_range_inputs_raise[bad0]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_out_of_range_inputs_raise[bad1]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_out_of_range_inputs_raise[bad2]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_out_of_range_inputs_raise[bad3]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_out_of_range_inputs_raise[bad4]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_pinned_value_matches_the_documented_construction",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_stream_constants",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_streams_are_uncorrelated",
+   "outcome": "passed",
+   "duration_s": 0.068,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_streams_differ",
+   "outcome": "passed",
+   "duration_s": 0.009,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_value_depends_only_on_the_triple",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_value_is_the_same_in_a_fresh_process",
+   "outcome": "passed",
+   "duration_s": 0.064,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_values_are_multiples_of_2_to_the_minus_53",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_rng.py::test_values_lie_in_unit_interval",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_sanity.py::test_closed_loop_keeps_c_requests_in_flight",
+   "outcome": "passed",
+   "duration_s": 1.641,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_sanity.py::test_flag_help_reads_argparse_continuation_lines_and_misses",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_sanity.py::test_flag_help_reads_llama_style_defaults",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_sanity.py::test_source_defaults_and_confirm_flags",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_sanity.py::test_verdict_passes_batching_engines_and_fails_a_serial_one",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_sanity.py::test_verdict_prompt_spread_and_full_length_gates",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_admission_is_fcfs_without_skip_ahead",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_cancel_releases_blocks_and_keeps_published_ones_cached",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_chunked_prefill_respects_budget_and_segment_cap",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_decode_rows_come_first_and_get_a_sample_uniform",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_fake_runner_rejects_a_read_through_a_wrong_table",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_fake_runner_rejects_another_requests_valid_prefix",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_fork_does_not_repeat_the_parents_cache_admission",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_fork_shares_blocks_and_the_first_write_copies_once",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_liveness_pool_holds_exactly_one_max_length_request_plus_watermark",
+   "outcome": "passed",
+   "duration_s": 0.017,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_o9_random_workloads",
+   "outcome": "passed",
+   "duration_s": 0.635,
+   "lines": [
+    "O9 sim 200 seeds: 2560 requests (2464 finished, 96 cancelled), 206 preemptions, 797 forks (9030 inherited KV tokens), 391 block copies, 1478 cached prompt tokens, 149313 KV reads checked, 0 integrity violations"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_preemption_takes_the_most_recently_admitted_and_never_the_earliest",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_prefix_hit_reports_cached_tokens_and_leaves_one_token_to_compute",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_recomputation_counts_only_repeated_rows[2-1-7-positions1-2]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_recomputation_counts_only_repeated_rows[4-11-1-positions0-4]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_repeated_preemption_charges_only_committed_work_and_keeps_high_water_mark",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_request_larger_than_pool_or_max_len_is_rejected",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_scheduler_sim.py::test_teacher_forcing_replaces_sampled_tokens",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_chat_bodies_are_400[body0-messages]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_chat_bodies_are_400[body1-messages]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_chat_bodies_are_400[body2-messages[0]]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_chat_bodies_are_400[body3-messages[0].content]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_chat_bodies_are_400[body4-messages[0].content]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body0-max_tokens]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body1-max_tokens]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body10-stop]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body11-stream]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body12-stream_options]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body13-chat_template_kwargs]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body14-prompt]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body15-prompt]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body16-prompt]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body17-prompt]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body18-prompt]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body2-max_tokens]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body3-temperature]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body4-temperature]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body5-top_p]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body6-top_p]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body7-top_k]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body8-seed]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_bad_values_are_400[body9-seed]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_batched_prompt_message",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_chat_fields",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_completion_defaults",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_completion_fields",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra0-n]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra1-best_of]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra10-function_call]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra11-logit_bias]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra12-presence_penalty]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra13-frequency_penalty]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra14-repetition_penalty]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra15-response_format]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra2-logprobs]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra3-logprobs]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra4-top_logprobs]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra5-echo]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra6-suffix]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra7-tools]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra8-tool_choice]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_unsupported_parameters_are_400[extra9-functions]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_server_parse.py::test_wrong_model_is_404_and_body_must_be_object",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_engine_with_a_draft_runner_runs_speculation",
+   "outcome": "passed",
+   "duration_s": 0.013,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_fake_accept_equals_specmath_on_random_cases",
+   "outcome": "passed",
+   "duration_s": 0.06,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_fake_runner_refuses_a_plan_for_the_other_space",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_fork_while_behind_copies_each_space_up_to_its_own_length",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_full_acceptance_catch_up_and_preemption_while_behind[0.0]",
+   "outcome": "passed",
+   "duration_s": 0.026,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_full_acceptance_catch_up_and_preemption_while_behind[1.0]",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_greedy_speculation_equals_plain_greedy",
+   "outcome": "passed",
+   "duration_s": 0.676,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_liveness_with_speculation",
+   "outcome": "passed",
+   "duration_s": 0.233,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_o9_spec_random_workloads",
+   "outcome": "passed",
+   "duration_s": 6.068,
+   "lines": [
+    "O9 spec K=1 200 seeds: 2323 requests (2247 finished, 76 cancelled), 6159 speculative rows, 2458 catch-ups, drafts accepted 3275/5679, 117 preemptions (71 with the draft behind), 560 forks, 372 target and 274 draft block copies, 1527 cached prompt tokens, 209975 KV reads checked, 0 integrity violations",
+    "O9 spec K=4 200 seeds: 2224 requests (2163 finished, 61 cancelled), 4666 speculative rows, 418 catch-ups, drafts accepted 5659/17580, 137 preemptions (12 with the draft behind), 461 forks, 245 target and 222 draft block copies, 1514 cached prompt tokens, 380513 KV reads checked, 0 integrity violations",
+    "O9 spec K=7 200 seeds: 2228 requests (2163 finished, 65 cancelled), 4406 speculative rows, 124 catch-ups, drafts accepted 7023/29337, 194 preemptions (8 with the draft behind), 465 forks, 241 target and 231 draft block copies, 1479 cached prompt tokens, 602014 KV reads checked, 0 integrity violations"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_plan_spec_rows_and_lengths_after_partial_and_full_acceptance",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_preemption_drops_rows_planned_in_the_same_iteration",
+   "outcome": "passed",
+   "duration_s": 2.42,
+   "lines": [
+    "O9 spec K=1 fork rate 0.7 200 seeds: 2 preemptions dropped rows planned in the same iteration, 1182 in all"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_scheduler_refuses_the_wrong_api",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_simulated_speculation_matches_exact_three_token_distribution",
+   "outcome": "passed",
+   "duration_s": 23.159,
+   "lines": [
+    "spec sim K=1 vocab 12 T=1.0: 100,000 requests through scheduler + controller, tokens 2-4: chi2 974.8 on 989 bins, p 0.6119 against the exact target joint (draft acceptance 0.488, 48373 catch-up iterations)"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_teacher_forcing_commits_recorded_tokens_k_plus_one_at_a_time",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_spec_sim.py::test_wrong_acceptance_rule_fails_the_same_test",
+   "outcome": "passed",
+   "duration_s": 4.601,
+   "lines": [
+    "spec sim negative control (residual drawn from p), 20,000 requests: chi2 6353.9 on 499 bins, p 0.0e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_accept_counts_leading_accepts_only",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_accept_probability_is_overlap_mass",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_boundary_u_times_q_equal_to_p_rejects",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_exact_joint_sums_to_one_and_factorizes",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_full_acceptance_samples_the_bonus_row",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_generation_is_deterministic_per_seed",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_greedy_rule",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_greedy_spec_equals_plain_greedy",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_inverse_cdf_boundaries",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_inverse_cdf_never_returns_a_zero_probability_token",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_inverse_cdf_with_rng_matches_distribution",
+   "outcome": "passed",
+   "duration_s": 0.431,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_o6a_right_rule_matches_the_exact_joint[2]",
+   "outcome": "passed",
+   "duration_s": 9.15,
+   "lines": [
+    "O6a right rule K=2: chi2 540.9 on 635 bins, p 0.9969, impossible outcomes 0"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_o6a_wrong_rules_are_rejected[resample_from_p-_resample_from_p]",
+   "outcome": "passed",
+   "duration_s": 8.662,
+   "lines": [
+    "O6a wrong rule resample_from_p K=2: chi2 39064.5 on 635 bins, p 0"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_o6a_wrong_rules_are_rejected[reuse_uniform-_reuse_uniform]",
+   "outcome": "passed",
+   "duration_s": 8.975,
+   "lines": [
+    "O6a wrong rule reuse_uniform K=2: chi2 12422.6 on 635 bins, p 0"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_one_step_enumeration_over_a_uniform_grid",
+   "outcome": "passed",
+   "duration_s": 0.077,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_one_step_output_distribution_equals_target",
+   "outcome": "passed",
+   "duration_s": 0.04,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_plain_sampling_matches_the_exact_joint",
+   "outcome": "passed",
+   "duration_s": 0.772,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_pooled_merges_small_bins",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_rejection_draws_from_the_residual",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_residual",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_right_rule_holds_for_other_k[1]",
+   "outcome": "passed",
+   "duration_s": 2.058,
+   "lines": [
+    "right rule K=1 (50,000 samples): chi2 463.2 on 502 bins, p 0.8861"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_right_rule_holds_for_other_k[3]",
+   "outcome": "passed",
+   "duration_s": 3.086,
+   "lines": [
+    "right rule K=3 (50,000 samples): chi2 494.6 on 502 bins, p 0.5725"
+   ]
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_shape_checks",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_tokens_do_not_depend_on_speculation_depth_once_k_covers_them",
+   "outcome": "passed",
+   "duration_s": 0.111,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_specmath.py::test_toy_models_make_the_test_meaningful",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_encode_decode_roundtrip",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_eos_falls_back_to_config",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_eos_list_keeps_order_and_dedups",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_eos_missing_is_an_error",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_eos_rejects_garbage",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_missing_tokenizer_file",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_real_tokenizers[qwen3-0.6b-ids1-eos1]",
+   "outcome": "passed",
+   "duration_s": 0.148,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_tokenizer.py::test_real_tokenizers[smol135-ids0-eos0]",
+   "outcome": "passed",
+   "duration_s": 0.035,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_arrival_present_on_all_or_none",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad0]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad10]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad1]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad2]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad3]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad4]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad5]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad6]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad7]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad8]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_bad_rows_fail[bad9]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_duplicate_call_ids_rejected",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_empty_output_ids_are_distinct_from_omitted_output",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_empty_trace_rejected",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_error_row_may_lack_timings",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_missing_key_fails",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_parse_minimal_and_defaults",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[[1, 2]]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[bad12]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[bad13]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[bad14]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[bad15]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[not json]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"prompt_token_ids\": [1, 2, 3], \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": \"1 2 3\", \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [1, -2], \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [1, 2, 3], \"max_new_tokens\": 0, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [1, 2, 3], \"max_new_tokens\": 2.0, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [1, 2, 3], \"max_new_tokens\": 4}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [1, 2, 3], \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [1, 2.5], \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [1, true], \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": \"s0\", \"prompt_token_ids\": [], \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_bad_lines[{\"session_id\": 5, \"prompt_token_ids\": [1, 2, 3], \"max_new_tokens\": 4, \"tokenizer\": \"toy\"}]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_rejects_explicit_null_output_token_ids",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_require_simulated_flag",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_tokenizer_must_agree",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_unknown_keys_are_ignored",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_valid_row_passes",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_trace.py::test_validate_cli",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_workloads.py::test_burstgpt_keeps_conversation_rows_with_a_response_and_counts_the_rest",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_workloads.py::test_burstgpt_rejects_an_unexpected_header",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_workloads.py::test_mooncake_calls_scale_lengths_and_share_tokens_per_hash_id",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_workloads.py::test_mooncake_scale_must_divide_the_512_token_block",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_workloads.py::test_mooncake_trace_replays_with_prefix_hits_on_the_fake_runner",
+   "outcome": "passed",
+   "duration_s": 0.03,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_workloads.py::test_sampling_is_seeded_clipped_and_disjoint_across_seeds",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/core/test_workloads.py::test_text_requests_cut_wikitext_ids_to_the_sampled_length",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_attention.py::test_contiguous_matches_naive_across_appends[4-4]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_attention.py::test_contiguous_matches_naive_across_appends[6-2]",
+   "outcome": "passed",
+   "duration_s": 0.026,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_batched_vs_unbatched.py::test_o3_batched_equals_unbatched[smol135]",
+   "outcome": "passed",
+   "duration_s": 9.134,
+   "lines": [
+    "O3 smol135: 12 requests x 20 forced tokens, together: 105 steps, 2 preemptions (2 requests, 282 recomputed tokens), 8 chunked prefills, 21 mixed steps, widest plan 4 segments, peak live blocks 24/24; free run full match 12/12 (2 preemptions, 2 requests resumed)",
+    "O3 smol135 together vs alone: 240 positions, max abs logit diff 6.44e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O3 smol135 together vs ref: 240 positions, max abs logit diff 8.85e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O3 smol135 alone vs ref: 240 positions, max abs logit diff 0.000101 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_batched_vs_unbatched.py::test_o3_batched_equals_unbatched[smol360]",
+   "outcome": "passed",
+   "duration_s": 18.741,
+   "lines": [
+    "O3 smol360: 12 requests x 20 forced tokens, together: 105 steps, 2 preemptions (2 requests, 282 recomputed tokens), 8 chunked prefills, 21 mixed steps, widest plan 4 segments, peak live blocks 24/24; free run full match 12/12 (2 preemptions, 2 requests resumed)",
+    "O3 smol360 together vs alone: 240 positions, max abs logit diff 6.44e-05 (gate 0.001), near-ties 1, argmax disagreements 0 (outside near-ties 0)",
+    "O3 smol360 together vs ref: 240 positions, max abs logit diff 6.1e-05 (gate 0.001), near-ties 1, argmax disagreements 0 (outside near-ties 0)",
+    "O3 smol360 alone vs ref: 240 positions, max abs logit diff 4.58e-05 (gate 0.001), near-ties 1, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_flat_batch.py::test_bad_plans_are_rejected_before_any_write",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_flat_batch.py::test_geometry_matches_the_pool",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_flat_batch.py::test_mixed_plan_equals_each_row_alone[gather-None-16]",
+   "outcome": "passed",
+   "duration_s": 0.239,
+   "lines": [
+    "flat batch smol135 gather kernel_max_q 2 BS16: max abs logit diff against each row alone, p1 3.72e-05, d0 4.58e-05, v 3.77e-05, p2 5.82e-05, d1 2.91e-05, d2 3.96e-05 (gate 0.001)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_flat_batch.py::test_mixed_plan_equals_each_row_alone[kernel-5-16]",
+   "outcome": "passed",
+   "duration_s": 0.472,
+   "lines": [
+    "flat batch smol135 kernel kernel_max_q 5 BS16: max abs logit diff against each row alone, p1 3.72e-05, d0 4.86e-05, v 4.01e-05, p2 5.82e-05, d1 3.34e-05, d2 3.01e-05 (gate 0.001)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_flat_batch.py::test_mixed_plan_equals_each_row_alone[kernel-5-4]",
+   "outcome": "passed",
+   "duration_s": 0.219,
+   "lines": [
+    "flat batch smol135 kernel kernel_max_q 5 BS4: max abs logit diff against each row alone, p1 3.72e-05, d0 5.34e-05, v 3.24e-05, p2 5.82e-05, d1 2.48e-05, d2 3.43e-05 (gate 0.001)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_flat_batch.py::test_mixed_plan_equals_each_row_alone[kernel-None-16]",
+   "outcome": "passed",
+   "duration_s": 0.226,
+   "lines": [
+    "flat batch smol135 kernel kernel_max_q 2 BS16: max abs logit diff against each row alone, p1 3.72e-05, d0 4.86e-05, v 3.77e-05, p2 5.82e-05, d1 3.34e-05, d2 3.01e-05 (gate 0.001)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_flat_batch.py::test_tokens_come_back_per_sequence_in_row_order",
+   "outcome": "passed",
+   "duration_s": 0.012,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_float64_loops_and_the_kernel",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[1-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS16 QN1 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[1-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS16 QN1 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[1-16-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.028,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS16 QN1 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[1-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS4 QN1 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[1-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS4 QN1 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[1-4-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.013,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS4 QN1 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[2-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS16 QN2 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[2-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS16 QN2 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[2-16-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.023,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS16 QN2 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[2-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS4 QN2 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[2-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS4 QN2 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[2-4-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.012,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS4 QN2 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[5-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS16 QN5 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[5-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS16 QN5 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[5-16-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.024,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS16 QN5 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[5-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS4 QN5 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[5-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS4 QN5 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[5-4-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.011,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS4 QN5 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[9-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS16 QN9 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[9-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS16 QN9 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[9-16-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.028,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS16 QN9 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[9-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": [
+    "batched gather HQ6 KV2 D32 BS4 QN9 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[9-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.005,
+   "lines": [
+    "batched gather HQ4 KV4 D16 BS4 QN9 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_equals_sdpa[9-4-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.012,
+   "lines": [
+    "batched gather HQ16 KV8 D128 BS4 QN9 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_half_precision[q_dtype0-pool_dtype0]",
+   "outcome": "passed",
+   "duration_s": 0.022,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_half_precision[q_dtype1-pool_dtype1]",
+   "outcome": "passed",
+   "duration_s": 0.02,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_half_precision[q_dtype2-pool_dtype2]",
+   "outcome": "passed",
+   "duration_s": 0.019,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_batched_gather_with_a_wider_table_and_shared_blocks",
+   "outcome": "passed",
+   "duration_s": 0.004,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_gather_shape_errors",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_prefill_gather_causal_equals_explicit_lower_right_mask[16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.031,
+   "lines": [
+    "prefill gather HQ6 KV2 D32 BS16 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_prefill_gather_causal_equals_explicit_lower_right_mask[16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.021,
+   "lines": [
+    "prefill gather HQ4 KV4 D16 BS16 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_prefill_gather_causal_equals_explicit_lower_right_mask[16-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.109,
+   "lines": [
+    "prefill gather HQ16 KV8 D128 BS16 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_prefill_gather_causal_equals_explicit_lower_right_mask[4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.01,
+   "lines": [
+    "prefill gather HQ6 KV2 D32 BS4 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_prefill_gather_causal_equals_explicit_lower_right_mask[4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": [
+    "prefill gather HQ4 KV4 D16 BS4 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_prefill_gather_causal_equals_explicit_lower_right_mask[4-qwen3]",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "lines": [
+    "prefill gather HQ16 KV8 D128 BS4 fp32: max abs diff 0.00e+00"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_prefill_gather_half_precision_and_mixed_pool",
+   "outcome": "passed",
+   "duration_s": 0.012,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_gather_paths.py::test_slot_matrix_follows_the_table_and_stays_in_bounds",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_check_block_tables_rejects_bad_inputs",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_default_qlens_means_every_row",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_each_row_sees_exactly_its_prefix",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_kernel_equals_float64_loops[gqa]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_kernel_equals_float64_loops[mha]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-bfloat16-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.039,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS16 q bfloat16 pool bfloat16: before cast 2.38e-07, after cast 0.51 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-bfloat16-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.039,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS16 q bfloat16 pool bfloat16: before cast 1.19e-07, after cast 0.50 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-bfloat16-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.035,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS4 q bfloat16 pool bfloat16: before cast 2.98e-07, after cast 0.52 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-bfloat16-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.033,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS4 q bfloat16 pool bfloat16: before cast 1.19e-07, after cast 0.50 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-float16-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.036,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS16 q bfloat16 pool float16: before cast 2.38e-07, after cast 0.51 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-float16-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.038,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS16 q bfloat16 pool float16: before cast 1.19e-07, after cast 0.50 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-float16-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.033,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS4 q bfloat16 pool float16: before cast 2.98e-07, after cast 0.52 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-bfloat16-pool-float16-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS4 q bfloat16 pool float16: before cast 1.19e-07, after cast 0.50 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-bfloat16-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.036,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS16 q float16 pool bfloat16: before cast 2.98e-07, after cast 0.57 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-bfloat16-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.037,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS16 q float16 pool bfloat16: before cast 1.34e-07, after cast 0.97 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-bfloat16-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS4 q float16 pool bfloat16: before cast 2.98e-07, after cast 0.72 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-bfloat16-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.031,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS4 q float16 pool bfloat16: before cast 8.94e-08, after cast 0.52 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-float16-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.04,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS16 q float16 pool float16: before cast 2.38e-07, after cast 1.39 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-float16-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.041,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS16 q float16 pool float16: before cast 1.19e-07, after cast 0.50 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-float16-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.035,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS4 q float16 pool float16: before cast 3.43e-07, after cast 0.78 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float16-pool-float16-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.034,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS4 q float16 pool float16: before cast 8.94e-08, after cast 0.50 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float16-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.03,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS16 q float32 pool float16: before cast 1.94e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float16-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS16 q float32 pool float16: before cast 1.19e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float16-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.029,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS4 q float32 pool float16: before cast 2.98e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float16-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.029,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS4 q float32 pool float16: before cast 1.19e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float32-16-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.019,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS16 q float32 pool float32: before cast 2.38e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float32-16-mha]",
+   "outcome": "passed",
+   "duration_s": 0.021,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS16 q float32 pool float32: before cast 1.19e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float32-4-gqa]",
+   "outcome": "passed",
+   "duration_s": 0.017,
+   "lines": [
+    "O7 HQ6 KV2 D32 BS4 q float32 pool float32: before cast 4.17e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_kernel_equals_sdpa[q-float32-pool-float32-4-mha]",
+   "outcome": "passed",
+   "duration_s": 0.015,
+   "lines": [
+    "O7 HQ4 KV4 D16 BS4 q float32 pool float32: before cast 1.04e-07, after cast 0.00 ulp (max over 9 shapes)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_model_geometry[1-dtype0]",
+   "outcome": "passed",
+   "duration_s": 0.024,
+   "lines": [
+    "O7 HQ16 KV8 D128 BS16 B8 QN1 float32: before cast 3.28e-07, after cast 0.00 ulp"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_model_geometry[1-dtype1]",
+   "outcome": "passed",
+   "duration_s": 0.026,
+   "lines": [
+    "O7 HQ16 KV8 D128 BS16 B8 QN1 float16: before cast 4.17e-07, after cast 1.10 ulp"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_model_geometry[1-dtype2]",
+   "outcome": "passed",
+   "duration_s": 0.027,
+   "lines": [
+    "O7 HQ16 KV8 D128 BS16 B8 QN1 bfloat16: before cast 3.58e-07, after cast 0.56 ulp"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_model_geometry[5-dtype0]",
+   "outcome": "passed",
+   "duration_s": 0.024,
+   "lines": [
+    "O7 HQ16 KV8 D128 BS16 B8 QN5 float32: before cast 3.58e-07, after cast 0.00 ulp"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_model_geometry[5-dtype1]",
+   "outcome": "passed",
+   "duration_s": 0.032,
+   "lines": [
+    "O7 HQ16 KV8 D128 BS16 B8 QN5 float16: before cast 8.05e-07, after cast 1.32 ulp"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_o7_model_geometry[5-dtype2]",
+   "outcome": "passed",
+   "duration_s": 0.031,
+   "lines": [
+    "O7 HQ16 KV8 D128 BS16 B8 QN5 bfloat16: before cast 2.98e-07, after cast 1.85 ulp"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_rows_past_qlens_are_finite_and_ignored",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_shape_errors",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_shared_blocks_read_the_same_data",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_kernel_vs_sdpa.py::test_wider_table_and_other_spans_give_the_same_answer",
+   "outcome": "passed",
+   "duration_s": 0.007,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_logits_oracle.py::test_o1_logits_match_mlx_lm[qwen3-0.6b-bfloat16]",
+   "outcome": "passed",
+   "duration_s": 6.238,
+   "lines": [
+    "O1 qwen3-0.6b bfloat16: d=0 (gate 2.28), mlx-lm noise floor n=1.14, tau=0, near-ties 0/1792, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_logits_oracle.py::test_o1_logits_match_mlx_lm[qwen3-0.6b-float32]",
+   "outcome": "skipped",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_logits_oracle.py::test_o1_logits_match_mlx_lm[smol135-float32]",
+   "outcome": "passed",
+   "duration_s": 2.436,
+   "lines": [
+    "O1 smol135 float32: d=0 (gate 0.002), mlx-lm noise floor n=0.000189, tau=0.01, near-ties 10/1792, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_logits_oracle.py::test_o1_logits_match_mlx_lm[smol360-float32]",
+   "outcome": "passed",
+   "duration_s": 4.813,
+   "lines": [
+    "O1 smol360 float32: d=0 (gate 0.002), mlx-lm noise floor n=0.000565, tau=0.01, near-ties 7/1792, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_lookahead_mlx.py::test_launch_finish_equals_execute",
+   "outcome": "passed",
+   "duration_s": 0.18,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_lookahead_mlx.py::test_lookahead_engine_equals_synchronous",
+   "outcome": "passed",
+   "duration_s": 2.837,
+   "lines": [
+    "lookahead equals synchronous: 12 requests, 279 tokens, 3 stopped at EOS, 36 of 59 steps launched ahead"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_decode_variants_agree_in_float32[lens0]",
+   "outcome": "passed",
+   "duration_s": 0.024,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_decode_variants_agree_in_float32[lens1]",
+   "outcome": "passed",
+   "duration_s": 0.021,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_decode_variants_agree_in_float32[lens2]",
+   "outcome": "passed",
+   "duration_s": 0.018,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_default_kernel_max_q_matches_the_committed_sweep",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_kernel_max_q_stops_at_the_first_loss",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_kernel_max_q_sums_over_shapes",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_multi_row_variants_agree_in_float32[2]",
+   "outcome": "passed",
+   "duration_s": 0.021,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_attn_bench.py::test_multi_row_variants_agree_in_float32[5]",
+   "outcome": "passed",
+   "duration_s": 0.02,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol135-gather-16]",
+   "outcome": "passed",
+   "duration_s": 1.697,
+   "lines": [
+    "O2 smol135 gather BS16: 1792 positions in 43 steps, max abs logit diff 0.000124 (gate 0.001; prefill 0.000124, decode 7.63e-05, verify 7.1e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol135-gather-4]",
+   "outcome": "passed",
+   "duration_s": 1.718,
+   "lines": [
+    "O2 smol135 gather BS4: 1792 positions in 43 steps, max abs logit diff 0.000124 (gate 0.001; prefill 0.000124, decode 7.63e-05, verify 7.1e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol135-gather-64]",
+   "outcome": "passed",
+   "duration_s": 1.714,
+   "lines": [
+    "O2 smol135 gather BS64: 1792 positions in 43 steps, max abs logit diff 0.000124 (gate 0.001; prefill 0.000124, decode 7.63e-05, verify 7.1e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol135-kernel-16]",
+   "outcome": "passed",
+   "duration_s": 1.58,
+   "lines": [
+    "O2 smol135 kernel BS16: 1792 positions in 43 steps, max abs logit diff 0.000124 (gate 0.001; prefill 0.000124, decode 7.06e-05, verify 0.000107), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol135-kernel-4]",
+   "outcome": "passed",
+   "duration_s": 3.292,
+   "lines": [
+    "O2 smol135 kernel BS4: 1792 positions in 43 steps, max abs logit diff 0.000124 (gate 0.001; prefill 0.000124, decode 8.01e-05, verify 8.82e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol135-kernel-64]",
+   "outcome": "passed",
+   "duration_s": 1.689,
+   "lines": [
+    "O2 smol135 kernel BS64: 1792 positions in 43 steps, max abs logit diff 0.000124 (gate 0.001; prefill 0.000124, decode 8.11e-05, verify 7.01e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol360-gather-16]",
+   "outcome": "passed",
+   "duration_s": 3.4,
+   "lines": [
+    "O2 smol360 gather BS16: 1792 positions in 43 steps, max abs logit diff 0.000299 (gate 0.001; prefill 0.000299, decode 5.63e-05, verify 8.99e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol360-gather-4]",
+   "outcome": "passed",
+   "duration_s": 3.471,
+   "lines": [
+    "O2 smol360 gather BS4: 1792 positions in 43 steps, max abs logit diff 0.000299 (gate 0.001; prefill 0.000299, decode 5.63e-05, verify 8.99e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol360-gather-64]",
+   "outcome": "passed",
+   "duration_s": 3.653,
+   "lines": [
+    "O2 smol360 gather BS64: 1792 positions in 43 steps, max abs logit diff 0.000299 (gate 0.001; prefill 0.000299, decode 5.63e-05, verify 8.99e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol360-kernel-16]",
+   "outcome": "passed",
+   "duration_s": 3.156,
+   "lines": [
+    "O2 smol360 kernel BS16: 1792 positions in 43 steps, max abs logit diff 0.000299 (gate 0.001; prefill 0.000299, decode 6.91e-05, verify 9.32e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol360-kernel-4]",
+   "outcome": "passed",
+   "duration_s": 7.438,
+   "lines": [
+    "O2 smol360 kernel BS4: 1792 positions in 43 steps, max abs logit diff 0.000299 (gate 0.001; prefill 0.000299, decode 6.72e-05, verify 8.61e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_paged_vs_contiguous.py::test_o2_paged_equals_contiguous[smol360-kernel-64]",
+   "outcome": "passed",
+   "duration_s": 3.227,
+   "lines": [
+    "O2 smol360 kernel BS64: 1792 positions in 43 steps, max abs logit diff 0.000299 (gate 0.001; prefill 0.000299, decode 6.87e-05, verify 8.77e-05), near-ties 1, argmax disagreements 0 (outside near-ties 0), free run full match 8/8"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_default_follows_the_weights_for_native_dtypes",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_float16_pool_stores_bfloat16_rows_exactly",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_kernel_gives_the_same_bits_on_either_pool",
+   "outcome": "passed",
+   "duration_s": 0.008,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_roundtrip_counts_values_below_the_float16_grid",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_roundtrip_counts_values_out_of_range",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_roundtrip_guard_on_captured_qwen3_kv",
+   "outcome": "passed",
+   "duration_s": 1.785,
+   "lines": [
+    "pool dtype guard, qwen3-0.6b K over 8 prompts (1792 positions, 51380224 values): bf16->fp16->bf16 changes 557 (1.08e-05 of all), out of fp16 range 0, largest change 2.98e-08, largest magnitude changed 7.6e-06",
+    "pool dtype guard, qwen3-0.6b V over 8 prompts (1792 positions, 51380224 values): bf16->fp16->bf16 changes 475 (9.24e-06 of all), out of fp16 range 0, largest change 2.98e-08, largest magnitude changed 7.6e-06",
+    "pool dtype guard: fails; default pool dtype for bfloat16 weights is bfloat16"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_roundtrip_is_exact_for_ordinary_values",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_dtype.py::test_roundtrip_leaves_nan_and_inf_alone",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_inplace.py::test_copy_blocks_copies_a_prefix_of_a_block_in_every_layer",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_inplace.py::test_o10_bare_pool_stays_in_place",
+   "outcome": "passed",
+   "duration_s": 0.158,
+   "lines": [
+    "O10 bare pool, 40 decode steps B8 from T208, 2 layers: median step 0.72 ms at 64 MB, 0.90 ms at 1 GB, ratio 1.25 (gate 1.5); peak minus active 0.7 MB (gate 64); timing provisional"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_pool_inplace.py::test_o10_memory_gate_sees_a_broken_rule",
+   "outcome": "passed",
+   "duration_s": 0.083,
+   "lines": [
+    "O10 control: with a stale reader of one 256 MB pool array, peak minus active is 257.1 MB"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_pool_inplace.py::test_o10_runner_in_the_loop_stays_in_place",
+   "outcome": "passed",
+   "duration_s": 0.207,
+   "lines": [
+    "O10 runner in the loop, 40 decode steps B8 from T208, 2 layers: median step 1.21 ms at 64 MB, 1.34 ms at 1 GB, ratio 1.10 (gate 1.5); peak minus active 1.0 MB (gate 64); timing provisional"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_pool_inplace.py::test_o10_runner_memory_gate_sees_a_broken_rule",
+   "outcome": "passed",
+   "duration_s": 0.093,
+   "lines": [
+    "O10 runner control: with a stale reader of one pool array, peak minus active is 257.4 MB"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_pool_inplace.py::test_slots_of",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_pool_inplace.py::test_write_then_read_round_trips_and_casts",
+   "outcome": "passed",
+   "duration_s": 0.006,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_prefix_cached.py::test_o4_cached_equals_uncached[smol135-None]",
+   "outcome": "passed",
+   "duration_s": 7.407,
+   "lines": [
+    "O4 smol135 none: cached tokens [0, 0, 0, 0, 0, 0, 0, 0, 0], evictions 0",
+    "O4 smol135 lru: cached tokens [0, 96, 96, 96, 96, 96, 96, 96, 128], evictions 0",
+    "O4 smol135 lru cap 3: cached tokens [0, 48, 48, 48, 48, 48, 48, 48, 48], evictions 49",
+    "O4 smol135 fifo pool 16: cached tokens [0, 96, 96, 96, 96, 96, 96, 96, 96], evictions 13",
+    "O4 smol135 none vs ref: 144 positions, max abs logit diff 6.46e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol135 lru vs ref: 144 positions, max abs logit diff 6.29e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol135 lru vs none: 144 positions, max abs logit diff 5.22e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol135 lru cap 3 vs ref: 144 positions, max abs logit diff 6.1e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol135 lru cap 3 vs none: 144 positions, max abs logit diff 8.49e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol135 fifo pool 16 vs ref: 144 positions, max abs logit diff 6.44e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol135 fifo pool 16 vs none: 144 positions, max abs logit diff 8.54e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_prefix_cached.py::test_o4_cached_equals_uncached[smol360-None]",
+   "outcome": "passed",
+   "duration_s": 13.92,
+   "lines": [
+    "O4 smol360 none: cached tokens [0, 0, 0, 0, 0, 0, 0, 0, 0], evictions 0",
+    "O4 smol360 lru: cached tokens [0, 96, 96, 96, 96, 96, 96, 96, 128], evictions 0",
+    "O4 smol360 lru cap 3: cached tokens [0, 48, 48, 48, 48, 48, 48, 48, 48], evictions 49",
+    "O4 smol360 fifo pool 16: cached tokens [0, 96, 96, 96, 96, 96, 96, 96, 96], evictions 13",
+    "O4 smol360 none vs ref: 144 positions, max abs logit diff 4.53e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 lru vs ref: 144 positions, max abs logit diff 6.68e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 lru vs none: 144 positions, max abs logit diff 6.1e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 lru cap 3 vs ref: 144 positions, max abs logit diff 4.53e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 lru cap 3 vs none: 144 positions, max abs logit diff 4.96e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 fifo pool 16 vs ref: 144 positions, max abs logit diff 7.34e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 fifo pool 16 vs none: 144 positions, max abs logit diff 6.77e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_prefix_cached.py::test_o4_cached_equals_uncached[smol360-smol135]",
+   "outcome": "passed",
+   "duration_s": 9.36,
+   "lines": [
+    "O4 smol360 with draft smol135 K=4 none: cached tokens [0, 0, 0, 0, 0, 0, 0, 0, 0], evictions 0",
+    "O4 smol360 with draft smol135 K=4 lru: cached tokens [0, 96, 96, 96, 96, 96, 96, 96, 128], evictions 0",
+    "O4 smol360 with draft smol135 K=4 lru cap 3: cached tokens [0, 48, 48, 48, 48, 48, 48, 48, 48], evictions 49",
+    "O4 smol360 with draft smol135 K=4 fifo pool 16: cached tokens [0, 96, 96, 96, 96, 96, 96, 96, 96], evictions 13",
+    "O4 smol360 with draft smol135 K=4 none vs ref: 144 positions, max abs logit diff 6.1e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 none draft vs draft ref: 126 positions, max abs logit diff 7.82e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 lru vs ref: 144 positions, max abs logit diff 3.91e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 lru vs none: 144 positions, max abs logit diff 5.44e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 lru draft vs draft ref: 126 positions, max abs logit diff 6.2e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 lru cap 3 vs ref: 144 positions, max abs logit diff 4.29e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 lru cap 3 vs none: 144 positions, max abs logit diff 6.1e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 lru cap 3 draft vs draft ref: 126 positions, max abs logit diff 6.29e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 fifo pool 16 vs ref: 144 positions, max abs logit diff 7.82e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 fifo pool 16 vs none: 144 positions, max abs logit diff 6.87e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=4 fifo pool 16 draft vs draft ref: 126 positions, max abs logit diff 9.16e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_prefix_cached.py::test_o4_fork_writes_through_copy_on_write[smol135-None]",
+   "outcome": "passed",
+   "duration_s": 2.176,
+   "lines": [
+    "O4 smol135 fork after 3 tokens at position 122: block copies 1, child inherited 122 positions",
+    "O4 smol135 fork parent vs ref: 16 positions, max abs logit diff 4.51e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol135 fork child vs ref: 13 positions, max abs logit diff 6.58e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_prefix_cached.py::test_o4_fork_writes_through_copy_on_write[smol360-None]",
+   "outcome": "passed",
+   "duration_s": 4.657,
+   "lines": [
+    "O4 smol360 fork after 3 tokens at position 122: block copies 1, child inherited 122 positions",
+    "O4 smol360 fork parent vs ref: 16 positions, max abs logit diff 3.05e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 fork child vs ref: 13 positions, max abs logit diff 5.05e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_prefix_cached.py::test_o4_fork_writes_through_copy_on_write[smol360-smol135]",
+   "outcome": "passed",
+   "duration_s": 0.614,
+   "lines": [
+    "O4 smol360 with draft smol135 K=1 fork after 3 tokens at position 122: block copies 1, draft block copies 1, child inherited 121 positions",
+    "O4 smol360 with draft smol135 K=1 fork parent vs ref: 16 positions, max abs logit diff 2.57e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=1 fork child vs ref: 13 positions, max abs logit diff 5.44e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=1 fork parent draft vs draft ref: 15 positions, max abs logit diff 4.48e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)",
+    "O4 smol360 with draft smol135 K=1 fork child draft vs draft ref: 13 positions, max abs logit diff 5.82e-05 (gate 0.001), near-ties 0, argmax disagreements 0 (outside near-ties 0)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_replay_mlx.py::test_generate_through_the_engine_equals_the_reference_path",
+   "outcome": "passed",
+   "duration_s": 0.421,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_replay_mlx.py::test_replay_mlx_matches_fake_token_columns",
+   "outcome": "passed",
+   "duration_s": 2.082,
+   "lines": [
+    "replay mlx smol135 closed c1: 12/12 calls equal the fake runner in ('cached_tokens', 'computed_tokens', 'output_tokens'); prompt 1284, cached 864, computed 420, output 216, hit ratio 0.6729, simulated false"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_replay_mlx.py::test_replay_mlx_rejects_a_foreign_tokenizer_before_loading",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_sampling.py::test_all_greedy_rows_skip_the_distribution_and_bad_lengths_raise",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_sampling.py::test_extreme_uniforms_stay_inside_the_kept_set",
+   "outcome": "passed",
+   "duration_s": 0.003,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_sampling.py::test_inverse_cdf_matches_the_exact_distribution[0.7]",
+   "outcome": "passed",
+   "duration_s": 0.107,
+   "lines": [
+    "sampler chi-square, 100000 draws over 50 tokens at T=0.7: p=0.317 against the exact distribution (needs > 0.001), p=0.0e+00 against T=0.63 (control, needs < 1e-6)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_sampling.py::test_inverse_cdf_matches_the_exact_distribution[1.0]",
+   "outcome": "passed",
+   "duration_s": 0.117,
+   "lines": [
+    "sampler chi-square, 100000 draws over 50 tokens at T=1.0: p=0.496 against the exact distribution (needs > 0.001), p=0.0e+00 against T=0.90 (control, needs < 1e-6)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_sampling.py::test_same_seed_gives_the_same_tokens_alone_and_in_a_batch",
+   "outcome": "passed",
+   "duration_s": 2.675,
+   "lines": [
+    "sampling smol135 float32: 4/4 requests give the same 24 tokens alone and in a batch of 4 (3 sampled, 1 greedy)"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_sampling.py::test_sample_matches_the_float64_reference",
+   "outcome": "passed",
+   "duration_s": 0.059,
+   "lines": [
+    "sampler against float64 reference: 1515 sampled rows equal, 485 greedy rows equal argmax, 0 rows within 1e-5 of a CDF step skipped, max abs probability diff 1.42e-07"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_bad_json_and_wrong_model",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_cached_tokens_reported",
+   "outcome": "passed",
+   "duration_s": 0.105,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_chat_stream_and_non_stream",
+   "outcome": "passed",
+   "duration_s": 0.113,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_completion_greedy_matches_oracle",
+   "outcome": "passed",
+   "duration_s": 0.09,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_completion_stream_equals_non_stream",
+   "outcome": "passed",
+   "duration_s": 0.628,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_concurrent_requests",
+   "outcome": "passed",
+   "duration_s": 0.715,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_health_models_metrics",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_non_stream_disconnect_cancels",
+   "outcome": "passed",
+   "duration_s": 0.272,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_openai_client",
+   "outcome": "passed",
+   "duration_s": 0.697,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_stop_strings",
+   "outcome": "passed",
+   "duration_s": 0.64,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_stream_disconnect_frees_blocks",
+   "outcome": "passed",
+   "duration_s": 0.176,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/chat/completions-body10-tools]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/chat/completions-body8-n]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/chat/completions-body9-logprobs]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body0-n]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body1-logprobs]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body2-echo]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body3-prompt]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body4-max_tokens]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body5-prompt]",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body6-None]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_server.py::test_unsupported_and_invalid_are_400[/v1/completions-body7-None]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_accept_math.py::test_o6b_identity_on_logged_distributions",
+   "outcome": "passed",
+   "duration_s": 1.638,
+   "lines": [
+    "O6b smol135 -> smol360 float32 K=3: 141 logged (p, q) rows from 16 iterations, max abs of min(p,q) + (1 - beta) * residual - p = 1.79e-07 (gate 1e-05), acceptance probability beta from 0.000 to 1.000"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_accept_math.py::test_residual_matches_specmath",
+   "outcome": "passed",
+   "duration_s": 0.021,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_accept_math.py::test_spec_accept_batch_rows_are_independent",
+   "outcome": "passed",
+   "duration_s": 0.079,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_accept_math.py::test_spec_accept_equals_specmath_on_1000_random_cases",
+   "outcome": "passed",
+   "duration_s": 0.228,
+   "lines": [
+    "spec_accept against specmath: 1000 of 1000 random cases equal on (a, token), 0 within 1e-06 of a threshold skipped; 202 fully accepted, 416 rejected at the first draft"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_accept_math.py::test_spec_accept_rejects_bad_shapes",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_distribution.py::test_o6c_speculative_sampling_matches_the_exact_joint",
+   "outcome": "skipped",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_distribution.py::test_spec_sampling_follows_the_reference_path",
+   "outcome": "passed",
+   "duration_s": 14.764,
+   "lines": [
+    "speculative sampling path, smol135 -> smol360 float32 K=3: 8/8 prompts equal the float64 reference on all 24 tokens (no difference); drafts accepted 114/237, 17 catch-ups"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_alone[1]",
+   "outcome": "skipped",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_alone[2]",
+   "outcome": "skipped",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_alone[4]",
+   "outcome": "passed",
+   "duration_s": 36.579,
+   "lines": [
+    "O5 K=4 alone: 16/16 prompts equal plain greedy over all 96 tokens, 0 part after a near-tie of the plain run (2 near-ties below 0.002 in 1536 plain positions); 460 iterations, drafts accepted 1103/1840, 190 catch-ups, 0 preemptions"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_alone[7]",
+   "outcome": "skipped",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_batched[1]",
+   "outcome": "passed",
+   "duration_s": 4.178,
+   "lines": [
+    "O5 K=1 batched: 16/16 prompts equal plain greedy over all 96 tokens, 0 part after a near-tie of the plain run (2 near-ties below 0.002 in 1536 plain positions); 847 iterations, drafts accepted 682/847, 666 catch-ups, 0 preemptions"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_batched[2]",
+   "outcome": "passed",
+   "duration_s": 4.938,
+   "lines": [
+    "O5 K=2 batched: 16/16 prompts equal plain greedy over all 96 tokens, 0 part after a near-tie of the plain run (2 near-ties below 0.002 in 1536 plain positions); 626 iterations, drafts accepted 904/1252, 391 catch-ups, 0 preemptions"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_batched[4]",
+   "outcome": "passed",
+   "duration_s": 6.345,
+   "lines": [
+    "O5 K=4 batched: 16/16 prompts equal plain greedy over all 96 tokens, 0 part after a near-tie of the plain run (2 near-ties below 0.002 in 1536 plain positions); 460 iterations, drafts accepted 1103/1840, 190 catch-ups, 0 preemptions"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_batched[7]",
+   "outcome": "passed",
+   "duration_s": 8.718,
+   "lines": [
+    "O5 K=7 batched: 16/16 prompts equal plain greedy over all 96 tokens, 0 part after a near-tie of the plain run (2 near-ties below 0.002 in 1536 plain positions); 382 iterations, drafts accepted 1206/2674, 92 catch-ups, 0 preemptions"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_greedy.py::test_o5_spec_greedy_batched_with_preemption",
+   "outcome": "passed",
+   "duration_s": 7.623,
+   "lines": [
+    "O5 K=4 batched, pool of 48 blocks: 16/16 prompts equal plain greedy over all 96 tokens, 0 part after a near-tie of the plain run (2 near-ties below 0.002 in 1536 plain positions); 460 iterations, drafts accepted 1103/1840, 186 catch-ups, 10 preemptions"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_fused_equals_step_by_step[1-256-full]",
+   "outcome": "passed",
+   "duration_s": 4.044,
+   "lines": [
+    "fused speculation full K=1, pool 256 blocks, 9 requests (3 greedy, 3 T=0.8, 3 T=1 top-k 4) x 40 tokens: tokens equal True; step-by-step (iterations, rows, accepted, proposed, catch-ups) (39, 214, 142, 214, 134), fused (39, 214, 142, 214, 134); fused iterations 38; preemptions 0 and 0"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_fused_equals_step_by_step[1-256-tail]",
+   "outcome": "passed",
+   "duration_s": 1.843,
+   "lines": [
+    "fused speculation tail K=1, pool 256 blocks, 9 requests (3 greedy, 3 T=0.8, 3 T=1 top-k 4) x 40 tokens: tokens equal True; step-by-step (iterations, rows, accepted, proposed, catch-ups) (39, 214, 142, 214, 134), fused (39, 214, 142, 214, 134); fused iterations 38; preemptions 0 and 0"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_fused_equals_step_by_step[4-20-full]",
+   "outcome": "passed",
+   "duration_s": 6.565,
+   "lines": [
+    "fused speculation full K=4, pool 20 blocks, 9 requests (3 greedy, 3 T=0.8, 3 T=1 top-k 4) x 40 tokens: tokens equal True; step-by-step (iterations, rows, accepted, proposed, catch-ups) (36, 133, 226, 532, 27), fused (36, 133, 226, 532, 27); fused iterations 35; preemptions 2 and 2"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_fused_equals_step_by_step[4-20-tail]",
+   "outcome": "passed",
+   "duration_s": 3.296,
+   "lines": [
+    "fused speculation tail K=4, pool 20 blocks, 9 requests (3 greedy, 3 T=0.8, 3 T=1 top-k 4) x 40 tokens: tokens equal True; step-by-step (iterations, rows, accepted, proposed, catch-ups) (36, 133, 226, 532, 27), fused (36, 133, 226, 532, 27); fused iterations 35; preemptions 2 and 2"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_fused_equals_step_by_step[4-256-full]",
+   "outcome": "passed",
+   "duration_s": 5.995,
+   "lines": [
+    "fused speculation full K=4, pool 256 blocks, 9 requests (3 greedy, 3 T=0.8, 3 T=1 top-k 4) x 40 tokens: tokens equal True; step-by-step (iterations, rows, accepted, proposed, catch-ups) (32, 133, 226, 532, 27), fused (32, 133, 226, 532, 27); fused iterations 31; preemptions 0 and 0"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_fused_equals_step_by_step[4-256-tail]",
+   "outcome": "passed",
+   "duration_s": 3.018,
+   "lines": [
+    "fused speculation tail K=4, pool 256 blocks, 9 requests (3 greedy, 3 T=0.8, 3 T=1 top-k 4) x 40 tokens: tokens equal True; step-by-step (iterations, rows, accepted, proposed, catch-ups) (32, 133, 226, 532, 27), fused (32, 133, 226, 532, 27); fused iterations 31; preemptions 0 and 0"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_o10_full_graph_copies_the_draft_pool",
+   "outcome": "passed",
+   "duration_s": 4.149,
+   "lines": [
+    "O10 speculation graph=full K=4, 30 iterations B8 from T200, 2 layers, target and draft pools of 64 MB and 1 GB each: median iteration 13.44 ms and 77.21 ms, ratio 5.74 (gate 1.5); peak minus active per iteration: median 744.6 MB (gate 64), max 1282.9 MB, 60 of 60 iterations above 64 MB; fused iterations (39, 39); timing provisional"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_o10_speculation_stays_in_place[steps]",
+   "outcome": "passed",
+   "duration_s": 0.946,
+   "lines": [
+    "O10 speculation graph=steps K=4, 30 iterations B8 from T200, 2 layers, target and draft pools of 64 MB and 1 GB each: median iteration 7.97 ms and 8.65 ms, ratio 1.09 (gate 1.5); peak minus active per iteration: median 8.1 MB (gate 64), max 8.9 MB, 0 of 60 iterations above 64 MB; fused iterations (0, 0); timing provisional"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_spec_one_graph.py::test_o10_speculation_stays_in_place[tail]",
+   "outcome": "passed",
+   "duration_s": 0.784,
+   "lines": [
+    "O10 speculation graph=tail K=4, 30 iterations B8 from T200, 2 layers, target and draft pools of 64 MB and 1 GB each: median iteration 7.33 ms and 8.08 ms, ratio 1.10 (gate 1.5); peak minus active per iteration: median 9.9 MB (gate 64), max 11.0 MB, 0 of 60 iterations above 64 MB; fused iterations (39, 39); timing provisional"
+   ]
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_bad_configs_rejected",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_dev_configs_parse[qwen3-0.6b]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_dev_configs_parse[smol135]",
+   "outcome": "passed",
+   "duration_s": 0.001,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_dev_configs_parse[smol360]",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_qwen3_tied_head_equal_before_drop",
+   "outcome": "passed",
+   "duration_s": 0.553,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_rope_theta_under_rope_parameters",
+   "outcome": "passed",
+   "duration_s": 0.0,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_smol_has_no_stored_head_and_casts",
+   "outcome": "passed",
+   "duration_s": 0.086,
+   "lines": []
+  },
+  {
+   "nodeid": "tests/metal/test_weights.py::test_unequal_tied_head_is_an_error",
+   "outcome": "passed",
+   "duration_s": 0.002,
+   "lines": []
+  }
+ ]
+}
