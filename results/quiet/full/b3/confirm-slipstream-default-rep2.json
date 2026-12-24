@@ -1,0 +1,201 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b3",
+ "point": "confirm-slipstream-default-rep2",
+ "size": "full",
+ "params": {
+  "cfg": "slipstream-default",
+  "rep": 2
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.64599609375,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-23",
+ "command": "uv run python bench/run.py --point b3/confirm-slipstream-default-rep2 --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.64599609375, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "2d13592",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798054553.768,
+   "loadavg": [
+    1.65,
+    1.66,
+    1.73
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1857.94,
+    "free_mb": 1214.06
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 188501133,
+    "pageouts": 4723391,
+    "swapins": 21486693,
+    "swapouts": 83010737
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798058131.686,
+   "loadavg": [
+    2.63,
+    2.02,
+    1.81
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1809.94,
+    "free_mb": 1262.06
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 189192155,
+    "pageouts": 4727181,
+    "swapins": 21489764,
+    "swapouts": 83010737
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -48.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "engine": "slipstream",
+  "prefill_tokens": 256,
+  "max_prefill_segments": 4,
+  "attn_mode": "kernel"
+ },
+ "seed": 10,
+ "memory": {
+  "footprint": {
+   "method": "proc_pid_rusage ri_phys_footprint",
+   "hz": 5.0,
+   "duration_s": 3572.808,
+   "peak_bytes": 5791631688,
+   "last_bytes": 5613340976,
+   "marks": {
+    "loaded": 5504583912
+   },
+   "base": "loaded",
+   "peak_delta_bytes": 287047776
+  },
+  "rss_peak_bytes": 1703034880,
+  "max_process_bytes": 5791631688,
+  "point_process_footprint_peak_bytes": 227690152,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "cfg": "slipstream-default",
+  "rep": 2,
+  "rates": [
+   0.2726,
+   0.2973
+  ],
+  "verdicts": {
+   "0.2726": {
+    "requests": 500,
+    "failures": 0,
+    "p99_ttft_s": 2.145610250008758,
+    "mean_tpot_s": 0.05464027324815739,
+    "pass": {
+     "1.0": false,
+     "2.0": false,
+     "4.0": true
+    }
+   },
+   "0.2973": {
+    "requests": 500,
+    "failures": 0,
+    "p99_ttft_s": 2.1435899170464836,
+    "mean_tpot_s": 0.05882670200964594,
+    "pass": {
+     "1.0": false,
+     "2.0": false,
+     "4.0": true
+    }
+   }
+  },
+  "workload": {
+   "workload": "burstgpt",
+   "seed": 10,
+   "tokenizer": "Qwen/Qwen3-0.6B",
+   "burstgpt": {
+    "rows_total": 1429737,
+    "kept": 145707,
+    "dropped_api_log": 1275518,
+    "dropped_failed": 8512,
+    "dropped_empty_prompt": 0,
+    "prompt_clip": 2048,
+    "output_clip": 256,
+    "prompt_clipped": 5410,
+    "output_clipped": 67136,
+    "prompt_clip_rate": 0.037129307445764446,
+    "output_clip_rate": 0.46076029291660664
+   },
+   "prompt_clip": 2048,
+   "output_clip": 256
+  },
+  "launch": {
+   "cmd": [
+    "./.venv/bin/slipstream",
+    "serve",
+    "--model",
+    "qwen3-0.6b",
+    "--port",
+    "8110",
+    "--kv-blocks",
+    "2048",
+    "--prefill-tokens",
+    "256",
+    "--max-prefill-segments",
+    "4",
+    "--attn-mode",
+    "kernel"
+   ],
+   "request_extra": {
+    "ignore_eos": true
+   },
+   "mlx_cache_mb": 512
+  }
+ },
+ "complete": true
+}

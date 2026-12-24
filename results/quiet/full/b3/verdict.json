@@ -1,0 +1,914 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b3",
+ "point": "verdict",
+ "size": "full",
+ "params": {},
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.96533203125,
+  "max_load": 2.2,
+  "waited_s": 120.0,
+  "polls": 4
+ },
+ "date": "2026-12-23",
+ "command": "uv run python bench/run.py --full --quiet --pass headline --resume --out results/quiet",
+ "environment": {
+  "static": {
+   "git_sha": "2d13592",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798074237.314,
+   "loadavg": [
+    1.97,
+    2.41,
+    2.46
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 3165.25,
+    "free_mb": 930.75
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 196721871,
+    "pageouts": 4779565,
+    "swapins": 25077664,
+    "swapouts": 99843696
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798074237.49,
+   "loadavg": [
+    1.97,
+    2.41,
+    2.46
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 3149.25,
+    "free_mb": 946.75
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 196721920,
+    "pageouts": 4779565,
+    "swapins": 25078231,
+    "swapouts": 99843696
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -16.0
+ },
+ "model": null,
+ "weight_dtype": null,
+ "pool_dtype": null,
+ "engine_config": {
+  "configs": [
+   "slipstream-default",
+   "slipstream-tuned",
+   "slipstream-gather-tuned",
+   "mlx_lm.server-default",
+   "mlx_lm.server-tuned",
+   "llama-server-default",
+   "llama-server-tuned"
+  ]
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 26690256,
+  "point_process_footprint_peak_bytes": 26690256,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "sustained": {
+   "slipstream-default": {
+    "1.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 0.2726,
+     "r_fail": 0.2973,
+     "confirmed": false,
+     "confirm_pass_rate_passed": false,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.37019191600848,
+        "mean_tpot_s": 0.05485528591321456,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.6315231249900535,
+        "mean_tpot_s": 0.060077271323312205,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     }
+    },
+    "4.0": {
+     "r_pass": 0.5,
+     "r_fail": 0.5453,
+     "width": 0.09060000000000001,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "slipstream-tuned": {
+    "1.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 0.3856,
+     "r_fail": 0.4205,
+     "confirmed": false,
+     "confirm_pass_rate_passed": false,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.4008692080387846,
+        "mean_tpot_s": 0.0769264589472068,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.5925509589724243,
+        "mean_tpot_s": 0.08736005397438311,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     }
+    },
+    "4.0": {
+     "r_pass": 0.5,
+     "r_fail": 0.5453,
+     "width": 0.09060000000000001,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "slipstream-gather-tuned": {
+    "1.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 0.2726,
+     "r_fail": 0.2973,
+     "confirmed": false,
+     "confirm_pass_rate_passed": false,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.1514375830302015,
+        "mean_tpot_s": 0.08123255509800963,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.440032791986596,
+        "mean_tpot_s": 0.09459016893892166,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     }
+    },
+    "4.0": {
+     "r_pass": 0.2726,
+     "r_fail": 0.2973,
+     "width": 0.09060895084372711,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "mlx_lm.server-default": {
+    "1.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": null,
+     "r_fail": 0.25,
+     "confirmed": true,
+     "confirm_pass_rate_passed": null,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": null,
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 1252,
+        "p99_ttft_s": null,
+        "mean_tpot_s": 0.042772111966343326,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": false
+       }
+      }
+     }
+    },
+    "4.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "mlx_lm.server-tuned": {
+    "1.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": null,
+     "r_fail": 0.25,
+     "confirmed": true,
+     "confirm_pass_rate_passed": null,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": null,
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 1246,
+        "p99_ttft_s": null,
+        "mean_tpot_s": 0.04305567850670996,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": false
+       }
+      }
+     }
+    },
+    "4.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "llama-server-default": {
+    "1.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 0.3536,
+     "r_fail": 0.3856,
+     "confirmed": false,
+     "confirm_pass_rate_passed": false,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.3717292079818435,
+        "mean_tpot_s": 0.02611176672933008,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 5.603560541989282,
+        "mean_tpot_s": 0.03245771817956979,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": false
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": false
+       }
+      }
+     }
+    },
+    "4.0": {
+     "r_pass": 0.3856,
+     "r_fail": 0.4205,
+     "width": 0.09050829875518662,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   },
+   "llama-server-tuned": {
+    "1.0": {
+     "r_pass": null,
+     "r_fail": 0.25,
+     "width": null,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    },
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 0.3536,
+     "r_fail": 0.3856,
+     "confirmed": false,
+     "confirm_pass_rate_passed": false,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.674443958036136,
+        "mean_tpot_s": 0.028329155523987917,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.7445432080421597,
+        "mean_tpot_s": 0.031459532543787465,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     }
+    },
+    "4.0": {
+     "r_pass": 0.5946,
+     "r_fail": 0.6484,
+     "width": 0.09048099562731249,
+     "confirmed": null,
+     "note": "search bracket, not confirmed"
+    }
+   }
+  },
+  "ratios": {
+   "slipstream-default / mlx_lm.server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.0904,
+     null
+    ],
+    "4.0": [
+     2.0,
+     null
+    ]
+   },
+   "slipstream-default / mlx_lm.server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.0904,
+     null
+    ],
+    "4.0": [
+     2.0,
+     null
+    ]
+   },
+   "slipstream-default / llama-server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     0.7069502074688797,
+     0.8407805429864253
+    ],
+    "4.0": [
+     1.1890606420927468,
+     1.4141597510373445
+    ]
+   },
+   "slipstream-default / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     0.7069502074688797,
+     0.8407805429864253
+    ],
+    "4.0": [
+     0.7711289327575571,
+     0.9170871173898419
+    ]
+   },
+   "slipstream-tuned / mlx_lm.server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.5424,
+     null
+    ],
+    "4.0": [
+     2.0,
+     null
+    ]
+   },
+   "slipstream-tuned / mlx_lm.server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.5424,
+     null
+    ],
+    "4.0": [
+     2.0,
+     null
+    ]
+   },
+   "slipstream-tuned / llama-server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.0,
+     1.1891968325791853
+    ],
+    "4.0": [
+     1.1890606420927468,
+     1.4141597510373445
+    ]
+   },
+   "slipstream-tuned / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.0,
+     1.1891968325791853
+    ],
+    "4.0": [
+     0.7711289327575571,
+     0.9170871173898419
+    ]
+   },
+   "slipstream-gather-tuned / mlx_lm.server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.0904,
+     null
+    ],
+    "4.0": [
+     1.0904,
+     null
+    ]
+   },
+   "slipstream-gather-tuned / mlx_lm.server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     1.0904,
+     null
+    ],
+    "4.0": [
+     1.0904,
+     null
+    ]
+   },
+   "slipstream-gather-tuned / llama-server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     0.7069502074688797,
+     0.8407805429864253
+    ],
+    "4.0": [
+     0.6482758620689656,
+     0.7710062240663901
+    ]
+   },
+   "slipstream-gather-tuned / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     0.7069502074688797,
+     0.8407805429864253
+    ],
+    "4.0": [
+     0.42041949413942015,
+     0.5
+    ]
+   }
+  }
+ },
+ "complete": true
+}

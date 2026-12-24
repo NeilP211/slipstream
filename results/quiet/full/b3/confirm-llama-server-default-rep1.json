@@ -1,0 +1,194 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b3",
+ "point": "confirm-llama-server-default-rep1",
+ "size": "full",
+ "params": {
+  "cfg": "llama-server-default",
+  "rep": 1
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.8779296875,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-23",
+ "command": "uv run python bench/run.py --point b3/confirm-llama-server-default-rep1 --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.8779296875, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "2d13592",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798037390.261,
+   "loadavg": [
+    1.88,
+    1.82,
+    1.99
+   ],
+   "swap": {
+    "total_mb": 6144.0,
+    "used_mb": 4364.56,
+    "free_mb": 1779.44
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 179332750,
+    "pageouts": 4629527,
+    "swapins": 18169692,
+    "swapouts": 73219108
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798040177.986,
+   "loadavg": [
+    1.93,
+    2.55,
+    2.93
+   ],
+   "swap": {
+    "total_mb": 10240.0,
+    "used_mb": 6299.25,
+    "free_mb": 3940.75
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 182208401,
+    "pageouts": 4646734,
+    "swapins": 20681967,
+    "swapouts": 81900510
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 1934.69
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "f16 (GGUF converted from the bf16 snapshot)",
+ "pool_dtype": "f16 (llama.cpp default KV type)",
+ "engine_config": {
+  "engine": "llama-server",
+  "np": 8
+ },
+ "seed": 6,
+ "memory": {
+  "footprint": {
+   "method": "proc_pid_rusage ri_phys_footprint",
+   "hz": 5.0,
+   "duration_s": 2782.413,
+   "peak_bytes": 12513602240,
+   "last_bytes": 12282145352,
+   "marks": {
+    "loaded": 3849671192
+   },
+   "base": "loaded",
+   "peak_delta_bytes": 8663931048
+  },
+  "rss_peak_bytes": 8334360576,
+  "max_process_bytes": 12513602240,
+  "point_process_footprint_peak_bytes": 193054376,
+  "limit_bytes": 10000000000,
+  "under_limit": false
+ },
+ "result": {
+  "cfg": "llama-server-default",
+  "rep": 1,
+  "rates": [
+   0.3536,
+   0.3856
+  ],
+  "verdicts": {
+   "0.3536": {
+    "requests": 500,
+    "failures": 0,
+    "p99_ttft_s": 3.0067052909871563,
+    "mean_tpot_s": 0.029564242187768975,
+    "pass": {
+     "1.0": false,
+     "2.0": false,
+     "4.0": true
+    }
+   },
+   "0.3856": {
+    "requests": 500,
+    "failures": 0,
+    "p99_ttft_s": 4.071476917015389,
+    "mean_tpot_s": 0.036009428954989035,
+    "pass": {
+     "1.0": false,
+     "2.0": false,
+     "4.0": false
+    }
+   }
+  },
+  "workload": {
+   "workload": "burstgpt",
+   "seed": 6,
+   "tokenizer": "Qwen/Qwen3-0.6B",
+   "burstgpt": {
+    "rows_total": 1429737,
+    "kept": 145707,
+    "dropped_api_log": 1275518,
+    "dropped_failed": 8512,
+    "dropped_empty_prompt": 0,
+    "prompt_clip": 2048,
+    "output_clip": 256,
+    "prompt_clipped": 5410,
+    "output_clipped": 67136,
+    "prompt_clip_rate": 0.037129307445764446,
+    "output_clip_rate": 0.46076029291660664
+   },
+   "prompt_clip": 2048,
+   "output_clip": 256
+  },
+  "launch": {
+   "cmd": [
+    "bash",
+    "./bench/baselines/llama_server.sh",
+    "qwen3-0.6b",
+    "8110",
+    "-np",
+    "8",
+    "-c",
+    "32768",
+    "-kvu"
+   ],
+   "request_extra": {
+    "ignore_eos": true
+   },
+   "mlx_cache_mb": null
+  }
+ },
+ "complete": true
+}

@@ -1,0 +1,216 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b3",
+ "point": "search-mlx_lm.server-tuned",
+ "size": "full",
+ "params": {
+  "cfg": "mlx_lm.server-tuned"
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.40087890625,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-23",
+ "command": "uv run python bench/run.py --point b3/search-mlx_lm.server-tuned --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.40087890625, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "2d13592",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798005576.482,
+   "loadavg": [
+    1.4,
+    1.5,
+    1.63
+   ],
+   "swap": {
+    "total_mb": 5120.0,
+    "used_mb": 3916.19,
+    "free_mb": 1203.81
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 168528549,
+    "pageouts": 4546680,
+    "swapins": 7251689,
+    "swapouts": 17411229
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798006744.805,
+   "loadavg": [
+    1.56,
+    1.76,
+    1.62
+   ],
+   "swap": {
+    "total_mb": 5120.0,
+    "used_mb": 3480.94,
+    "free_mb": 1639.06
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 168913828,
+    "pageouts": 4548953,
+    "swapins": 7320228,
+    "swapouts": 17487237
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -435.25
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16 (contiguous cache, left padded)",
+ "engine_config": {
+  "engine": "mlx_lm.server",
+  "prompt_concurrency": 1,
+  "decode_concurrency": 8,
+  "prefill_step_size": 2048
+ },
+ "seed": 2,
+ "memory": {
+  "footprint": {
+   "method": "proc_pid_rusage ri_phys_footprint",
+   "hz": 5.0,
+   "duration_s": 1163.207,
+   "peak_bytes": 12871878744,
+   "last_bytes": 12848121896,
+   "marks": {
+    "loaded": 1399834448
+   },
+   "base": "loaded",
+   "peak_delta_bytes": 11472044296
+  },
+  "rss_peak_bytes": 1511276544,
+  "max_process_bytes": 12871878744,
+  "point_process_footprint_peak_bytes": 212158000,
+  "limit_bytes": 10000000000,
+  "under_limit": false
+ },
+ "result": {
+  "config": {
+   "start": 0.25,
+   "factor": 2.0,
+   "bisect_steps": 3,
+   "max_rate": 64.0,
+   "levels": [
+    1.0,
+    2.0,
+    4.0
+   ]
+  },
+  "grid": [
+   0.25
+  ],
+  "measured_order": [
+   0.25
+  ],
+  "verdicts": {
+   "0.25": {
+    "requests": 300,
+    "failures": 268,
+    "p99_ttft_s": null,
+    "mean_tpot_s": 0.047640871441192195,
+    "pass": {
+     "1.0": false,
+     "2.0": false,
+     "4.0": false
+    }
+   }
+  },
+  "brackets": {
+   "1.0": {
+    "r_pass": null,
+    "r_fail": 0.25,
+    "width": null
+   },
+   "2.0": {
+    "r_pass": null,
+    "r_fail": 0.25,
+    "width": null
+   },
+   "4.0": {
+    "r_pass": null,
+    "r_fail": 0.25,
+    "width": null
+   }
+  },
+  "workload": {
+   "workload": "burstgpt",
+   "seed": 2,
+   "tokenizer": "Qwen/Qwen3-0.6B",
+   "burstgpt": {
+    "rows_total": 1429737,
+    "kept": 145707,
+    "dropped_api_log": 1275518,
+    "dropped_failed": 8512,
+    "dropped_empty_prompt": 0,
+    "prompt_clip": 2048,
+    "output_clip": 256,
+    "prompt_clipped": 5410,
+    "output_clipped": 67136,
+    "prompt_clip_rate": 0.037129307445764446,
+    "output_clip_rate": 0.46076029291660664
+   },
+   "prompt_clip": 2048,
+   "output_clip": 256
+  },
+  "launch": {
+   "cmd": [
+    "bash",
+    "./bench/baselines/mlx_lm_server.sh",
+    "qwen3-0.6b",
+    "8110",
+    "--prompt-concurrency",
+    "1",
+    "--decode-concurrency",
+    "8",
+    "--prefill-step-size",
+    "2048"
+   ],
+   "request_extra": {
+    "logit_bias": {
+     "151643": -100,
+     "151645": -100
+    }
+   },
+   "mlx_cache_mb": 512
+  }
+ },
+ "complete": true
+}
