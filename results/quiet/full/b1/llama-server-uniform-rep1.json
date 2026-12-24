@@ -1,0 +1,334 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b1",
+ "point": "llama-server-uniform-rep1",
+ "size": "full",
+ "params": {
+  "engine": "llama-server",
+  "variant": "uniform",
+  "rep": 1
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 2.01708984375,
+  "max_load": 2.2,
+  "waited_s": 120.0,
+  "polls": 4
+ },
+ "date": "2026-12-22",
+ "command": "uv run python bench/run.py --point b1/llama-server-uniform-rep1 --size full --out results/quiet --quiet-gate {\"load_at_start\": 2.01708984375, \"max_load\": 2.2, \"waited_s\": 120.0, \"polls\": 4}",
+ "environment": {
+  "static": {
+   "git_sha": "2d13592",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1797985978.699,
+   "loadavg": [
+    2.02,
+    2.33,
+    2.52
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 3034.88,
+    "free_mb": 1061.12
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 162303505,
+    "pageouts": 4497748,
+    "swapins": 7024923,
+    "swapouts": 17124675
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1797986008.389,
+   "loadavg": [
+    1.81,
+    2.25,
+    2.48
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 3034.88,
+    "free_mb": 1061.12
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 162305277,
+    "pageouts": 4497748,
+    "swapins": 7025079,
+    "swapouts": 17124675
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "f16 (GGUF converted from the bf16 snapshot)",
+ "pool_dtype": "f16 (llama.cpp default KV type)",
+ "engine_config": {
+  "np": 32,
+  "ctx": 32768,
+  "kv_unified": true
+ },
+ "seed": null,
+ "memory": {
+  "footprint": {
+   "method": "proc_pid_rusage ri_phys_footprint",
+   "hz": 5.0,
+   "duration_s": 27.2,
+   "peak_bytes": 5313173048,
+   "last_bytes": 5313173048,
+   "marks": {
+    "loaded": 3868742192
+   },
+   "base": "loaded",
+   "peak_delta_bytes": 1444430856
+  },
+  "rss_peak_bytes": 6900170752,
+  "max_process_bytes": 6900170752,
+  "point_process_footprint_peak_bytes": 216532600,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "engine": "llama-server",
+  "variant": "uniform",
+  "new_tokens": 128,
+  "batches": {
+   "1": {
+    "lens": [
+     256
+    ],
+    "prompt_tokens": [
+     256
+    ],
+    "output_tokens": 128,
+    "wall_s": 2.0394620419829153,
+    "output_tokens_per_s": 62.76164859413072,
+    "median_token_gap_ms": 15.16183401690796,
+    "full_length": true,
+    "errors": []
+   },
+   "2": {
+    "lens": [
+     256,
+     256
+    ],
+    "prompt_tokens": [
+     256,
+     256
+    ],
+    "output_tokens": 256,
+    "wall_s": 2.345019541971851,
+    "output_tokens_per_s": 109.16753375314642,
+    "median_token_gap_ms": 16.88616705359891,
+    "full_length": true,
+    "errors": []
+   },
+   "4": {
+    "lens": [
+     256,
+     256,
+     256,
+     256
+    ],
+    "prompt_tokens": [
+     256,
+     256,
+     256,
+     256
+    ],
+    "output_tokens": 512,
+    "wall_s": 2.725975166016724,
+    "output_tokens_per_s": 187.82269419869647,
+    "median_token_gap_ms": 18.35475000552833,
+    "full_length": true,
+    "errors": []
+   },
+   "8": {
+    "lens": [
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "prompt_tokens": [
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "output_tokens": 1024,
+    "wall_s": 3.634012874972541,
+    "output_tokens_per_s": 281.78216072163406,
+    "median_token_gap_ms": 22.48083398444578,
+    "full_length": true,
+    "errors": []
+   },
+   "16": {
+    "lens": [
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "prompt_tokens": [
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "output_tokens": 2048,
+    "wall_s": 5.642948167049326,
+    "output_tokens_per_s": 362.9308544705082,
+    "median_token_gap_ms": 31.835000030696392,
+    "full_length": true,
+    "errors": []
+   },
+   "32": {
+    "lens": [
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "prompt_tokens": [
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "output_tokens": 4096,
+    "wall_s": 9.737780625000596,
+    "output_tokens_per_s": 420.6297263961776,
+    "median_token_gap_ms": 50.954375008586794,
+    "full_length": true,
+    "errors": []
+   }
+  },
+  "client": "closed loop over HTTP, B concurrent requests",
+  "step_time": "median gap between streamed tokens (no engine step stamps)"
+ },
+ "complete": true
+}
