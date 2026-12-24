@@ -8,6 +8,8 @@ checkpoint.json at the top of the results folder (K4). The rules are those fixed
 before any measurement: C1 needs the conservative end of the ratio interval against tuned
 mlx-lm to reach 1.2; if the HTTP and in-process intervals do not overlap the lower one is used;
 the headline SLO is p99 TTFT 2 s unless no engine meets it at the lowest searched rate, then 4 s.
+A bracket measured on an invalid run (fewer than 99% full-length outputs), or whose pass rate
+failed its confirmation runs, does not establish C1, whatever its ratio.
 """
 
 from __future__ import annotations
@@ -145,10 +147,27 @@ def report(results: Path) -> list[str]:
            if base_b.get("r_fail") is None else "a bracket end is missing")  # fmt: skip
     iv, pick_note = pick_c1_interval(http, inproc)
     c1_ok, c1_note = c1_verdict(iv, why) if sustained else (False, "not established: no B3")
+    problems = {c: fl.bracket_problem((sustained.get(c) or {}).get(L),
+                                      fl.invalid_rates(results, "b3", c))
+                for c in (MLX, SLIP)}  # fmt: skip
+    if any(problems.values()):
+        c1_ok = False
+        c1_note = "not established: " + "; ".join(f"{c} {p}" for c, p in problems.items() if p)
+    if any((p or "").startswith("invalid") for p in problems.values()):
+        http, pick_note = None, "the HTTP interval rests on an invalid run"
     out += [f"SLO level: {level_note}",
             f"C1 rate: {SLIP} {_br((sustained.get(SLIP) or {}).get(L))}, {MLX} {_br(base_b)}; "
-            f"ratio HTTP {_iv(http)}, in process {_iv(inproc)}; {pick_note}",
+            f"ratio HTTP {_iv(http) if http else 'void'}, in process {_iv(inproc)}; {pick_note}",
             f"C1 verdict: {c1_note} (needs >= {C1_MIN})"]  # fmt: skip
+    ratios_i = v3i.get("ratio_slipstream_over_mlx_lm") or {}
+    if ratios_i:
+        out.append("C1 cross-check, in-process ratio per level (search brackets, no confirmation "
+                   "runs): " + ", ".join(f"{lv} s {_iv(r)}" for lv, r in ratios_i.items()))
+    for name, t in fl.load_points(results, "tune").items():
+        cfgs = t["result"]["configs"]
+        if not any(c["valid"] for c in cfgs):
+            out.append(f"C1 caveat: tune/{name}: all {len(cfgs)} configurations were invalid, so "
+                       f"its tuned configuration is only the first of the grid")  # fmt: skip
 
     # C2 memory
     mem = v3i.get("memory", {})
@@ -189,7 +208,8 @@ def report(results: Path) -> list[str]:
         for shape in shapes:
             cells = []
             for name in sorted(b7m):
-                d = b7m[name]["result"]["shapes"].get(shape, {}).get("decode", {})
+                # None when no step had the whole batch decoding (B32 T512 in slipstream)
+                d = b7m[name]["result"]["shapes"].get(shape, {}).get("decode") or {}
                 cells.append(f"{b7m[name]['result']['engine']} {fl.fmt(d.get('median_ms'))}")
             out.append(f"C3 B7m decode step ms, {shape}: " + ", ".join(cells))
     if not b7 and not b7m:
@@ -215,6 +235,7 @@ def report(results: Path) -> list[str]:
             f"K3 {k3[0]}: {k3[1]}{k3_rule if k3[0] == 'fires' else ''}"
             + ("" if not fl.provisional(b7.values()) else " (K3 is judged on the quiet pass)"),
             f"K4 {k4[0]}: {k4[1]}"]  # fmt: skip
+    out += [f"flag {line}" for line in fl.run_flags(fl.all_points(results))]
     return out
 
 

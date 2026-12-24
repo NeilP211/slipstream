@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
@@ -65,6 +66,59 @@ def load_rates(results: Path, bench: str, point: str) -> list[dict]:
     d = size_dir(results) / bench / point
     files = [json.loads(p.read_text()) for p in d.glob("rate-*.json")] if d.is_dir() else []
     return sorted(files, key=lambda r: r["rate"])
+
+
+def invalid_rates(results: Path, bench: str, cfg: str) -> dict[float, float]:
+    """{rate: lowest full-length fraction} of the rates of one configuration that the validity
+    rule excludes (fewer than 99% of requests with full-length output), over its rate search and
+    its confirmation runs."""
+    d = size_dir(results) / bench
+    out: dict[float, float] = {}
+    for name in [f"search-{cfg}", *(p.name for p in sorted(d.glob(f"confirm-{cfg}-rep*")))]:
+        for r in load_rates(results, bench, name):
+            if r.get("valid") is False:
+                f = r["full_length_fraction"]
+                out[r["rate"]] = min(f, out.get(r["rate"], f))
+    return out
+
+
+def bracket_problem(b: dict | None, invalid: dict[float, float]) -> str | None:
+    """Why a sustained-rate bracket is not a result: `invalid: ...` when an end was measured on
+    an invalid run, `unconfirmed: ...` when its pass rate failed the confirmation runs."""
+    b = b or {}
+    for r in (b.get("r_pass"), b.get("r_fail")):
+        if r in invalid:
+            return (f"invalid: only {100 * invalid[r]:.0f}% of requests came back full length in "
+                    f"the worst run at {r:.3f} req/s (needs 99%)")  # fmt: skip
+    if b.get("confirm_pass_rate_passed") is False:
+        p99 = b["confirm"]["r_pass"]["pooled"]["p99_ttft_s"]
+        return (f"unconfirmed: {b['r_pass']:.3f} req/s failed its confirmation runs (pooled p99 "
+                f"TTFT {fmt(p99)} s)")  # fmt: skip
+    return None
+
+
+def run_flags(points: dict[str, dict]) -> list[str]:
+    """One line per configuration (repetitions, search and confirmation together) that has a
+    point above its process memory limit or a point during which swap use grew."""
+    groups: dict[str, list[dict]] = {}
+    for name, p in points.items():
+        groups.setdefault(re.sub(r"(search|confirm)-|-rep\d+$", "", name), []).append(p)
+    lines = []
+    for name, pts in sorted(groups.items()):
+        parts = []
+        over = [p["memory"] for p in pts if (p.get("memory") or {}).get("under_limit") is False]
+        if over:
+            gib = [m["max_process_bytes"] / 2**30 for m in over]
+            parts.append(f"over the {over[0]['limit_bytes'] / 2**30:.2f} GiB process limit in "
+                         f"{len(over)} of {len(pts)} points ({min(gib):.2f} to {max(gib):.2f} "
+                         f"GiB)")  # fmt: skip
+        swap = [(p.get("environment") or {}).get("swap_growth_mb") or 0 for p in pts]
+        if max(swap) > 0:
+            parts.append(f"swap grew in {sum(x > 0 for x in swap)} of {len(pts)} points (up to "
+                         f"{max(swap):.0f} MB)")  # fmt: skip
+        if parts:
+            lines.append(f"{name}: " + ", ".join(parts))
+    return lines
 
 
 def provisional(points: Iterable[dict]) -> bool:
@@ -160,6 +214,14 @@ def save_figure(fig, out: Path, name: str, title: str, is_prov: bool) -> list[Pa
     fig.savefig(paths[1], dpi=150, metadata={"Software": None})
     plt.close(fig)
     return paths
+
+
+def footer(fig, lines: list[str]) -> None:
+    """Small print under the axes, one entry per line, growing the figure to make room."""
+    if lines:
+        w, h = fig.get_size_inches()
+        fig.set_size_inches(w, h + 0.12 * len(lines))
+        fig.supxlabel("\n".join(lines), fontsize=6, x=0.01, ha="left")
 
 
 def no_data(ax, msg: str) -> None:

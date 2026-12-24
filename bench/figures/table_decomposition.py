@@ -21,12 +21,14 @@ ROWS = [("mlx_lm.server-default", "mlx-lm default", None),
 LEVELS = ["1.0", "2.0", "4.0"]
 
 
-def bracket(b: dict | None) -> str:
+def bracket(b: dict | None, problem: str | None = None) -> str:
     if not b:
         return "n/a"
+    if (problem or "").startswith("invalid"):
+        return "invalid"
     rp = fl.fmt(b["r_pass"], 3) if b.get("r_pass") is not None else "none"
     rf = fl.fmt(b["r_fail"], 3) if b.get("r_fail") is not None else "none"
-    return f"[{rp}, {rf})"
+    return f"[{rp}, {rf})" + (" unconfirmed" if problem else "")
 
 
 def common_rate(verdicts: dict[str, dict]) -> float | None:
@@ -43,29 +45,37 @@ def make(results: Path, out: Path) -> list[Path]:
     verdicts = {cfg: (b3.get(f"search-{cfg}") or {}).get("result", {}).get("verdicts", {})
                 for cfg, _, _ in ROWS}  # fmt: skip
     rate = common_rate({c: v for c, v in verdicts.items() if v})
-    rows = []
+    rows, why = [], []
     for cfg, label, mem_key in ROWS:
         ran = bool(verdicts[cfg])
         s = sustained.get(cfg, {})
+        bad = fl.invalid_rates(results, "b3", cfg)
+        prob = {lv: fl.bracket_problem(s.get(lv), bad) for lv in LEVELS}
+        why += [f"{label}, {float(lv):g} s: {p}." for lv, p in prob.items() if p]
         p99 = None
         if ran and rate is not None:
             p99 = verdicts[cfg].get(str(float(rate)), {}).get("p99_ttft_s")
         fp = mem.get(mem_key, {}).get("footprint_delta_bytes") if mem_key else None
-        rows.append([label, *(bracket(s.get(lv)) for lv in LEVELS),
-                     fl.fmt(p99) if ran else "not run",
+        rows.append([label, *(bracket(s.get(lv), prob[lv]) for lv in LEVELS),
+                     "not run" if not ran else "invalid" if rate in bad else fl.fmt(p99),
                      fl.fmt(fp / 2**20, 1) if fp is not None else "not measured"])  # fmt: skip
     rate_s = fl.fmt(rate, 3) if rate is not None else "n/a"
     body = fl.md_table(["Configuration", "Sustained req/s, p99 TTFT 1 s", "2 s", "4 s",
                         f"p99 TTFT (s) at {rate_s} req/s", "Footprint delta (MiB, B3i)"],
                        rows)  # fmt: skip
     notes = ["Brackets are [r_pass, r_fail) from the rate search; 'none' means the search found "
-             "no failing (or no passing) rate in its range. The 2 s level comes from the "
-             "confirmation runs; 1 s and 4 s are search brackets.",
+             "no failing (or no passing) rate in its range. The two rates of the 2 s bracket were "
+             "run again for confirmation; 1 s and 4 s are search brackets.",
+             *why,
              "Footprint delta is measured on the in-process B3i schedule for the tuned engines "
              "only."]  # fmt: skip
     missing = [label for cfg, label, _ in ROWS if not verdicts[cfg]]
     if missing:
         notes.append("Not in these results: " + "; ".join(missing) + ".")
+    cfgs = tuple(f"{kind}-{cfg}" for cfg, _, _ in ROWS for kind in ("search", "confirm"))
+    shown = {f"b3/{n}": p for n, p in b3.items() if n.startswith(cfgs)}
+    shown |= {f"b3i/{n}": p for n, p in b3i.items()}
+    notes += [f"Flag: {line}." for line in fl.run_flags(shown)]
     return [fl.write_table(out, "T4_decomposition", "T4 Decomposition on the B3 workload", body,
                            fl.provisional([*b3.values(), *b3i.values()]), notes)]  # fmt: skip
 
