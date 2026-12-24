@@ -74,7 +74,8 @@ def make(results: Path, out: Path) -> list[Path]:
                                   "sha256"], artifact_rows(fl.ROOT / "models.toml"))  # fmt: skip
     notes = [f"{len(pts)} point JSONs under {fl.size_dir(results)}.",
              "The llama.cpp GGUF is converted locally; its sha256 is recorded in "
-             "baseline_sanity.json."]  # fmt: skip
+             "baseline_sanity.json.",
+             *(f"Flag: {line}." for line in fl.run_flags(pts))]  # fmt: skip
     return [fl.write_table(out, "T3_environment", "T3 Environment", body,
                            fl.provisional(pts.values()), notes)]  # fmt: skip
 

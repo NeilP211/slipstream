@@ -62,6 +62,8 @@ def make(results: Path, out: Path) -> list[Path]:
         ax_b.legend(fontsize=7)
     else:
         fl.no_data(ax_b, "no B1 mixed results with held KV bytes")
+    pts = {f"b3i/{n}": p for n, p in b3i.items()} | {f"b1/{n}": p for n, p in b1.items()}
+    fl.footer(fig, [f"Flag, {x}" for x in fl.run_flags(pts)])
     return fl.save_figure(fig, out, "F6_memory", "F6 KV memory (B3i, B1)",
                           fl.provisional([*b3i.values(), *b1.values()]))  # fmt: skip
 

@@ -63,7 +63,7 @@ def make(results: Path, out: Path) -> list[Path]:
         drew = True
     if drew:
         ax.set_xlabel("query rows per sequence (QN)")
-        ax.set_ylabel("attention-only time summed over the sweep shapes (ms)")
+        ax.set_ylabel("attention-only time summed\nover the sweep shapes (ms)")
         ax.set_title("QN sweep (sets kernel_max_q)", fontsize=9)
         ax.grid(alpha=0.3)
         ax.legend(fontsize=7)

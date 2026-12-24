@@ -48,6 +48,7 @@ def make(results: Path, out: Path) -> list[Path]:
         ax.set_title(f"{variant} prompts ({lens})", fontsize=9)
         ax.grid(alpha=0.3)
         ax.legend(fontsize=7)
+    fl.footer(fig, [f"Flag, {x}" for x in fl.run_flags(fl.load_points(results, "b1"))])
     return fl.save_figure(fig, out, "F1_throughput",
                           "F1 throughput against batch size (B1, closed loop, EOS ignored)",
                           fl.provisional(pts))  # fmt: skip

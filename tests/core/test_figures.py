@@ -138,6 +138,106 @@ def test_environment_table_counts_points_above_the_original_load_line():
     assert dict(te.machine_rows({"d": {}}))["Quiet gate load line"] == "n/a"
 
 
+def _rate(d, rate, valid, frac):
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"rate-{rate}.json").write_text(json.dumps(
+        {"rate": rate, "valid": valid, "full_length_fraction": frac, "records": []}))  # fmt: skip
+
+
+def test_rates_below_99_percent_full_length_are_invalid(tmp_path):
+    b3 = tmp_path / "full" / "b3"
+    _rate(b3 / "search-m-tuned", 0.25, False, 0.4)
+    _rate(b3 / "confirm-m-tuned-rep0", 0.25, False, 0.1)
+    _rate(b3 / "confirm-m-tuned-rep1", 0.5, True, 1.0)
+    _rate(b3 / "search-m-default", 1.0, False, 0.2)
+    bad = fl.invalid_rates(tmp_path, "b3", "m-tuned")
+    assert bad == {0.25: 0.1}
+    assert fl.invalid_rates(tmp_path, "b3", "absent") == {}
+    why = fl.bracket_problem({"r_pass": None, "r_fail": 0.25, "confirmed": True}, bad)
+    assert why == ("invalid: only 10% of requests came back full length in the worst run at "
+                   "0.250 req/s (needs 99%)")
+    assert fl.bracket_problem({"r_pass": 0.5, "r_fail": 1.0, "confirmed": True}, bad) is None
+
+
+def test_a_pass_rate_that_failed_its_confirmation_is_unconfirmed():
+    b = {"r_pass": 0.5, "r_fail": 0.545, "confirmed": False, "confirm_pass_rate_passed": False,
+         "confirm": {"r_pass": {"pooled": {"p99_ttft_s": 2.4}}}}  # fmt: skip
+    why = fl.bracket_problem(b, {})
+    assert why == "unconfirmed: 0.500 req/s failed its confirmation runs (pooled p99 TTFT 2.40 s)"
+    assert fl.bracket_problem({**b, "confirm_pass_rate_passed": True}, {}) is None
+    assert fl.bracket_problem({"r_pass": 0.5, "r_fail": 1.0, "confirmed": None}, {}) is None
+
+
+def test_run_flags_name_the_points_over_the_memory_limit_or_with_swap_growth():
+    def pt(gib, swap):
+        return {"memory": {"max_process_bytes": gib * 2**30, "limit_bytes": 10 * 10**9,
+                           "under_limit": gib * 2**30 < 10 * 10**9},
+                "environment": {"swap_growth_mb": swap}}  # fmt: skip
+
+    pts = {"b3/search-m-tuned": pt(12, 5.0), "b3/confirm-m-tuned-rep0": pt(11, -3.0),
+           "b1/s-rep0": pt(3, 0.0), "b1/s-rep1": pt(3, 7.0)}  # fmt: skip
+    assert fl.run_flags(pts) == [
+        "b1/s: swap grew in 1 of 2 points (up to 7 MB)",
+        "b3/m-tuned: over the 9.31 GiB process limit in 2 of 2 points (11.00 to 12.00 GiB), "
+        "swap grew in 1 of 2 points (up to 5 MB)"]  # fmt: skip
+
+
+def _quiet_b3(tmp_path, mlx_valid):
+    full = tmp_path / "full"
+    for d in ("b3", "b3i", "b7m"):
+        (full / d).mkdir(parents=True)
+    ok = {"r_pass": 0.5, "r_fail": 0.545, "confirmed": True, "confirm_pass_rate_passed": True}
+    mlx = {"r_pass": 0.23, "r_fail": 0.25, "confirmed": True}
+    verdict = {"sustained": {"slipstream-tuned": {"2.0": ok}, "mlx_lm.server-tuned": {"2.0": mlx}},
+               "ratios": {"slipstream-tuned / mlx_lm.server-tuned": {"2.0": [2.0, 2.37]}}}
+    (full / "b3" / "verdict.json").write_text(json.dumps(
+        {"provisional": False, "result": verdict}))  # fmt: skip
+    _rate(full / "b3" / "search-mlx_lm.server-tuned", 0.25, mlx_valid, 1.0 if mlx_valid else 0.1)
+    for eng, dec in (("slipstream-kernel", None), ("mlx_lm", {"median_ms": 9.0})):
+        (full / "b7m" / f"{eng}-rep0.json").write_text(json.dumps({"provisional": False,
+            "result": {"engine": eng, "shapes": {"B32 T512": {"decode": dec}}}}))  # fmt: skip
+    return "\n".join(hl.report(tmp_path))
+
+
+def test_headline_does_not_claim_c1_against_an_invalid_baseline(tmp_path):
+    out = _quiet_b3(tmp_path, mlx_valid=False)
+    assert "C1 verdict: not established: mlx_lm.server-tuned invalid: only 10% of" in out
+    assert "ratio HTTP void" in out
+    assert "K1 fires" in out
+
+
+def test_headline_c1_holds_with_a_valid_confirmed_baseline(tmp_path):
+    out = _quiet_b3(tmp_path, mlx_valid=True)
+    assert "C1 verdict: holds" in out and "K1 does not fire" in out
+
+
+def test_headline_prints_a_shape_without_full_batch_decode_steps(tmp_path):
+    out = _quiet_b3(tmp_path, mlx_valid=True)
+    assert "C3 B7m decode step ms, B32 T512: mlx_lm 9.00, slipstream-kernel n/a" in out
+
+
+def test_f3_leaves_out_invalid_rates_and_says_so(tmp_path):
+    import fig_load
+
+    b3 = tmp_path / "full" / "b3"
+    _rate(b3 / "search-m-tuned", 0.25, False, 0.1)
+    _rate(b3 / "search-m-tuned", 0.5, True, 1.0)
+    (b3 / "search-m-tuned.json").write_text(json.dumps({"provisional": False}))
+    series, sustained, pts = fig_load.data(tmp_path)
+    assert [s["rate"] for s in series["m-tuned"]] == [0.5]
+    assert fig_load.small_print(tmp_path, series, sustained, pts) == [
+        "Not drawn, m-tuned: under 99% full-length outputs at 0.25 req/s (10%)"]
+
+
+def test_t4_marks_invalid_and_unconfirmed_brackets():
+    import table_decomposition as td
+
+    b = {"r_pass": 0.5, "r_fail": 0.545}
+    assert td.bracket(b) == "[0.500, 0.545)"
+    assert td.bracket(b, "invalid: x") == "invalid"
+    assert td.bracket(b, "unconfirmed: x") == "[0.500, 0.545) unconfirmed"
+
+
 def test_make_all_on_the_committed_smoke_results(tmp_path):
     import subprocess
 

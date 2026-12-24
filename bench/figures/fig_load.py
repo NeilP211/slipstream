@@ -5,6 +5,8 @@
 p50 and p99 come from each rate's request records (failures count as misses), with bootstrap
 95% intervals of 1,000 resamples. Horizontal lines are the SLO levels; the shaded span is each
 configuration's sustained-rate bracket [r_pass, r_fail) at the headline level from the verdict.
+Rates measured on an invalid run (fewer than 99% full-length outputs) are not drawn; the small
+print lists them, the brackets that failed confirmation, and the memory and swap flags.
 """
 
 from __future__ import annotations
@@ -41,15 +43,29 @@ def rate_stats(rate_file: dict) -> dict:
     return out
 
 
-def data(results: Path) -> tuple[dict, dict, list[dict]]:
+def data(results: Path) -> tuple[dict, dict, dict[str, dict]]:
     pts = fl.load_points(results, "b3")
     series = {}
     for name in sorted(pts):
         if name.startswith("search-"):
             rates = fl.load_rates(results, "b3", name)
-            series[name[len("search-"):]] = [rate_stats(r) for r in rates]
+            series[name[len("search-"):]] = [rate_stats(r) for r in rates
+                                             if r.get("valid") is not False]  # fmt: skip
     sustained = (pts.get("verdict") or {}).get("result", {}).get("sustained", {})
-    return series, sustained, list(pts.values())
+    return series, sustained, pts
+
+
+def small_print(results: Path, series: dict, sustained: dict, pts: dict[str, dict]) -> list[str]:
+    out = []
+    for cfg in series:
+        bad = fl.invalid_rates(results, "b3", cfg)
+        if bad:
+            out.append(f"Not drawn, {cfg}: under 99% full-length outputs at "
+                       + ", ".join(f"{r:g} req/s ({100 * f:.0f}%)" for r, f in sorted(bad.items())))
+        problem = fl.bracket_problem((sustained.get(cfg) or {}).get(HEADLINE), bad)
+        if problem and problem.startswith("unconfirmed"):
+            out.append(f"{cfg} {problem}")
+    return out + [f"Flag, {line}" for line in fl.run_flags(pts)]
 
 
 def _err(st: dict, key: str) -> tuple[float, float]:
@@ -97,14 +113,17 @@ def make(results: Path, out: Path) -> list[Path]:
         ax.grid(alpha=0.3)
     if series:
         ax_t.set_yscale("log")
-        ax_t.legend(fontsize=6, ncol=2)
-    wl = next((p["result"]["workload"] for p in pts if "workload" in p.get("result", {})), {})
-    fig.text(0.01, 0.005, f"BurstGPT conversation-log lengths (GPT token counts used as lengths in "
+        ax_t.set_ylim(top=2000)  # room for the legend above the curves
+        ax_t.legend(fontsize=6, ncol=2, loc="upper left")
+    wl = next((p["result"]["workload"] for p in pts.values()
+               if "workload" in p.get("result", {})), {})  # fmt: skip
+    note = (f"BurstGPT conversation-log lengths (GPT token counts used as lengths in "
              f"the model tokenizer), prompts clipped to {wl.get('prompt_clip')}, outputs to "
              f"{wl.get('output_clip')}, seed {wl.get('seed')}; dashed lines: SLO levels; shaded: "
-             f"sustained bracket at p99 TTFT 2 s", fontsize=6)  # fmt: skip
+             f"sustained bracket at p99 TTFT 2 s")  # fmt: skip
+    fl.footer(fig, [note, *small_print(results, series, sustained, pts)])
     return fl.save_figure(fig, out, "F3_load", "F3 latency against request rate (B3, HTTP)",
-                          fl.provisional(pts))  # fmt: skip
+                          fl.provisional(pts.values()))  # fmt: skip
 
 
 if __name__ == "__main__":
