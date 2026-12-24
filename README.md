@@ -699,6 +699,11 @@ process on B1 mixed and on B7m. No slipstream point did (largest 8.91 GiB). Swap
 23 points, among them all of the mlx-lm B1 mixed and B7m runs, so those mlx-lm timings may be
 slower than the engine is with more memory.
 
+**Load client.** The check of the load client's own timing (O12) fails on this machine: in the
+suite run after the pass (`results/quiet/pytest_report.json`) requests reached the mock server
+later than the 5 ms gate allows, by less than another 5 ms. That is small against a 2 s limit, but
+the gate is not met, and time to first token over HTTP carries that error.
+
 | Claim, as fixed before the pass | Measured | Verdict |
 |---|---|---|
 | C1: at least 1.2x the request rate of tuned mlx-lm at p99 TTFT 2 s | HTTP: void. In process: lower end 1.54, upper end unknown, because mlx-lm missed 2 s at the lowest rate (p99 2.09 s); at 4 s, 1.41 to 1.68. Search brackets only, against an untuned mlx-lm | not established |
