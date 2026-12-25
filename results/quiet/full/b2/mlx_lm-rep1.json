@@ -1,0 +1,224 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b2",
+ "point": "mlx_lm-rep1",
+ "size": "full",
+ "params": {
+  "engine": "mlx_lm",
+  "rep": 1
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 2.0703125,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-24",
+ "command": "uv run python bench/run.py --point b2/mlx_lm-rep1 --size full --out results/quiet --quiet-gate {\"load_at_start\": 2.0703125, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "91916d5",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798128624.768,
+   "loadavg": [
+    2.07,
+    1.92,
+    2.11
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2221.12,
+    "free_mb": 850.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 209367505,
+    "pageouts": 4824071,
+    "swapins": 25517651,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798128654.348,
+   "loadavg": [
+    3.4,
+    2.29,
+    2.24
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2221.12,
+    "free_mb": 850.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 209410707,
+    "pageouts": 4824559,
+    "swapins": 25517719,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16 (contiguous cache, left padded)",
+ "engine_config": {
+  "prefill_batch_size": 8,
+  "completion_batch_size": 32,
+  "prefill_step_size": 2048,
+  "stop_tokens": null,
+  "cache_mb": 512
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 4014967304,
+  "point_process_footprint_peak_bytes": 4014967304,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "engine": "mlx_lm",
+  "idle": {
+   "default": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 0,
+     "ttft_s": 0.083708124991972,
+     "steps": 1
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 0,
+     "ttft_s": 0.17627479101065546,
+     "steps": 1
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 0,
+     "ttft_s": 0.5776372919790447,
+     "steps": 1
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 0,
+     "ttft_s": 1.3695839580032043,
+     "steps": 1
+    }
+   }
+  },
+  "under_load": {
+   "default": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 8,
+     "ttft_s": 0.19223724998300895,
+     "steps": 3
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 8,
+     "ttft_s": 0.30724079097853974,
+     "steps": 3
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 8,
+     "ttft_s": 0.7465860829688609,
+     "steps": 3
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 8,
+     "ttft_s": 1.6624500419711694,
+     "steps": 3
+    }
+   }
+  },
+  "ragged": {
+   "1x1024+7x128": {
+    "lens": [
+     1024,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128
+    ],
+    "batch_s": 5.072758499998599,
+    "per_request_s": [
+     5.072758499998599,
+     5.072758499998599,
+     5.072758499998599,
+     5.072758499998599,
+     5.072758499998599,
+     5.072758499998599,
+     5.072758499998599,
+     5.072758499998599
+    ],
+    "mlx_peak_bytes": 2686814760
+   },
+   "1x2048+7x128": {
+    "lens": [
+     2048,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128
+    ],
+    "batch_s": 13.751971875026356,
+    "per_request_s": [
+     13.751971875026356,
+     13.751971875026356,
+     13.751971875026356,
+     13.751971875026356,
+     13.751971875026356,
+     13.751971875026356,
+     13.751971875026356,
+     13.751971875026356
+    ],
+    "mlx_peak_bytes": 3811412648
+   }
+  }
+ },
+ "complete": true
+}

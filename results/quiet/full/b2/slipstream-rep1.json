@@ -1,0 +1,334 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b2",
+ "point": "slipstream-rep1",
+ "size": "full",
+ "params": {
+  "engine": "slipstream",
+  "rep": 1
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 2.16796875,
+  "max_load": 2.2,
+  "waited_s": 210.0,
+  "polls": 7
+ },
+ "date": "2026-12-24",
+ "command": "uv run python bench/run.py --point b2/slipstream-rep1 --size full --out results/quiet --quiet-gate {\"load_at_start\": 2.16796875, \"max_load\": 2.2, \"waited_s\": 210.0, \"polls\": 7}",
+ "environment": {
+  "static": {
+   "git_sha": "91916d5",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798128865.077,
+   "loadavg": [
+    2.17,
+    2.37,
+    2.3
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2149.12,
+    "free_mb": 922.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 209469610,
+    "pageouts": 4824559,
+    "swapins": 25521635,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798128892.718,
+   "loadavg": [
+    2.03,
+    2.32,
+    2.28
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2133.12,
+    "free_mb": 938.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 209579424,
+    "pageouts": 4825225,
+    "swapins": 25522153,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -16.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "block_size": 16,
+  "max_seqs": 32,
+  "prefill_tokens_per_step": 256,
+  "prefill_tokens_idle": 1024,
+  "max_prefill_segments": 4,
+  "evict": "none",
+  "attn_mode": "kernel",
+  "kernel_max_q": 2,
+  "pool_dtype": "bfloat16",
+  "pool": "sized per shape: batch blocks plus the 2% watermark",
+  "cache_mb": 512
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 2817411784,
+  "point_process_footprint_peak_bytes": 2817411784,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "engine": "slipstream",
+  "idle": {
+   "prefill_tokens_64": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 0,
+     "ttft_s": 0.042069457995239645,
+     "steps": 1
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 0,
+     "ttft_s": 0.12988408299861476,
+     "steps": 1
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 0,
+     "ttft_s": 0.4927907920209691,
+     "steps": 1
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 0,
+     "ttft_s": 1.1012556250207126,
+     "steps": 2
+    }
+   },
+   "prefill_tokens_256": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 0,
+     "ttft_s": 0.04173216695198789,
+     "steps": 1
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 0,
+     "ttft_s": 0.1270220840233378,
+     "steps": 1
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 0,
+     "ttft_s": 0.48881100001744926,
+     "steps": 1
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 0,
+     "ttft_s": 1.1130200829938985,
+     "steps": 2
+    }
+   },
+   "prefill_tokens_1024": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 0,
+     "ttft_s": 0.041946457989979535,
+     "steps": 1
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 0,
+     "ttft_s": 0.1272451249533333,
+     "steps": 1
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 0,
+     "ttft_s": 0.48924512503435835,
+     "steps": 1
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 0,
+     "ttft_s": 1.0741922089946456,
+     "steps": 2
+    }
+   }
+  },
+  "under_load": {
+   "prefill_tokens_64": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 8,
+     "ttft_s": 0.0764962499961257,
+     "steps": 1
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 8,
+     "ttft_s": 0.3049120840150863,
+     "steps": 4
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 8,
+     "ttft_s": 1.2579724589595571,
+     "steps": 16
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 8,
+     "ttft_s": 2.9745531670050696,
+     "steps": 32
+    }
+   },
+   "prefill_tokens_256": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 8,
+     "ttft_s": 0.07438929099589586,
+     "steps": 1
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 8,
+     "ttft_s": 0.15953762497520074,
+     "steps": 1
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 8,
+     "ttft_s": 0.6925805420032702,
+     "steps": 4
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 8,
+     "ttft_s": 1.584568375023082,
+     "steps": 8
+    }
+   },
+   "prefill_tokens_1024": {
+    "64": {
+     "prompt_tokens": 64,
+     "background": 8,
+     "ttft_s": 0.07778254197910428,
+     "steps": 1
+    },
+    "256": {
+     "prompt_tokens": 256,
+     "background": 8,
+     "ttft_s": 0.16215995798120275,
+     "steps": 1
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "background": 8,
+     "ttft_s": 0.5214500830043107,
+     "steps": 1
+    },
+    "2048": {
+     "prompt_tokens": 2048,
+     "background": 8,
+     "ttft_s": 1.1814790000207722,
+     "steps": 2
+    }
+   }
+  },
+  "ragged": {
+   "1x1024+7x128": {
+    "lens": [
+     1024,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128
+    ],
+    "batch_s": 1.0359696249943227,
+    "per_request_s": [
+     0.48456908302614465,
+     0.6362040829844773,
+     0.6362040829844773,
+     0.7867170830140822,
+     0.7867170830140822,
+     0.9412704579881392,
+     0.9412704579881392,
+     1.0359696249943227
+    ],
+    "mlx_peak_bytes": 1943453328
+   },
+   "1x2048+7x128": {
+    "lens": [
+     2048,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128
+    ],
+    "batch_s": 1.645971791993361,
+    "per_request_s": [
+     1.0812929579988122,
+     1.2371346249710768,
+     1.2371346249710768,
+     1.392404499987606,
+     1.392404499987606,
+     1.5489303749636747,
+     1.5489303749636747,
+     1.645971791993361
+    ],
+    "mlx_peak_bytes": 2042363188
+   }
+  }
+ },
+ "complete": true
+}
