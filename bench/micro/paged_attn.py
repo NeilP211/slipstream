@@ -6,8 +6,10 @@ projections of every row, write the new K and V rows, attention, output projecti
 One `mx.eval` per step. The context is fixed: every step rewrites the last QN positions of each
 sequence, so all timed steps do the same work.
 
-  noattn  the same step with attention replaced by the identity (o = q) and no K/V write;
-          subtracted to get the attention-only cost
+  noattn  the same step with attention replaced by the identity (o = q). Nothing reads K and V
+          then, so MLX evaluates neither their projections nor a cache write. Subtracting it
+          leaves the cost of the attention path: K and V projections, the write into the cache,
+          and the read with its softmax. The fields named `attention_only` hold that sum
   dense   left-padded contiguous K and V [B, n_kv, Tmax, D], fused SDPA (no paging; what a
           padded-batch engine does)
   gather  paged pool, `gather_attention` (mx.take of a [B, T] slot matrix, then fused SDPA)

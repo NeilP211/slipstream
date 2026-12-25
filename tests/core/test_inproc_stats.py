@@ -24,6 +24,27 @@ def test_decode_step_drops_warmup_gaps_and_takes_the_median():
     assert inproc.decode_step_ms(stamps[:5], skip=4) is None  # nothing left after the skip
 
 
+def test_b32_t512_leaves_no_decode_gap_to_measure():
+    """Why the B7m table has no slipstream time for 32 sequences of 512 tokens: with 64 output
+    tokens the first sequences finish while the last are still being read."""
+    from slipstream.core.fake import FakeRunner, ToyLM
+    from slipstream.core.scheduler import Request, Scheduler, SchedulerConfig
+    from slipstream.engine import Engine
+
+    lens, new = [512] * 32, 64
+    blocks = inproc.pool_blocks(lens, new, inproc.BLOCK_SIZE)
+    cfg = SchedulerConfig(num_blocks=blocks, block_size=inproc.BLOCK_SIZE, evict="none")
+    eng = Engine(Scheduler(cfg), FakeRunner(blocks, inproc.BLOCK_SIZE, ToyLM()), clock="sim")
+    for i, n in enumerate(lens):
+        eng.submit(Request(i, [(7 * i + k) % 50 for k in range(n)], new, ignore_eos=True))
+    full = []
+    while eng.has_work():
+        if sum(e.token is not None for e in eng.step()) == len(lens):
+            full.append(float(eng.steps))
+    assert len(full) == 4 and full[-1] - full[0] == 3  # four steps in a row, three gaps
+    assert inproc.decode_step_ms(full) is None
+
+
 def test_batch_ttft_is_the_last_first_token():
     t = inproc.batch_ttft_s(10.0, {0: 10.5, 1: 12.25, 2: 11.0}, n=3)
     assert t["batch_s"] == pytest.approx(2.25)
