@@ -703,14 +703,27 @@ def pt_b3_confirm(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
         "memory": mem_, "weight_dtype": _wdtype(engine), "pool_dtype": _pdtype(engine)}
 
 
+def rate_docs(d: Path) -> list[dict]:
+    return [json.loads(f.read_text()) for f in sorted(d.glob("rate-*.json"))]
+
+
+def judged(b: dict, invalid: dict[float, str]) -> dict:
+    """A bracket with its state; `confirmed` is None for a level that is never run again."""
+    state, why = rs.bracket_state(b, invalid)
+    return {**b, "state": state, "why": why,
+            "confirmed": None if state == "search" else state == "confirmed"}  # fmt: skip
+
+
 def confirmed_intervals(store: Store, bench: str, name: str, S: dict) -> dict:
-    """Pool the confirmation repetitions of one configuration into sustained intervals."""
+    """The brackets of one configuration with the pooled confirmation runs and their state."""
     search = store.read_id(bench, f"search-{name}")
+    runs = [f"search-{name}", *(f"confirm-{name}-rep{rep}" for rep in range(S["reps"]))]
+    invalid = rs.worst_invalid(d for r in runs for d in rate_docs(store.subdir(Point(bench, r))))
     out = {}
     for lvl in S["load"]["search"].levels:
         b = search["result"]["brackets"][str(lvl)]
         if lvl not in S["load"]["confirm_levels"]:
-            out[str(lvl)] = {**b, "confirmed": None, "note": "search bracket, not confirmed"}
+            out[str(lvl)] = judged(b, invalid)
             continue
         ends = {}
         for which in ("r_pass", "r_fail"):
@@ -723,26 +736,36 @@ def confirmed_intervals(store: Store, bench: str, name: str, S: dict) -> dict:
                 d = store.subdir(Point(bench, f"confirm-{name}-rep{rep}"))
                 reps.append(json.loads(rate_file(d, r).read_text())["records"])
             ends[which] = rs.confirm_rate(reps, S["load"]["search"].levels)
-        out[str(lvl)] = {**rs.sustained(b, ends["r_pass"], ends["r_fail"], lvl),
-                         "confirm": ends}  # fmt: skip
+        out[str(lvl)] = judged({**rs.sustained(b, ends["r_pass"], ends["r_fail"], lvl),
+                                "confirm": ends}, invalid)  # fmt: skip
     return out
 
 
 def pt_b3_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
-    """Inline: pool confirmations, then ratio intervals of slipstream against each baseline."""
+    """Inline: pool confirmations, then ratio intervals of slipstream against each baseline.
+    `ratios` holds only ratios of confirmed brackets. `search_ratios` holds what the searches
+    alone would give, for brackets measured on valid runs; it supports no claim."""
     cfgs = S["b3"]
     sus = {c: confirmed_intervals(store, "b3", c, S) for c in cfgs}
-    ratios = ratio_table(sus, [c for c in cfgs if c.startswith("slipstream")],
-                         [c for c in cfgs if not c.startswith("slipstream")])  # fmt: skip
-    return {"sustained": sus, "ratios": ratios}, {"engine_config": {"configs": cfgs}}
+    mine = [c for c in cfgs if c.startswith("slipstream")]
+    theirs = [c for c in cfgs if not c.startswith("slipstream")]
+    return {"sustained": sus, "ratios": ratio_table(sus, mine, theirs, ("confirmed",)),
+            "search_ratios": ratio_table(sus, mine, theirs, ("confirmed", "unconfirmed",
+                                                             "search")),
+            "ratio_rule": "ratios: both brackets valid and confirmed; search_ratios: both "
+                          "brackets valid, not confirmed, not a result"}, {
+        "engine_config": {"configs": cfgs}}  # fmt: skip
 
 
-def ratio_table(sus: dict, mine: list[str], theirs: list[str]) -> dict:
+def ratio_table(sus: dict, mine: list[str], theirs: list[str], states: tuple[str, ...]) -> dict:
+    """{'a / b': {level: ratio interval}}, empty where a bracket's state is not in `states`."""
     out = {}
     for a in mine:
         for b in theirs:
-            out[f"{a} / {b}"] = {lvl: rs.ratio_interval(sus[a][lvl], sus[b][lvl])
-                                 for lvl in sus[a]}  # fmt: skip
+            out[f"{a} / {b}"] = {
+                lvl: rs.ratio_interval(sus[a][lvl], sus[b][lvl])
+                if sus[a][lvl]["state"] in states and sus[b][lvl]["state"] in states
+                else [None, None] for lvl in sus[a]}  # fmt: skip
     return out
 
 
@@ -1033,29 +1056,27 @@ def pt_b3i_memory(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
 
 
 def pt_b3i_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
-    """Inline: B3i brackets, the in-process ratio, and its overlap with the HTTP ratio."""
-    br = {e: store.read_id("b3i", f"search-{e}")["result"]["brackets"] for e in S["b3i"]}
-    ratio = {lvl: rs.ratio_interval(br["slipstream"][lvl], br["mlx_lm"][lvl])
-             for lvl in br["slipstream"]}  # fmt: skip
+    """Inline: B3i brackets, the in-process ratio, and its overlap with the HTTP ratio. B3i has no
+    confirmation runs, so its ratio is a search result and is named so."""
+    br = {}
+    for e in S["b3i"]:
+        search = Point("b3i", f"search-{e}")
+        invalid = rs.worst_invalid(rate_docs(store.subdir(search)))
+        br[e] = {lvl: judged(b, invalid)
+                 for lvl, b in store.read(search)["result"]["brackets"].items()}  # fmt: skip
+    ratio = ratio_table(br, ["slipstream"], ["mlx_lm"], ("search",))["slipstream / mlx_lm"]
     mems = {e: store.read_id("b3i", f"memory-{e}")["result"]["memory"] for e in S["b3i"]}
     fd = {e: m["footprint_delta_bytes"] for e, m in mems.items()}
-    out = {"brackets": br, "ratio_slipstream_over_mlx_lm": ratio, "memory": mems,
+    out = {"brackets": br, "search_ratio_slipstream_over_mlx_lm": ratio,
+           "ratio_confirmed": False, "memory": mems,
            "footprint_ratio_mlx_lm_over_slipstream":
                fd["mlx_lm"] / fd["slipstream"] if fd["slipstream"] else None}  # fmt: skip
     http = store.read_id("b3", "verdict")
     if http is not None:
-        hr = {k: v for k, v in http["result"]["ratios"].items()
-              if k.startswith("slipstream-tuned / mlx_lm.server-tuned")}  # fmt: skip
+        hr = http["result"]["ratios"]["slipstream-tuned / mlx_lm.server-tuned"]
         out["http_ratio"] = hr
-        out["overlap"] = {lvl: _overlap(ratio[lvl], iv[lvl]) for iv in hr.values()
-                          for lvl in ratio}  # fmt: skip
+        out["overlap"] = {lvl: rs.overlap(ratio[lvl], hr[lvl]) for lvl in ratio}
     return out, {"engine_config": {"engines": S["b3i"]}}
-
-
-def _overlap(a: list, b: list) -> bool | None:
-    if None in a or None in b:
-        return None
-    return a[0] <= b[1] and b[0] <= a[1]
 
 
 # closed-loop benchmarks

@@ -11,7 +11,9 @@ Confirmation runs both bracket rates `reps` times. A rate passes if the p99 time
 pooled over every repetition meets the level, the mean time per output token meets its limit,
 and at least two thirds of the repetitions (2 of 3) meet the level alone. The sustained rate is
 the interval [r_pass, r_fail); the ratio of two engines is the interval
-[r_pass_a / r_fail_b, r_fail_a / r_pass_b].
+[r_pass_a / r_fail_b, r_fail_a / r_pass_b]. A bracket counts as sustained, and gives a ratio, only
+if every run behind it was valid and both of its ends kept their verdict when they were run
+again (`bracket_state`). Anything else is a search bracket and is named so.
 
 SLO verdicts use the load client's definitions (bench/load/client.py): nearest-rank p99 over
 every request, a failed or timed-out request counting as an infinite time to first token, and
@@ -23,10 +25,11 @@ Everything here is pure Python, so it is tested on Linux (tests/core/test_rate_s
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 
 LEVELS_S = (1.0, 2.0, 4.0)
+MIN_VALID = 0.99  # share of the requests of a run that must come back as asked
 TPOT_LIMIT_S = 0.1
 HEADLINE_LEVEL_S = 2.0
 
@@ -169,19 +172,61 @@ def confirm_rate(
 
 def sustained(bracket: Mapping, at_pass: Mapping | None, at_fail: Mapping | None,
               level: float) -> dict:  # fmt: skip
-    """The sustained-rate interval for one level after confirmation. `confirmed` is true when
-    the pass rate passed and the fail rate failed their confirmation runs (a missing end of
-    the bracket, as when the grid failed at its first rate, counts as agreeing)."""
-    ok_pass = at_pass is None or passes_at(at_pass, level)
-    ok_fail = at_fail is None or not passes_at(at_fail, level)
+    """One level's bracket with the outcome of its confirmation runs. `at_pass` and `at_fail` are
+    None when that end was not run again. `bracket_state` judges the result."""
     return {
         "level_s": level,
         "r_pass": bracket["r_pass"],
         "r_fail": bracket["r_fail"],
-        "confirmed": ok_pass and ok_fail,
         "confirm_pass_rate_passed": None if at_pass is None else passes_at(at_pass, level),
         "confirm_fail_rate_failed": None if at_fail is None else not passes_at(at_fail, level),
     }
+
+
+def invalid_reason(doc: Mapping) -> tuple[float, str] | None:
+    """(share of good requests, what was wrong) of a measured rate that is not valid."""
+    if doc.get("valid") is not False:
+        return None
+    full = doc["full_length_fraction"]
+    return full, f"only {100 * full:.0f}% of requests came back full length"
+
+
+def worst_invalid(docs: Iterable[Mapping]) -> dict[float, str]:
+    """{rate: reason} over the runs of one configuration, the worst run of each rate."""
+    worst: dict[float, tuple[float, str]] = {}
+    for d in docs:
+        bad = invalid_reason(d)
+        if bad is not None:
+            worst[d["rate"]] = min(bad, worst.get(d["rate"], bad))
+    return {rate: f"{why} in the worst run" for rate, (_, why) in worst.items()}
+
+
+def bracket_state(b: Mapping | None, invalid: Mapping[float, str]) -> tuple[str, str]:
+    """(state, why) of a bracket. Only `confirmed` is a sustained rate:
+    invalid      an end was measured in a run that does not count
+    search       an end was never run again
+    unconfirmed  an end did not keep its verdict when it was run again
+    confirmed    every end the search found kept its verdict (the pass rate is missing when the
+                 engine failed at the lowest rate, the fail rate when it never failed)"""
+    ends = [(k, b[k]) for k in ("r_pass", "r_fail") if (b or {}).get(k) is not None]
+    if not ends:
+        return "search", "no rate was measured"
+    for _, r in ends:
+        if r in invalid:
+            return "invalid", f"{invalid[r]} at {r:.3f} req/s (needs {100 * MIN_VALID:.0f}%)"
+    kept = {"r_pass": b.get("confirm_pass_rate_passed"),
+            "r_fail": b.get("confirm_fail_rate_failed")}  # fmt: skip
+    for k, r in ends:
+        if kept[k] is None:
+            return "search", f"no confirmation runs at {r:.3f} req/s"
+    for k, r in ends:
+        if not kept[k]:
+            p99 = b["confirm"][k]["pooled"]["p99_ttft_s"]
+            did = "failed" if k == "r_pass" else "passed"
+            note = "" if k == "r_pass" else ", so it is no upper bound"
+            return "unconfirmed", (f"{r:.3f} req/s {did} its confirmation runs{note} (pooled p99 "
+                                   f"TTFT {'inf' if p99 is None else f'{p99:.2f}'} s)")  # fmt: skip
+    return "confirmed", "both ends kept their verdict"
 
 
 def ratio_interval(a: Mapping, b: Mapping) -> list[float | None]:
@@ -190,6 +235,15 @@ def ratio_interval(a: Mapping, b: Mapping) -> list[float | None]:
     lo = a["r_pass"] / b["r_fail"] if a.get("r_pass") and b.get("r_fail") else None
     hi = a["r_fail"] / b["r_pass"] if a.get("r_fail") and b.get("r_pass") else None
     return [lo, hi]
+
+
+def overlap(a: Sequence | None, b: Sequence | None) -> bool | None:
+    """Whether two ratio intervals overlap. A missing upper end means no upper limit was found;
+    a missing lower end means nothing is known, and the answer is None."""
+    if not a or not b or a[0] is None or b[0] is None:
+        return None
+    hi_a, hi_b = (math.inf if x[1] is None else x[1] for x in (a, b))
+    return a[0] < hi_b and b[0] < hi_a
 
 
 def abba(items: Sequence[str], reps: int) -> list[tuple[int, str]]:

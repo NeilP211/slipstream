@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench" / "figures"))
 import figlib as fl  # noqa: E402
 import headline as hl  # noqa: E402
+import ratesearch as rs  # noqa: E402
 
 
 def test_size_dir_prefers_full(tmp_path):
@@ -65,13 +66,18 @@ def test_headline_level_falls_back_to_4s_only_when_nobody_meets_2s():
 
 
 def test_c1_uses_the_conservative_end_and_the_lower_interval():
-    assert hl.c1_verdict([1.25, 1.6], "")[0]
-    assert not hl.c1_verdict([1.15, 1.6], "")[0]
-    ok, note = hl.c1_verdict([None, 2.0], "baseline never failed")
+    assert hl.c1_verdict([1.25, 1.6], [])[0]
+    assert not hl.c1_verdict([1.15, 1.6], [])[0]
+    ok, note = hl.c1_verdict([1.25, 1.6], ["baseline never failed"])
     assert not ok and "baseline never failed" in note
-    assert hl.overlap([1.0, 1.5], [1.4, 2.0]) is True
-    assert hl.overlap([1.0, 1.3], [1.4, 2.0]) is False
-    assert hl.overlap([1.0, None], [1.4, 2.0]) is None
+    assert not hl.c1_verdict(None, [])[0]
+    assert rs.overlap([1.0, 1.5], [1.4, 2.0]) is True
+    assert rs.overlap([1.0, 1.3], [1.4, 2.0]) is False
+    assert rs.overlap([1.0, None], [1.4, 2.0]) is True  # no upper limit was found
+    assert rs.overlap([1.6, None], [1.0, 1.1]) is False
+    assert rs.overlap([None, 2.0], [1.4, 2.0]) is None
+    assert hl.pick_c1_interval([1.6, None], [1.0, 1.1])[0] == [1.0, 1.1]
+    assert hl.pick_c1_interval([1.6, None], None)[0] is None
     iv, _ = hl.pick_c1_interval([1.5, 1.8], [1.0, 1.3])
     assert iv == [1.0, 1.3]
     iv, _ = hl.pick_c1_interval([1.0, 1.3], [1.5, 1.8])
@@ -221,21 +227,32 @@ def test_rates_below_99_percent_full_length_are_invalid(tmp_path):
     _rate(b3 / "confirm-m-tuned-rep1", 0.5, True, 1.0)
     _rate(b3 / "search-m-default", 1.0, False, 0.2)
     bad = fl.invalid_rates(tmp_path, "b3", "m-tuned")
-    assert bad == {0.25: 0.1}
+    assert bad == {0.25: "only 10% of requests came back full length in the worst run"}
     assert fl.invalid_rates(tmp_path, "b3", "absent") == {}
-    why = fl.bracket_problem({"r_pass": None, "r_fail": 0.25, "confirmed": True}, bad)
-    assert why == ("invalid: only 10% of requests came back full length in the worst run at "
-                   "0.250 req/s (needs 99%)")
-    assert fl.bracket_problem({"r_pass": 0.5, "r_fail": 1.0, "confirmed": True}, bad) is None
+    assert rs.bracket_state({"r_pass": None, "r_fail": 0.25}, bad) == (
+        "invalid", "only 10% of requests came back full length in the worst run at 0.250 req/s "
+        "(needs 99%)")  # fmt: skip
 
 
-def test_a_pass_rate_that_failed_its_confirmation_is_unconfirmed():
-    b = {"r_pass": 0.5, "r_fail": 0.545, "confirmed": False, "confirm_pass_rate_passed": False,
-         "confirm": {"r_pass": {"pooled": {"p99_ttft_s": 2.4}}}}  # fmt: skip
-    why = fl.bracket_problem(b, {})
-    assert why == "unconfirmed: 0.500 req/s failed its confirmation runs (pooled p99 TTFT 2.40 s)"
-    assert fl.bracket_problem({**b, "confirm_pass_rate_passed": True}, {}) is None
-    assert fl.bracket_problem({"r_pass": 0.5, "r_fail": 1.0, "confirmed": None}, {}) is None
+def test_a_bracket_is_confirmed_only_if_both_ends_keep_their_verdict():
+    def state(**kw):
+        end = {"pooled": {"p99_ttft_s": 2.4}}
+        b = {"r_pass": 0.5, "r_fail": 0.545, "confirm_pass_rate_passed": True,
+             "confirm_fail_rate_failed": True, "confirm": {"r_pass": end, "r_fail": end}, **kw}
+        return rs.bracket_state(b, {})
+
+    assert state()[0] == "confirmed"
+    assert state(confirm_pass_rate_passed=False) == (
+        "unconfirmed", "0.500 req/s failed its confirmation runs (pooled p99 TTFT 2.40 s)")
+    assert state(confirm_fail_rate_failed=False) == (
+        "unconfirmed", "0.545 req/s passed its confirmation runs, so it is no upper bound (pooled "
+        "p99 TTFT 2.40 s)")  # fmt: skip
+    assert state(confirm_fail_rate_failed=None) == (
+        "search", "no confirmation runs at 0.545 req/s")
+    assert rs.bracket_state({"r_pass": 0.5, "r_fail": 1.0}, {})[0] == "search"
+    assert rs.bracket_state(None, {})[0] == "search"
+    # the engine failed at the lowest rate: there is no pass rate to run again
+    assert state(r_pass=None, confirm_pass_rate_passed=None)[0] == "confirmed"
 
 
 def test_run_flags_name_the_points_over_the_memory_limit_or_with_swap_growth():
@@ -252,37 +269,13 @@ def test_run_flags_name_the_points_over_the_memory_limit_or_with_swap_growth():
         "swap grew in 1 of 2 points (up to 5 MB)"]  # fmt: skip
 
 
-def _quiet_b3(tmp_path, mlx_valid):
-    full = tmp_path / "full"
-    for d in ("b3", "b3i", "b7m"):
-        (full / d).mkdir(parents=True)
-    ok = {"r_pass": 0.5, "r_fail": 0.545, "confirmed": True, "confirm_pass_rate_passed": True}
-    mlx = {"r_pass": 0.23, "r_fail": 0.25, "confirmed": True}
-    verdict = {"sustained": {"slipstream-tuned": {"2.0": ok}, "mlx_lm.server-tuned": {"2.0": mlx}},
-               "ratios": {"slipstream-tuned / mlx_lm.server-tuned": {"2.0": [2.0, 2.37]}}}
-    (full / "b3" / "verdict.json").write_text(json.dumps(
-        {"provisional": False, "result": verdict}))  # fmt: skip
-    _rate(full / "b3" / "search-mlx_lm.server-tuned", 0.25, mlx_valid, 1.0 if mlx_valid else 0.1)
-    for eng, dec in (("slipstream-kernel", None), ("mlx_lm", {"median_ms": 9.0})):
-        (full / "b7m" / f"{eng}-rep0.json").write_text(json.dumps({"provisional": False,
-            "result": {"engine": eng, "shapes": {"B32 T512": {"decode": dec}}}}))  # fmt: skip
-    return "\n".join(hl.report(tmp_path))
-
-
-def test_headline_does_not_claim_c1_against_an_invalid_baseline(tmp_path):
-    out = _quiet_b3(tmp_path, mlx_valid=False)
-    assert "C1 verdict: not established: mlx_lm.server-tuned invalid: only 10% of" in out
-    assert "ratio HTTP void" in out
-    assert "K1 fires" in out
-
-
-def test_headline_c1_holds_with_a_valid_confirmed_baseline(tmp_path):
-    out = _quiet_b3(tmp_path, mlx_valid=True)
-    assert "C1 verdict: holds" in out and "K1 does not fire" in out
-
-
 def test_headline_prints_a_shape_without_full_batch_decode_steps(tmp_path):
-    out = _quiet_b3(tmp_path, mlx_valid=True)
+    (tmp_path / "full" / "b7m").mkdir(parents=True)
+    for eng, dec in (("slipstream-kernel", None), ("mlx_lm", {"median_ms": 9.0})):
+        (tmp_path / "full" / "b7m" / f"{eng}-rep0.json").write_text(json.dumps({
+            "provisional": False,
+            "result": {"engine": eng, "shapes": {"B32 T512": {"decode": dec}}}}))  # fmt: skip
+    out = "\n".join(hl.report(tmp_path))
     assert "C3 B7m decode step ms, B32 T512: mlx_lm 9.00, slipstream-kernel n/a" in out
 
 
@@ -296,16 +289,18 @@ def test_f3_leaves_out_invalid_rates_and_says_so(tmp_path):
     series, sustained, pts = fig_load.data(tmp_path)
     assert [s["rate"] for s in series["m-tuned"]] == [0.5]
     assert fig_load.small_print(tmp_path, series, sustained, pts) == [
-        "Not drawn, m-tuned: under 99% full-length outputs at 0.25 req/s (10%)"]
+        "Not drawn, m-tuned: 0.25 req/s, only 10% of requests came back full length in the worst "
+        "run"]  # fmt: skip
 
 
-def test_t4_marks_invalid_and_unconfirmed_brackets():
+def test_t4_marks_every_bracket_with_its_state():
     import table_decomposition as td
 
     b = {"r_pass": 0.5, "r_fail": 0.545}
-    assert td.bracket(b) == "[0.500, 0.545)"
-    assert td.bracket(b, "invalid: x") == "invalid"
-    assert td.bracket(b, "unconfirmed: x") == "[0.500, 0.545) unconfirmed"
+    assert td.bracket(b, "search") == "[0.500, 0.545)"
+    assert td.bracket(b, "invalid") == "invalid"
+    assert td.bracket(b, "unconfirmed") == "[0.500, 0.545) not confirmed"
+    assert td.bracket(b, "confirmed") == "[0.500, 0.545) confirmed"
 
 
 def test_make_all_on_the_committed_smoke_results(tmp_path):

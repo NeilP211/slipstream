@@ -150,10 +150,10 @@ def test_confirmation_needs_the_pooled_p99_and_two_of_three_repetitions():
 def test_sustained_interval_and_confirmation_flags():
     b = {"r_pass": 4.0, "r_fail": 4.36, "width": 0.09}
     yes, no = {"pass": {"2.0": True}}, {"pass": {"2.0": False}}
-    s = rs.sustained(b, yes, no, 2.0)
-    assert s["confirmed"] and s["r_pass"] == 4.0 and s["r_fail"] == 4.36
-    assert not rs.sustained(b, no, no, 2.0)["confirmed"]
-    assert not rs.sustained(b, yes, yes, 2.0)["confirmed"]
+    keys = ("r_pass", "r_fail", "confirm_pass_rate_passed", "confirm_fail_rate_failed")
+    assert [rs.sustained(b, yes, no, 2.0)[k] for k in keys] == [4.0, 4.36, True, True]
+    assert [rs.sustained(b, no, yes, 2.0)[k] for k in keys] == [4.0, 4.36, False, False]
+    assert [rs.sustained(b, None, no, 2.0)[k] for k in keys] == [4.0, 4.36, None, True]
 
 
 def test_ratio_interval_is_conservative_at_both_ends():

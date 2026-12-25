@@ -12,12 +12,16 @@ import argparse
 import json
 import math
 import re
+import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "bench") not in sys.path:
+    sys.path.insert(0, str(ROOT / "bench"))
+import ratesearch as rs  # noqa: E402
 
 # Okabe-Ito, a colourblind-safe set; one colour per engine everywhere.
 COLORS = {
@@ -68,33 +72,12 @@ def load_rates(results: Path, bench: str, point: str) -> list[dict]:
     return sorted(files, key=lambda r: r["rate"])
 
 
-def invalid_rates(results: Path, bench: str, cfg: str) -> dict[float, float]:
-    """{rate: lowest full-length fraction} of the rates of one configuration that the validity
-    rule excludes (fewer than 99% of requests with full-length output), over its rate search and
-    its confirmation runs."""
+def invalid_rates(results: Path, bench: str, cfg: str) -> dict[float, str]:
+    """{rate: reason} of the rates of one configuration that the validity rule excludes, over
+    its rate search and its confirmation runs."""
     d = size_dir(results) / bench
-    out: dict[float, float] = {}
-    for name in [f"search-{cfg}", *(p.name for p in sorted(d.glob(f"confirm-{cfg}-rep*")))]:
-        for r in load_rates(results, bench, name):
-            if r.get("valid") is False:
-                f = r["full_length_fraction"]
-                out[r["rate"]] = min(f, out.get(r["rate"], f))
-    return out
-
-
-def bracket_problem(b: dict | None, invalid: dict[float, float]) -> str | None:
-    """Why a sustained-rate bracket is not a result: `invalid: ...` when an end was measured on
-    an invalid run, `unconfirmed: ...` when its pass rate failed the confirmation runs."""
-    b = b or {}
-    for r in (b.get("r_pass"), b.get("r_fail")):
-        if r in invalid:
-            return (f"invalid: only {100 * invalid[r]:.0f}% of requests came back full length in "
-                    f"the worst run at {r:.3f} req/s (needs 99%)")  # fmt: skip
-    if b.get("confirm_pass_rate_passed") is False:
-        p99 = b["confirm"]["r_pass"]["pooled"]["p99_ttft_s"]
-        return (f"unconfirmed: {b['r_pass']:.3f} req/s failed its confirmation runs (pooled p99 "
-                f"TTFT {fmt(p99)} s)")  # fmt: skip
-    return None
+    names = [f"search-{cfg}", *(p.name for p in sorted(d.glob(f"confirm-{cfg}-rep*")))]
+    return rs.worst_invalid(r for name in names for r in load_rates(results, bench, name))
 
 
 def run_flags(points: dict[str, dict]) -> list[str]:

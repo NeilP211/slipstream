@@ -8,8 +8,9 @@ checkpoint.json at the top of the results folder (K4). The rules are those fixed
 before any measurement: C1 needs the conservative end of the ratio interval against tuned
 mlx-lm to reach 1.2; if the HTTP and in-process intervals do not overlap the lower one is used;
 the headline SLO is p99 TTFT 2 s unless no engine meets it at the lowest searched rate, then 4 s.
-A bracket measured on an invalid run (fewer than 99% full-length outputs), or whose pass rate
-failed its confirmation runs, does not establish C1, whatever its ratio.
+The HTTP ratio exists only between two confirmed brackets (ratesearch.bracket_state): every run
+valid, and both ends of each bracket with the same verdict when they were run again. Without it,
+or without the in-process check, C1 is not established.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import re
 from pathlib import Path
 
 import figlib as fl
+import ratesearch as rs
 
 C1_MIN = 1.2
 C2_MIN = 2.0
@@ -54,27 +56,21 @@ def headline_level(sustained: dict) -> tuple[float, str]:
     return 4.0, "p99 TTFT 4 s (no engine met 2 s at the lowest searched rate)"
 
 
-def overlap(a, b) -> bool | None:
-    """Whether two ratio intervals [lo, hi] overlap; None when an end is unknown."""
-    if not a or not b or None in (a[0], a[1], b[0], b[1]):
-        return None
-    return a[0] < b[1] and b[0] < a[1]
-
-
 def pick_c1_interval(http, inproc) -> tuple[list | None, str]:
-    """The HTTP interval, unless both are known and do not overlap: then the lower one."""
-    ov = overlap(http, inproc)
+    """The HTTP interval if the in-process one overlaps it, the lower of the two if not, and
+    none if either is missing."""
+    ov = rs.overlap(http, inproc)
+    if ov is None:
+        return None, "one of the two intervals is missing"
     if ov is False:
-        lower = http if http[1] <= inproc[1] else inproc
-        return lower, "the intervals do not overlap, so the lower one is used"
-    if ov is True:
-        return http, "the intervals overlap; HTTP (B3) is used"
-    return http, "overlap unknown (an interval end is missing); HTTP (B3) is used"
+        return min(http, inproc, key=lambda iv: iv[0]), ("the intervals do not overlap, so the "
+                                                         "lower one is used")  # fmt: skip
+    return http, "the intervals overlap; HTTP (B3) is used"
 
 
-def c1_verdict(iv, why_unknown: str) -> tuple[bool, str]:
-    if not iv or iv[0] is None:
-        return False, f"not established: the lower end is unknown ({why_unknown})"
+def c1_verdict(iv, problems: list[str]) -> tuple[bool, str]:
+    if problems or not iv or iv[0] is None:
+        return False, "not established: " + ("; ".join(problems) or "no lower end")
     if iv[0] >= C1_MIN:
         return True, f"holds: lower end {fl.fmt(iv[0])} >= {C1_MIN}"
     return False, f"fails: lower end {fl.fmt(iv[0])} < {C1_MIN}"
@@ -138,28 +134,32 @@ def report(results: Path) -> list[str]:
     sustained = v3.get("sustained", {})
     level, level_note = headline_level(sustained) if sustained else (2.0, "p99 TTFT 2 s")
     L = _lvl(level)
-    http = (v3.get("ratios", {}).get(f"{SLIP} / {MLX}") or {}).get(L)
     v3i = (b3i.get("verdict") or {}).get("result", {})
-    inproc = (v3i.get("ratio_slipstream_over_mlx_lm") or {}).get(L)
-    base_b = (sustained.get(MLX) or {}).get(L) or {}
-    search = (b3.get(f"search-{MLX}") or {}).get("result", {}).get("config", {})
-    why = (f"{MLX} passed at every searched rate up to {fl.fmt(search.get('max_rate'))} req/s"
-           if base_b.get("r_fail") is None else "a bracket end is missing")  # fmt: skip
+    ours, base = ((sustained.get(c) or {}).get(L) or {} for c in (SLIP, MLX))
+    problems = []
+    for name, b in ((MLX, base), (SLIP, ours)):
+        state, why = rs.bracket_state(b, fl.invalid_rates(results, "b3", name))
+        if state != "confirmed":
+            problems.append(f"{name} {state}: {why}")
+    http = None if problems else rs.ratio_interval(ours, base)
+    if http and base.get("r_fail") is None:
+        problems.append(f"{MLX} passed at every searched rate, so the lower end is unknown")
+    brackets_i = v3i.get("brackets") or {}
+    ratios_i = {lv: rs.ratio_interval(brackets_i["slipstream"][lv], b)
+                for lv, b in (brackets_i.get("mlx_lm") or {}).items()}  # fmt: skip
+    bad_i = [e for e in brackets_i
+             if rs.bracket_state(brackets_i[e].get(L),
+                                 fl.invalid_rates(results, "b3i", e))[0] == "invalid"]  # fmt: skip
+    inproc = None if bad_i else ratios_i.get(L)
+    if not inproc or inproc[0] is None:
+        problems.append("no valid in-process check (B3i)")
     iv, pick_note = pick_c1_interval(http, inproc)
-    c1_ok, c1_note = c1_verdict(iv, why) if sustained else (False, "not established: no B3")
-    problems = {c: fl.bracket_problem((sustained.get(c) or {}).get(L),
-                                      fl.invalid_rates(results, "b3", c))
-                for c in (MLX, SLIP)}  # fmt: skip
-    if any(problems.values()):
-        c1_ok = False
-        c1_note = "not established: " + "; ".join(f"{c} {p}" for c, p in problems.items() if p)
-    if any((p or "").startswith("invalid") for p in problems.values()):
-        http, pick_note = None, "the HTTP interval rests on an invalid run"
+    c1_ok, c1_note = c1_verdict(iv, problems)
     out += [f"SLO level: {level_note}",
-            f"C1 rate: {SLIP} {_br((sustained.get(SLIP) or {}).get(L))}, {MLX} {_br(base_b)}; "
-            f"ratio HTTP {_iv(http) if http else 'void'}, in process {_iv(inproc)}; {pick_note}",
+            f"C1 rate: {SLIP} {_br(ours)}, {MLX} {_br(base)} (search brackets); ratio HTTP "
+            f"{_iv(http) if http else 'none'}, in process {_iv(inproc)} (a search result, not "
+            f"confirmed); {pick_note}",
             f"C1 verdict: {c1_note} (needs >= {C1_MIN})"]  # fmt: skip
-    ratios_i = v3i.get("ratio_slipstream_over_mlx_lm") or {}
     if ratios_i:
         out.append("C1 cross-check, in-process ratio per level (search brackets, no confirmation "
                    "runs): " + ", ".join(f"{lv} s {_iv(r)}" for lv, r in ratios_i.items()))
@@ -173,22 +173,22 @@ def report(results: Path) -> list[str]:
     mem = v3i.get("memory", {})
     ratio = v3i.get("footprint_ratio_mlx_lm_over_slipstream")
     ms = (b3i.get("memory-slipstream") or {}).get("result", {})
-    rs = ms.get("right_sized", {})
+    sized = ms.get("right_sized", {})
     if mem.get("slipstream") and mem.get("mlx_lm"):
         s, m = mem["slipstream"], mem["mlx_lm"]
         mib = 2.0**20
         out.append(
             f"C2 memory (B3i at {fl.fmt(ms.get('rate'))} req/s, prefix cache off): footprint "
             f"delta slipstream {fl.fmt(s['footprint_delta_bytes'] / mib, 1)} MiB (pool "
-            f"{rs.get('pool_blocks')} blocks, {rs.get('rule')}; zero preemptions "
-            f"{rs.get('zero_preemptions')}, same verdict {rs.get('same_verdict')}), mlx-lm "
+            f"{sized.get('pool_blocks')} blocks, {sized.get('rule')}; zero preemptions "
+            f"{sized.get('zero_preemptions')}, same verdict {sized.get('same_verdict')}), mlx-lm "
             f"{fl.fmt(m['footprint_delta_bytes'] / mib, 1)} MiB, ratio {fl.fmt(ratio)}; held "
             f"{fl.fmt(s['held_bytes'] / mib, 1)} against {fl.fmt(m['held_bytes'] / mib, 1)} MiB; "
             f"needed {fl.fmt(s['needed_bytes'] / mib, 1)} against "
             f"{fl.fmt(m['needed_bytes'] / mib, 1)} MiB")  # fmt: skip
-        c2_ok = ratio is not None and ratio >= C2_MIN and rs.get("ok") is True
+        c2_ok = ratio is not None and ratio >= C2_MIN and sized.get("ok") is True
         why2 = ("holds" if c2_ok else "fails") + f": ratio {fl.fmt(ratio)} (needs >= {C2_MIN})"
-        if rs.get("ok") is not True:
+        if sized.get("ok") is not True:
             why2 += "; the right-sized pool check did not pass"
         out.append(f"C2 verdict: {why2}")
     else:
