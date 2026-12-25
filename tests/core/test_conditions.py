@@ -87,6 +87,13 @@ def test_paired_requests_uses_only_requests_after_the_cut():
         raise AssertionError("different schedules must not be paired")
 
 
+def test_the_same_shape_check_lists_what_else_differs():
+    doc = json.loads((ROOT / "results" / "quiet" / "conditions.json").read_text())
+    diff = doc["same_shape"]["differs_in"]
+    assert diff["timed_decode_gaps"] == [59, 123] and diff["prefix_cache"] == ["none", "lru"]
+    assert all(a != b for a, b in diff.values())
+
+
 def test_committed_conditions_match_the_committed_points():
     """The committed file is what the script writes from the committed points."""
     results = ROOT / "results" / "quiet"

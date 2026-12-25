@@ -10,6 +10,9 @@ passes measured the same thing with the lid open and with it closed:
                    requests ran on the same schedule in the rate search with the lid open
   same_shape       one prompt of 1,024 tokens, slipstream kernel: B7m (lid closed) and the paged
                    arm of B6 (lid open)
+Neither isolates the lid. In the first, the time at which the lid closed is placed on the run's
+clock by assuming that its last request ended when the point did. In the second, the two runs also
+differ in what `differs_in` lists.
 """
 
 from __future__ import annotations
@@ -131,6 +134,18 @@ def paired_requests(run: list[dict], ref: list[dict], cut: float) -> dict:
     return out
 
 
+def same_shape_differences(points: dict[str, dict]) -> dict:
+    """{what: [B7m, B6]} for everything but the lid that differs between the two runs."""
+    m, b = points["b7m/slipstream-kernel-rep0"], points["b6/paged"]
+    ma, bb = m["result"]["shapes"]["B1 T1024"], b["result"]["runs"]["paged"][0]["batch1"]
+    cm, cb = m["engine_config"], b["engine_config"]
+    return {"timed_decode_gaps": [ma["decode"]["steps"], bb["decode"]["steps"]],
+            "prefill_tokens": [cm["prefill_tokens_per_step"], cb["prefill_tokens"]],
+            "prefix_cache": [cm["evict"], cb["evict"]],
+            "prompt": ["first window of the text", "a window 100,000 tokens in"],
+            "day": [clock(window(p)[0])[:10] for p in (m, b)]}  # fmt: skip
+
+
 def build(results: Path) -> dict:
     points = fl.all_points(results)
     events = parse_events((results / "power_events.txt").read_text())
@@ -165,6 +180,7 @@ def build(results: Path) -> dict:
                                          for i in range(3)],
             "b6_paged_lid_open_decode_ms": [decode_ms(r["batch1"]) for r in
                                             points["b6/paged"]["result"]["runs"]["paged"]],
+            "differs_in": same_shape_differences(points),
         },
         "secondary_points": [
             {"point": n, "load_at_start": p["quiet_gate"]["load_at_start"],

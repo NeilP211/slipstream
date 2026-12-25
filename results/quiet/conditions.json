@@ -165,7 +165,29 @@
   "b6_paged_lid_open_decode_ms": [
    22.036457958165556,
    22.138874977827072
-  ]
+  ],
+  "differs_in": {
+   "timed_decode_gaps": [
+    59,
+    123
+   ],
+   "prefill_tokens": [
+    256,
+    1024
+   ],
+   "prefix_cache": [
+    "none",
+    "lru"
+   ],
+   "prompt": [
+    "first window of the text",
+    "a window 100,000 tokens in"
+   ],
+   "day": [
+    "2026-12-24",
+    "2026-12-24"
+   ]
+  }
  },
  "secondary_points": [
   {
