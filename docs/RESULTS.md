@@ -5,8 +5,8 @@ machine: Apple M2, 16 GB of memory, macOS 26.5.1, [MLX](https://github.com/ml-ex
 [mlx-lm](https://github.com/ml-explore/mlx-lm) 0.32.2. They say nothing about larger models or larger
 hardware. The protocol, the conditions during the passes and the commands are in
 [REPRODUCE.md](REPRODUCE.md); [table T3](figures/T3_environment.md) has versions, model revisions and
-checksums. `uv run python bench/figures/check_readme_numbers.py` checks that every number in this file and
-in the README is a value in `results/quiet`.
+checksums. `uv run python bench/figures/check_readme_numbers.py` recomputes every number in this file and in
+the README from its source in `results/quiet`, and fails on a number that has none.
 
 Unless a section says otherwise, the model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), both MLX
 engines use its published bfloat16 weights, llama-server
@@ -22,7 +22,7 @@ C3 is a cost with no target, only a line above which it had to be reported as hi
 |---|---|---|---|
 | C1, request rate at p99 time to first token (TTFT) of 2 s, against the tuned mlx-lm server | at least 1.2x | no valid mlx-lm server run, and no engine's 2 s rate survived confirmation | not established |
 | C2, KV memory against mlx-lm | at least 2x less | 2113 MiB against 3689 MiB, ratio 1.75 | fails |
-| C3, attention time of the block-table kernel against dense attention, bfloat16 | line at 1.5x on uniform batches of 8 or more | 1.53x to 2.19x on uniform batches of 8 or more; 0.91x and 1.04x on the two mixed batches | above the line |
+| C3, time of the attention path with the block-table kernel against a dense cache, bfloat16 | line at 1.5x on uniform batches of 8 or more | 1.53x to 2.19x on uniform batches of 8 or more; 0.91x and 1.04x on the two mixed batches | above the line |
 
 `uv run python bench/figures/headline.py --results results/quiet` prints these verdicts with the rule
 applied to each number.
@@ -31,39 +31,60 @@ applied to each number.
 
 Open-loop load over HTTP with [BurstGPT](https://github.com/HPMLL/BurstGPT)-shaped prompt and output
 lengths. A bracket `[a, b)` means that the rate search passed at a and failed at b, in requests per second.
-Every search starts at 0.25 req/s, so "none" means the engine missed the limit at the lowest rate tried.
+Every search starts at 0.25 req/s, so "none" means the engine missed the limit at the lowest rate tried. A
+bracket is what one search found. It would count as a sustained rate only if both of its ends gave the same
+verdict again in 3 confirmation runs of 500 requests each, and none did.
 
 | Configuration | p99 TTFT 1 s | 2 s | 4 s | p99 TTFT when the 2 s pass rate was run again |
 |---|---|---|---|---|
 | slipstream, tuned (1024-token chunks) | [none, 0.250) | [0.386, 0.420) | [0.500, 0.545) | 2.40 s |
 | slipstream, default | [none, 0.250) | [0.273, 0.297) | [0.500, 0.545) | 2.37 s |
-| slipstream, gather attention, tuned | [none, 0.250) | [0.273, 0.297) | [0.273, 0.297) | 2.15 s |
+| slipstream, gather attention, tuned with the kernel | [none, 0.250) | [0.273, 0.297) | [0.273, 0.297) | 2.15 s |
 | llama-server, tuned | [none, 0.250) | [0.354, 0.386) | [0.595, invalid) | 2.67 s |
 | llama-server, default | [none, 0.250) | [0.354, 0.386) | [0.386, 0.420) | 2.37 s |
 | mlx_lm.server, default and tuned | invalid | invalid | invalid | invalid |
 
 - **No 2 s bracket is confirmed.** The last column is the p99 over the 1500 requests of the confirmation
   runs. Each one is above 2 s, so the 2 s brackets are search results only. The 1 s and 4 s brackets had no
-  confirmation runs at all.
+  confirmation runs at all. `results/quiet/full/b3/verdict.json` therefore holds no rate ratio between
+  slipstream and any other engine.
 - **mlx_lm.server has no valid run.** A rate counts only if at least 99% of its requests return their full
   output. The server's generation thread died with a Metal out-of-memory error in every one of its runs, all
   at 0.25 req/s, and between 2% and 40% of the requests of a run finished. All 7 tuning configurations
-  failed too, so "tuned" means only the first one of the grid. A diagnostic run after the pass points to the
-  server's prompt cache (see [REPRODUCE.md](REPRODUCE.md#why-the-mlx_lmserver-runs-died)).
+  failed too, so there was no tuning winner, and the row called tuned ran the first one of the grid. In a
+  diagnostic after the pass the server did not fail with its prompt cache off (see
+  [REPRODUCE.md](REPRODUCE.md#the-mlx_lmserver-runs-with-and-without-the-prompt-cache)).
+- **Tuning ran at different rates.** Each engine was tuned at the last rate its default configuration
+  passed: 0.5 req/s for llama-server. slipstream's default missed 2 s at the lowest rate (p99 2.03 s at 0.25
+  req/s) and mlx_lm.server crashed there, so both were tuned at that rate, which neither had passed. The gather row was not tuned on its
+  own; it takes the configuration that won with the kernel.
 - **In process**, mlx-lm's batch generator finished every request on the same schedule. There slipstream's
   search rate over mlx-lm's is at least 1.54 at 2 s, with no upper end because mlx-lm missed 2 s at the
   lowest rate (p99 2.09 s), and 1.41 to 1.68 at 4 s. These are search brackets, against the same untuned
   mlx-lm configuration. They do not establish C1.
 - **llama-server, tuned** also has 3 invalid rates, 0.648 req/s and up, so its 4 s bracket has no upper end.
+- **Requests were sent late, usually by little.** Over the 28000 requests of the 78 valid HTTP runs the delay
+  between the scheduled time and the send was 2.12 ms at the median and 3.88 ms at p99; 127 requests were
+  more than 5 ms late, the latest 903 ms. Time to first token counts from the send, so it leaves this delay
+  out. Counted from the scheduled time, no verdict at any rate changes, and the p99 of slipstream's
+  confirmation runs is 2.40 s as before.
+- **Prompt lengths match.** On the 2000 requests that more than one engine answered, all report the same
+  prompt length.
 
 ![Time to first token and time per output token against request rate](figures/F3_load.png)
 
 [Table T4](figures/T4_decomposition.md) puts the four MLX configurations side by side. With mlx-lm invalid,
 the only comparison it supports is kernel against gather inside slipstream.
 
+The rate files of the first pass store a throughput that divides the timed tokens by a clock started before
+the 20 warm-up requests. `results/quiet/derived.json` has it with the clock started at the first timed
+request: 72.0 instead of 67.7 output tokens per second for slipstream, tuned, at 0.386 req/s. No table here
+uses either number, and latencies are not affected.
+
 ### C2: KV memory (B3i, F6)
 
-The same 0.25 req/s schedule in process, prefix cache off:
+The same 0.25 req/s schedule in process, prefix cache off. The peaks cover the whole run, 20 warm-up requests
+and 300 timed ones:
 
 | Measure | slipstream | mlx-lm |
 |---|---|---|
@@ -82,8 +103,11 @@ MiB and mlx-lm 8064 MiB.
 
 ### C3: cost of paged attention (B7, B7m, F2)
 
-Attention-only time relative to dense scaled dot-product attention over a contiguous, padded cache. `B8
-T1024` is 8 sequences with 1024 tokens of context.
+Time of the attention path relative to the same path over a contiguous, padded cache with MLX's own
+attention. The attention path is what a step takes beyond the same step without attention: the K and V
+projections, the write into the cache, and the read. So these ratios are not those of the kernel alone; the
+projections, the same in every column, pull them toward 1. `B8 T1024` is 8 sequences with 1024 tokens of
+context.
 
 | Shape | bf16 kernel | bf16 gather | fp16 kernel | fp16 gather |
 |---|---|---|---|---|
@@ -97,7 +121,7 @@ T1024` is 8 sequences with 1024 tokens of context.
 
 Decode step inside the real model, ms, median of 3 runs, bf16:
 
-| Shape | mlx-lm | slipstream kernel | slipstream gather |
+| Shape | mlx-lm (over budget) | slipstream kernel | slipstream gather |
 |---|---|---|---|
 | B1 T1024 | 16.23 | 22.28 | 24.42 |
 | B1 T4096 | 20.38 | 31.19 | 37.93 |
@@ -109,18 +133,29 @@ Decode step inside the real model, ms, median of 3 runs, bf16:
 
 - The kernel is faster than gather on every shape and slower than dense on every uniform one. Since it also
   has the higher search rate at 2 s, it stays the default.
-- B32 T512 has no slipstream number: no step of that run had all 32 sequences decoding at once.
+- B32 T512 has no slipstream number. With 64 output tokens the first sequences finish while the last prompts
+  are still being read, so only four steps produced a token for all 32. That leaves three gaps between
+  steps, and the benchmark drops the first four gaps of every run as warm-up. A longer output would make
+  this shape measurable.
 - **Every B7 and B7m run, all repetitions included, was made with the laptop lid closed.** Two indirect
-  checks show no effect of the lid, and they do not cover every shape; see
-  [REPRODUCE.md](REPRODUCE.md#conditions-during-the-quiet-passes).
-- The mlx-lm runs of B7m crossed the memory limit and grew swap, so its step times may be too high.
+  comparisons gave similar timings with the lid open, but they differ in more than the lid and cannot rule
+  out an effect; see [REPRODUCE.md](REPRODUCE.md#conditions-during-the-quiet-passes).
+- The mlx-lm runs of B7m went over the memory budget (10.78 to 10.83 GiB against 9.31) and grew swap, so its
+  step times may be too high.
 
 ![Attention cost per layer](figures/F2_paged_attn.png)
 
 ## Throughput against batch size (B1, F1)
 
-Output tokens per second, closed loop, 128 new tokens per request, median of 3 runs. Both MLX engines run
-with their default settings.
+Output tokens per second, closed loop, 128 new tokens per request, median of 3 runs. slipstream runs with the
+prefix cache off and a pool sized for each batch, otherwise with its default settings; mlx-lm runs with its
+defaults.
+
+**The llama-server rows are not like for like.** The MLX engines read the same prompts and ran inside the
+benchmark process. llama-server ran as an HTTP server and got other windows of the same text: the prompt
+lengths match, but none of its 126 prompts is one of theirs. Its rows are measured values and a rough
+reference. The benchmark now gives every engine the same prompts and stores a hash of them; llama-server has
+not been measured again since.
 
 Uniform prompts of 256 tokens:
 
@@ -129,7 +164,7 @@ Uniform prompts of 256 tokens:
 | slipstream, kernel | 48.1 | 50.7 | 90.1 | 149.6 | 221.7 | 291.8 |
 | slipstream, gather | 45.7 | 48.8 | 87.0 | 137.4 | 196.6 | 243.0 |
 | mlx-lm, in process | 62.8 | 60.8 | 109.4 | 189.9 | 290.6 | 377.8 |
-| llama-server | 62.8 | 109.1 | 187.6 | 281.8 | 362.9 | 417.5 |
+| llama-server (HTTP, other prompts) | 62.8 | 109.1 | 187.6 | 281.8 | 362.9 | 417.5 |
 
 One prompt of 2048 tokens, the rest at 128:
 
@@ -137,12 +172,13 @@ One prompt of 2048 tokens, the rest at 128:
 |---|---|---|---|---|---|---|
 | slipstream, kernel | 29.9 | 41.5 | 74.7 | 128.8 | 214.2 | 318.3 |
 | slipstream, gather | 26.3 | 33.1 | 57.3 | 87.0 | 121.8 | 149.2 |
-| mlx-lm, in process | 35.9 | 36.8 | 51.5 | 66.1 | 119.6 | 191.2 |
-| llama-server | 39.0 | 72.4 | 133.9 | 228.0 | 340.8 | 448.6 |
+| mlx-lm, in process (over budget) | 35.9 | 36.8 | 51.5 | 66.1 | 119.6 | 191.2 |
+| llama-server (HTTP, other prompts) | 39.0 | 72.4 | 133.9 | 228.0 | 340.8 | 448.6 |
 
 slipstream is slower than mlx-lm at every uniform batch size and faster at every mixed batch size from 2 up.
-llama-server has the highest throughput at every batch size from 2 up in both. The mixed mlx-lm runs went
-over the memory limit and grew swap, so mlx-lm may do better there on a machine with more memory.
+llama-server shows the highest throughput at every batch size from 2 up in both, on its own prompts. All 3
+mixed mlx-lm runs went over the memory budget (10.59 to 10.78 GiB against 9.31) and grew swap, so mlx-lm may
+do better there on a machine with more memory.
 
 ![Throughput against batch size](figures/F1_throughput.png)
 
@@ -210,7 +246,8 @@ Output tokens per second over the same engine without a draft, median of 3, best
 
 ## Ablations (B6, T2)
 
-[Table T2](figures/T2_ablation.md) lists every run. The default engine is the first arm of every switch, so
+[Table T2](figures/T2_ablation.md) lists every run. The first arm of every switch is the same reference
+configuration: the tuned one, which reads prompts in 1024-token chunks where the engine's default is 256. So
 on Qwen3-0.6B the table holds 12 runs of one configuration: 91.4 to 130.0 output tokens per second and a p99
 TTFT of 1.57 to 5.49 s. With 2 runs per arm, only a change larger than that range can be read as an effect.
 
@@ -223,14 +260,14 @@ TTFT of 1.57 to 5.49 s. With 2 runs per arm, only a change larger than that rang
 
 Limits of this table:
 
-- The open loop runs at 0.386 req/s, a search result that was never confirmed; 11 of the 12 default runs
+- The open loop runs at 0.386 req/s, a search result that was never confirmed; 11 of the 12 reference runs
   miss 2 s there. Near saturation p99 swings widely, so the p99 column says little.
 - That rate overloads Qwen3-1.7B (p99 110 s without a draft), so the p99 of the speculation row measures a
   growing queue, not latency.
 - The Mac was probably in use during the last two switches: the display was on for 52.2 of the 77.7 minutes
-  of `block_size` and 23.1 of the 38.9 minutes of `weights`. The slowest runs of the default engine are in
+  of `block_size` and 23.1 of the 38.9 minutes of `weights`. The slowest runs of the reference arm are in
   these two.
-- In all 7 switches with an open loop, the default arm's first closed batch was faster than its last. The
+- In all 7 switches with an open loop, the reference arm's first closed batch was faster than its last. The
   cause was not looked into.
 
 ## Correctness
@@ -257,10 +294,15 @@ Failed or not established:
   a 16 GB machine. A point above it is flagged; nothing is stopped, dropped or rerun. 24 points crossed it,
   at 10.59 to 12.18 GiB: every mlx_lm.server and llama-server point of the tuning and load runs, and mlx-lm
   in process on B1 mixed and B7m. No slipstream point did (largest 9.17 GiB). Swap use grew during 25 of the
-  94 points.
+  94 points. The over-budget mlx-lm numbers of B1 and B7m stay in the tables above, marked. The
+  verdicts of C2 and C3 rest on no such point; for C1, every mlx_lm.server point is one.
+- **Stored fields that are wrong.** The tuning file of llama-server gives its weights as bfloat16; they are
+  f16. The one of mlx_lm.server names a winner although none of its runs was valid. The raw files stay as
+  they were written, and `results/quiet/derived.json` lists the corrections.
 - **Load client timing (O12).** The check fails in some suite runs and passes in others on this machine. In
   the run above, requests reached the mock server later than the 5 ms gate allows, by less than another 5
-  ms. That is small against a 2 s limit, but time to first token over HTTP carries the error.
+  ms. That test bounds the client on a mock server, not the measured runs: there the latest request was sent
+  903 ms after its time (see C1).
 - **Load gate.** The gate was first set at a 1-minute load average of 1.0, which the idle machine never
   reached. It was raised to 2.2 before any quiet point was measured. 93 of the 94 points started above 1.0.
 
@@ -270,6 +312,7 @@ Not run:
 - mlx_lm.server in the time-to-first-token benchmark (B2 runs mlx-lm in process), and llama-server's own
   speculative mode.
 - [vllm-metal](https://github.com/vllm-project/vllm-metal). It appears in the README as related work only.
+- llama-server on the prompts of the other engines in B1.
 - Automatic choice of the draft length K. It was planned and not built.
 - Any repeat of B7 and B7m with the lid open.
 
@@ -281,4 +324,5 @@ Not run:
 | [F4](figures/F4_prefix.png), [F5](figures/F5_spec.png), [F6](figures/F6_memory.png) | prefix cache; speculation; memory |
 | [T1](figures/T1_oracles.md), [T2](figures/T2_ablation.md), [T3](figures/T3_environment.md) | correctness checks; ablations; environment and checksums |
 | [T4](figures/T4_decomposition.md), [T5](figures/T5_ttft.md) | MLX configurations on the load test; time to first token |
-| `results/quiet/full/` | one JSON per point, with the environment at its start and end |
+| `results/quiet/full/` | one JSON per point, with the environment at its start and end; the two `verdict.json` are computed from the others |
+| `results/quiet/derived.json` | throughput without the warm-ups, send delays, latency from the scheduled time, corrections (`bench/recompute.py`) |

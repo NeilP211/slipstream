@@ -23,27 +23,29 @@ bfloat16 weights:
 
 - **Memory.** On the same request schedule, slipstream needs 2113 MiB beyond the loaded model and mlx-lm
   needs 3689 MiB, a ratio of 1.75. The target was 2.
-- **Cost of paging.** Reading the KV cache through a block table takes 1.53x to 2.19x the attention time of
-  a dense contiguous cache on uniform batches of 8 or more. On two batches that mix long and short contexts
-  it takes 0.91x and 1.04x.
+- **Cost of paging.** The attention path (K and V projections, cache write and read) takes 1.53x to 2.19x as
+  long through a block table as with a dense contiguous cache on uniform batches of 8 or more. On two
+  batches that mix long and short contexts it takes 0.91x and 1.04x.
 - **Request rate.** Not established. slipstream passed a p99 time to first token of 2 s at 0.386 requests
   per second in the rate search and failed at 0.420, but 0.386 did not hold when it was run again (p99 2.40
   s). The mlx_lm.server baseline ran out of memory in every run, so there is no valid rate to compare with.
 
 Throughput in output tokens per second, closed loop, median of 3 runs:
 
-| Prompts | Batch | slipstream | mlx-lm | llama-server (f16) |
+| Prompts | Batch | slipstream | mlx-lm | llama-server (f16), not like for like |
 |---|---|---|---|---|
 | uniform, 256 tokens each | 1 | 48.1 | 62.8 | 62.8 |
 | | 8 | 149.6 | 189.9 | 281.8 |
 | | 32 | 291.8 | 377.8 | 417.5 |
-| mixed, one of 2048 tokens, the rest 128 | 1 | 29.9 | 35.9 | 39.0 |
-| | 8 | 128.8 | 66.1 | 228.0 |
-| | 32 | 318.3 | 191.2 | 448.6 |
+| mixed, one of 2048 tokens, the rest 128 | 1 | 29.9 | 35.9 (over budget) | 39.0 |
+| | 8 | 128.8 | 66.1 (over budget) | 228.0 |
+| | 32 | 318.3 | 191.2 (over budget) | 448.6 |
 
 slipstream is slower than mlx-lm at every uniform batch size and faster at every mixed batch size from 2 up.
-llama.cpp's server is the fastest of the three from batch 2 up. The mixed mlx-lm runs grew swap, so mlx-lm
-may do better there with more memory.
+Those two ran the same prompts inside the benchmark process. The mixed mlx-lm runs went over the benchmark's
+memory budget (10.59 to 10.78 GiB against 9.31) and grew swap, so mlx-lm may do better there with more
+memory. llama-server shows the highest numbers from batch 2 up, but it ran as an HTTP server and got other
+prompts of the same lengths, so that column is a rough reference and not a controlled comparison.
 
 The targets for memory and request rate were fixed before anything was measured, and neither was met.
 [docs/RESULTS.md](docs/RESULTS.md) has every number, the verdicts, and the runs that failed.
@@ -58,15 +60,20 @@ uv run slipstream fetch --set dev     # three small models and a text sample, 2.
 uv run pytest -q
 ```
 
-The numbers above can be recomputed from the committed runs with `uv run python bench/figures/headline.py
---results results/quiet`. Measuring them again takes close to two days on an idle machine;
+`uv run python bench/figures/headline.py --results results/quiet` computes every number above from the
+committed runs. Measuring them again takes close to two days on an idle machine;
 [docs/REPRODUCE.md](docs/REPRODUCE.md) has the commands, the baselines and the protocol.
 
 To try the engine:
 
 ```
 uv run slipstream generate --model qwen3-0.6b --prompt "The capital of France is" --max-tokens 32 --temperature 0
-uv run slipstream serve --model qwen3-0.6b --port 8080
+uv run slipstream serve --model qwen3-0.6b --port 8080      # keeps running; stop it with Ctrl-C
+```
+
+and, in a second terminal while the server runs:
+
+```
 curl -sN localhost:8080/v1/completions \
     -d '{"model":"qwen3-0.6b","prompt":"Hello","max_tokens":32,"stream":true}'
 ```
@@ -79,7 +86,8 @@ curl -sN localhost:8080/v1/completions \
 
 The second figure is an open-loop load over HTTP with prompt and output lengths from the
 [BurstGPT](https://github.com/HPMLL/BurstGPT) trace. Shaded bands are the 2 s brackets of the rate search;
-none of them passed its confirmation runs. mlx_lm.server is missing because none of its runs was valid.
+none of them passed its confirmation runs, so they are not sustained rates. mlx_lm.server is missing because
+none of its runs was valid.
 
 ## How it differs from mlx-lm and vllm-metal
 
@@ -102,16 +110,17 @@ To serve models on a Mac, use one of those projects or llama.cpp.
 
 What failed, or was not run:
 
-- The request-rate comparison has no valid HTTP baseline. A separate diagnostic points to the prompt cache
-  of mlx_lm.server as the cause of its crashes: with that cache off, the same run finished.
+- The request-rate comparison has no valid HTTP baseline. In a separate diagnostic, one run per arm,
+  mlx_lm.server ran out of memory again with its prompt cache on and finished with the cache off.
 - No engine, slipstream included, has a confirmed request rate at a p99 time to first token of 2 s.
 - The memory comparison uses an mlx-lm that could not be tuned, for the same reason.
-- The attention-cost runs were all made with the laptop lid closed. Indirect checks show no effect, but they
-  cover only part of those runs.
-- The load client's own timing check misses its 5 ms gate in some test runs, so the HTTP latencies carry an
-  error of a few milliseconds.
-- mlx-lm and llama-server went over the runner's memory limit in some runs. The affected numbers are flagged
-  next to the figures and tables.
+- llama-server was not given the prompts of the other two engines in the throughput table above.
+- The attention-cost runs were all made with the laptop lid closed. Two indirect comparisons gave similar
+  timings, but they differ in more than the lid and cannot rule out an effect.
+- The load client sent 99% of its requests within 3.88 ms of their time and the latest one 903 ms late. No
+  verdict changes when latency is counted from the scheduled time instead of the send.
+- mlx-lm and llama-server went over the runner's memory limit in some runs. Those numbers are kept and
+  marked.
 - Speculative decoding is no general win. With the best draft length it gains up to 1.64x at 2 sequences and
   loses at 16 on every pair and temperature tested.
 - Most ablations (block size, pool dtype, chunked prefill, prefix cache, weight dtype) show no effect that
