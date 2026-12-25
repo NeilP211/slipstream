@@ -167,8 +167,8 @@ same data, and the causal prefill against an explicit lower-right mask (float32,
 
 The kernel's cost grows with the number of query rows per sequence (QN), while the gather is paid once per
 call. `bench/micro/paged_attn.py` sweeps QN 1, 2, 5 and 9 on two shapes, B8 T1024 and B8 1x4096 + 7x256.
-Attention-only time of the kernel over the gather, summed over both shapes, from the quiet pass
-(`results/quiet/full/b7/`):
+Time of the attention path (K and V projections, cache write, read) with the kernel over the same with the
+gather, summed over both shapes, from the quiet pass (`results/quiet/full/b7/`):
 
 | Pool dtype | QN 1 | QN 2 | QN 5 | QN 9 |
 |---|---|---|---|---|
