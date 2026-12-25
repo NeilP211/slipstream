@@ -733,8 +733,8 @@ Neither shows an effect of the lid. They cover one mlx-lm run and one of the 7 s
 they do not prove that the other B7 and B7m numbers are free of one. The lid was also closed for
 1 s at 11:32:51 on 2026-12-23, during an mlx_lm.server confirmation run that is invalid anyway.
 
-**Load client.** The check of the load client's own timing (O12) fails on this machine: in the
-suite run after the pass (`results/quiet/pytest_report.json`) requests reached the mock server
+**Load client.** The check of the load client's own timing (O12) does not pass reliably on this
+machine (it fails in most suite runs and passes in some). In the suite run after the pass (`results/quiet/pytest_report.json`) requests reached the mock server
 later than the 5 ms gate allows, by less than another 5 ms. That is small against a 2 s limit, but
 the gate is not met, and time to first token over HTTP carries that error.
 
