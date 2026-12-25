@@ -9,16 +9,16 @@
 | Python | 3.12.2 |
 | MLX | 0.32.5 |
 | mlx-lm | 0.32.2 |
-| Git commit of the runs | 2d13592 |
-| Points run from a tree with uncommitted changes | 0 of 72 |
+| Git commit of the runs | 2d13592, 91916d5 |
+| Points run from a tree with uncommitted changes | 0 of 94 |
 | Power source | AC Power |
 | Low power mode | False |
-| Thermal readings with a limit (start or end) | 0 of 144 |
+| Thermal readings with a limit (start or end) | 0 of 188 |
 | 1-minute load average at point start | 0.96 to 2.19 |
-| Points with swap growth | 23 of 72 |
-| Points passed through the quiet gate | 72 of 72 |
+| Points with swap growth | 25 of 94 |
+| Points passed through the quiet gate | 94 of 94 |
 | Quiet gate load line | 2.2 |
-| Gated points that started above the original 1.0 load line | 71 of 72 |
+| Gated points that started above the original 1.0 load line | 93 of 94 |
 
 | Name | Kind | Repository | Revision | File | Bytes | sha256 |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@
 | mooncake-fast25 | trace | kvcache-ai/Mooncake | 3cca71daccf2a7afb8fe3f0295358f70e3a69fdb | conversation_trace.jsonl | 3029533 | b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df |
 | mooncake-fast25 | trace | kvcache-ai/Mooncake | 3cca71daccf2a7afb8fe3f0295358f70e3a69fdb | toolagent_trace.jsonl | 4415857 | 48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71 |
 
-- 72 point JSONs under results/quiet/full.
+- 94 point JSONs under results/quiet/full.
 - The llama.cpp GGUF is converted locally; its sha256 is recorded in baseline_sanity.json.
 - Flag: b1/mlx_lm-mixed: over the 9.31 GiB process limit in 3 of 3 points (10.59 to 10.78 GiB), swap grew in 3 of 3 points (up to 465 MB).
 - Flag: b3/llama-server-default: over the 9.31 GiB process limit in 4 of 4 points (11.65 to 11.65 GiB), swap grew in 4 of 4 points (up to 1935 MB).
@@ -42,6 +42,8 @@
 - Flag: b3/mlx_lm.server-tuned: over the 9.31 GiB process limit in 4 of 4 points (11.49 to 12.18 GiB), swap grew in 1 of 4 points (up to 599 MB).
 - Flag: b3/slipstream-gather-tuned: swap grew in 1 of 4 points (up to 155 MB).
 - Flag: b3i/memory-slipstream: swap grew in 1 of 1 points (up to 448 MB).
+- Flag: b6/speculation: swap grew in 1 of 1 points (up to 1066 MB).
+- Flag: b6/weights: swap grew in 1 of 1 points (up to 1322 MB).
 - Flag: b7m/mlx_lm: over the 9.31 GiB process limit in 3 of 3 points (10.78 to 10.83 GiB), swap grew in 3 of 3 points (up to 788 MB).
 - Flag: tune/llama-server: over the 9.31 GiB process limit in 1 of 1 points (11.71 to 11.71 GiB), swap grew in 1 of 1 points (up to 537 MB).
 - Flag: tune/mlx_lm.server: over the 9.31 GiB process limit in 1 of 1 points (12.16 to 12.16 GiB), swap grew in 1 of 1 points (up to 910 MB).
