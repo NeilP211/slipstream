@@ -1,0 +1,278 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b6",
+ "point": "paged",
+ "size": "full",
+ "params": {
+  "switch": "paged"
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.5849609375,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-24",
+ "command": "uv run python bench/run.py --point b6/paged --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.5849609375, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "91916d5",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798141069.984,
+   "loadavg": [
+    1.58,
+    1.62,
+    1.67
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1877.06,
+    "free_mb": 1194.94
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 214831650,
+    "pageouts": 4885893,
+    "swapins": 25539392,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798141087.437,
+   "loadavg": [
+    1.85,
+    1.68,
+    1.69
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1877.06,
+    "free_mb": 1194.94
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 214928498,
+    "pageouts": 4885893,
+    "swapins": 25539392,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16 unless the arm changes it",
+ "pool_dtype": "bfloat16 unless the arm changes it",
+ "engine_config": {
+  "prefill_tokens": 1024,
+  "max_prefill_segments": 4,
+  "attn_mode": "kernel",
+  "evict": "lru",
+  "draft": null
+ },
+ "seed": 2,
+ "memory": {
+  "max_process_bytes": 2087092224,
+  "point_process_footprint_peak_bytes": 2064304744,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "switch": "paged",
+  "arms": [
+   {
+    "name": "paged",
+    "change": {}
+   },
+   {
+    "name": "contiguous",
+    "change": {
+     "contiguous": true
+    }
+   }
+  ],
+  "summary": {
+   "baseline": "paged",
+   "arms": {
+    "paged": {
+     "tokens_per_s": 38.75114986263183,
+     "p99_ttft_s": null,
+     "reps": 2,
+     "tokens_per_s_change": 0.0,
+     "p99_ttft_s_change": null
+    },
+    "contiguous": {
+     "tokens_per_s": 45.03418763412934,
+     "p99_ttft_s": null,
+     "reps": 2,
+     "tokens_per_s_change": 0.16213809896661457,
+     "p99_ttft_s_change": null
+    }
+   }
+  },
+  "runs": {
+   "paged": [
+    {
+     "tokens_per_s": 38.85762920974781,
+     "p99_ttft_s": null,
+     "ttft_s": 0.48663349996786565,
+     "batch1": {
+      "lens": [
+       1024
+      ],
+      "new_tokens": 128,
+      "temperature": 0.0,
+      "output_tokens": 128,
+      "full_length": true,
+      "wall_s": 3.2940764169907197,
+      "tokens_per_s": 38.85762920974781,
+      "batch_ttft_s": 0.48663349996786565,
+      "decode_tokens_per_s": 45.236894837625705,
+      "decode": {
+       "median_ms": 22.036457958165556,
+       "min_ms": 20.549500011838973,
+       "steps": 123
+      },
+      "steps": 128,
+      "peak_live_blocks": 72,
+      "pool_blocks": 74,
+      "mlx_peak_bytes": 1838595752
+     }
+    },
+    {
+     "tokens_per_s": 38.64467051551584,
+     "p99_ttft_s": null,
+     "ttft_s": 0.4898658750462346,
+     "batch1": {
+      "lens": [
+       1024
+      ],
+      "new_tokens": 128,
+      "temperature": 0.0,
+      "output_tokens": 128,
+      "full_length": true,
+      "wall_s": 3.3122290419996716,
+      "tokens_per_s": 38.64467051551584,
+      "batch_ttft_s": 0.4898658750462346,
+      "decode_tokens_per_s": 44.99775276513706,
+      "decode": {
+       "median_ms": 22.138874977827072,
+       "min_ms": 20.59074997669086,
+       "steps": 123
+      },
+      "steps": 128,
+      "peak_live_blocks": 72,
+      "pool_blocks": 74,
+      "mlx_peak_bytes": 1838595752
+     }
+    }
+   ],
+   "contiguous": [
+    {
+     "tokens_per_s": 45.051738230452614,
+     "p99_ttft_s": null,
+     "ttft_s": 0.48551779199624434,
+     "batch1": {
+      "lens": [
+       1024
+      ],
+      "new_tokens": 128,
+      "output_tokens": 128,
+      "full_length": true,
+      "wall_s": 2.8411778330337256,
+      "tokens_per_s": 45.051738230452614,
+      "batch_ttft_s": 0.48551779199624434,
+      "decode": {
+       "median_ms": 18.95083300769329,
+       "min_ms": 17.19770801719278,
+       "steps": 123
+      },
+      "mlx_peak_bytes": 1777209440
+     }
+    },
+    {
+     "tokens_per_s": 45.016637037806056,
+     "p99_ttft_s": null,
+     "ttft_s": 0.4864100409904495,
+     "batch1": {
+      "lens": [
+       1024
+      ],
+      "new_tokens": 128,
+      "output_tokens": 128,
+      "full_length": true,
+      "wall_s": 2.8433932079933584,
+      "tokens_per_s": 45.016637037806056,
+      "batch_ttft_s": 0.4864100409904495,
+      "decode": {
+       "median_ms": 18.917166045866907,
+       "min_ms": 17.21570803783834,
+       "steps": 123
+      },
+      "mlx_peak_bytes": 1777209440
+     }
+    }
+   ]
+  },
+  "rate": 0.3856,
+  "rate_from": "slipstream B3i r_pass at the headline level",
+  "config_from": "tuned (tune/slipstream)",
+  "workload": {
+   "workload": "burstgpt",
+   "seed": 2,
+   "tokenizer": "Qwen/Qwen3-0.6B",
+   "burstgpt": {
+    "rows_total": 1429737,
+    "kept": 145707,
+    "dropped_api_log": 1275518,
+    "dropped_failed": 8512,
+    "dropped_empty_prompt": 0,
+    "prompt_clip": 2048,
+    "output_clip": 256,
+    "prompt_clipped": 5410,
+    "output_clipped": 67136,
+    "prompt_clip_rate": 0.037129307445764446,
+    "output_clip_rate": 0.46076029291660664
+   },
+   "prompt_clip": 2048,
+   "output_clip": 256
+  },
+  "note": "batch 1, one prompt: the contiguous arm is the bare model loop over a preallocated cache (no scheduler), so the difference includes the engine's per-step host work; no open-loop p99",
+  "throughput": "closed batch of the given lengths, output tokens per second over the wall time from submission to the last token",
+  "p99_ttft": "open loop, BurstGPT schedule in process, warm-ups dropped"
+ },
+ "complete": true
+}

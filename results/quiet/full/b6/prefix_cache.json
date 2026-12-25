@@ -1,0 +1,396 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b6",
+ "point": "prefix_cache",
+ "size": "full",
+ "params": {
+  "switch": "prefix_cache"
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.35400390625,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-24",
+ "command": "uv run python bench/run.py --point b6/prefix_cache --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.35400390625, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "91916d5",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798143395.753,
+   "loadavg": [
+    1.35,
+    1.5,
+    1.57
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1853.06,
+    "free_mb": 1218.94
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 215571881,
+    "pageouts": 4895667,
+    "swapins": 25541063,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798145705.564,
+   "loadavg": [
+    2.21,
+    1.72,
+    1.57
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 1829.06,
+    "free_mb": 1242.94
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 215995858,
+    "pageouts": 4899773,
+    "swapins": 25542019,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -24.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16 unless the arm changes it",
+ "pool_dtype": "bfloat16 unless the arm changes it",
+ "engine_config": {
+  "prefill_tokens": 1024,
+  "max_prefill_segments": 4,
+  "attn_mode": "kernel",
+  "evict": "lru",
+  "draft": null
+ },
+ "seed": 2,
+ "memory": {
+  "max_process_bytes": 5894195816,
+  "point_process_footprint_peak_bytes": 5894195816,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "switch": "prefix_cache",
+  "arms": [
+   {
+    "name": "on",
+    "change": {}
+   },
+   {
+    "name": "off",
+    "change": {
+     "evict": "none"
+    }
+   }
+  ],
+  "summary": {
+   "baseline": "on",
+   "arms": {
+    "on": {
+     "tokens_per_s": 119.1262118848648,
+     "p99_ttft_s": 2.1897186567703812,
+     "reps": 2,
+     "tokens_per_s_change": 0.0,
+     "p99_ttft_s_change": 0.0
+    },
+    "off": {
+     "tokens_per_s": 114.08158380632192,
+     "p99_ttft_s": 2.4035613803444846,
+     "reps": 2,
+     "tokens_per_s_change": -0.042346919277669204,
+     "p99_ttft_s_change": 0.09765762506197961
+    }
+   }
+  },
+  "runs": {
+   "on": [
+    {
+     "tokens_per_s": 122.98699622702988,
+     "p99_ttft_s": 2.1929116508709683,
+     "batch": {
+      "lens": [
+       2048,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "new_tokens": 128,
+      "temperature": 0.0,
+      "output_tokens": 1024,
+      "full_length": true,
+      "wall_s": 8.326083499996457,
+      "tokens_per_s": 122.98699622702988,
+      "batch_ttft_s": 1.637127749971114,
+      "decode_tokens_per_s": 150.99516841566387,
+      "decode": {
+       "median_ms": 51.620209007523954,
+       "min_ms": 48.188333050347865,
+       "steps": 121
+      },
+      "steps": 131,
+      "peak_live_blocks": 248,
+      "pool_blocks": 261,
+      "mlx_peak_bytes": 2127756616
+     },
+     "open_loop": {
+      "rate": 0.3856,
+      "verdict": {
+       "requests": 200,
+       "failures": 0,
+       "p99_ttft_s": 2.1929116508709683,
+       "mean_tpot_s": 0.07459345400160816,
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "requests": 200,
+      "output_tokens_per_s": 69.89762328760182,
+      "preemptions": 0,
+      "peak_live_blocks": 1053,
+      "pool_blocks": 2048,
+      "steps": 8665,
+      "pool_dtype": "bfloat16"
+     }
+    },
+    {
+     "tokens_per_s": 115.26542754269973,
+     "p99_ttft_s": 2.186525662669794,
+     "batch": {
+      "lens": [
+       2048,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "new_tokens": 128,
+      "temperature": 0.0,
+      "output_tokens": 1024,
+      "full_length": true,
+      "wall_s": 8.88384333299473,
+      "tokens_per_s": 115.26542754269973,
+      "batch_ttft_s": 1.8395244579878636,
+      "decode_tokens_per_s": 143.3779500788166,
+      "decode": {
+       "median_ms": 55.31299998983741,
+       "min_ms": 51.914333016611636,
+       "steps": 121
+      },
+      "steps": 131,
+      "peak_live_blocks": 248,
+      "pool_blocks": 261,
+      "mlx_peak_bytes": 2127756616
+     },
+     "open_loop": {
+      "rate": 0.3856,
+      "verdict": {
+       "requests": 200,
+       "failures": 0,
+       "p99_ttft_s": 2.186525662669794,
+       "mean_tpot_s": 0.07364552061935076,
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "requests": 200,
+      "output_tokens_per_s": 69.79761901400028,
+      "preemptions": 0,
+      "peak_live_blocks": 1050,
+      "pool_blocks": 2048,
+      "steps": 8778,
+      "pool_dtype": "bfloat16"
+     }
+    }
+   ],
+   "off": [
+    {
+     "tokens_per_s": 117.08941052449183,
+     "p99_ttft_s": 2.3997783178366205,
+     "batch": {
+      "lens": [
+       2048,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "new_tokens": 128,
+      "temperature": 0.0,
+      "output_tokens": 1024,
+      "full_length": true,
+      "wall_s": 8.745453541981988,
+      "tokens_per_s": 117.08941052449183,
+      "batch_ttft_s": 1.8423872079583816,
+      "decode_tokens_per_s": 146.3117911850195,
+      "decode": {
+       "median_ms": 54.66187500860542,
+       "min_ms": 50.6243749987334,
+       "steps": 121
+      },
+      "steps": 131,
+      "peak_live_blocks": 248,
+      "pool_blocks": 261,
+      "mlx_peak_bytes": 2127756616
+     },
+     "open_loop": {
+      "rate": 0.3856,
+      "verdict": {
+       "requests": 200,
+       "failures": 0,
+       "p99_ttft_s": 2.3997783178366205,
+       "mean_tpot_s": 0.07536741024163279,
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "requests": 200,
+      "output_tokens_per_s": 69.83644775551909,
+      "preemptions": 0,
+      "peak_live_blocks": 1056,
+      "pool_blocks": 2048,
+      "steps": 8644,
+      "pool_dtype": "bfloat16"
+     }
+    },
+    {
+     "tokens_per_s": 111.073757088152,
+     "p99_ttft_s": 2.4073444428523487,
+     "batch": {
+      "lens": [
+       2048,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128,
+       128
+      ],
+      "new_tokens": 128,
+      "temperature": 0.0,
+      "output_tokens": 1024,
+      "full_length": true,
+      "wall_s": 9.219099334033672,
+      "tokens_per_s": 111.073757088152,
+      "batch_ttft_s": 2.018408333999105,
+      "decode_tokens_per_s": 140.26431629897067,
+      "decode": {
+       "median_ms": 56.5440829959698,
+       "min_ms": 52.505208004731685,
+       "steps": 121
+      },
+      "steps": 131,
+      "peak_live_blocks": 248,
+      "pool_blocks": 261,
+      "mlx_peak_bytes": 2127756616
+     },
+     "open_loop": {
+      "rate": 0.3856,
+      "verdict": {
+       "requests": 200,
+       "failures": 0,
+       "p99_ttft_s": 2.4073444428523487,
+       "mean_tpot_s": 0.07458176365122908,
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      },
+      "requests": 200,
+      "output_tokens_per_s": 69.92157804852454,
+      "preemptions": 0,
+      "peak_live_blocks": 1051,
+      "pool_blocks": 2048,
+      "steps": 8723,
+      "pool_dtype": "bfloat16"
+     }
+    }
+   ]
+  },
+  "rate": 0.3856,
+  "rate_from": "slipstream B3i r_pass at the headline level",
+  "config_from": "tuned (tune/slipstream)",
+  "workload": {
+   "workload": "burstgpt",
+   "seed": 2,
+   "tokenizer": "Qwen/Qwen3-0.6B",
+   "burstgpt": {
+    "rows_total": 1429737,
+    "kept": 145707,
+    "dropped_api_log": 1275518,
+    "dropped_failed": 8512,
+    "dropped_empty_prompt": 0,
+    "prompt_clip": 2048,
+    "output_clip": 256,
+    "prompt_clipped": 5410,
+    "output_clipped": 67136,
+    "prompt_clip_rate": 0.037129307445764446,
+    "output_clip_rate": 0.46076029291660664
+   },
+   "prompt_clip": 2048,
+   "output_clip": 256
+  },
+  "note": "the BurstGPT prompts share no prefixes, so this row is the cost of the cache without reuse; B4 measures reuse",
+  "throughput": "closed batch of the given lengths, output tokens per second over the wall time from submission to the last token",
+  "p99_ttft": "open loop, BurstGPT schedule in process, warm-ups dropped"
+ },
+ "complete": true
+}
