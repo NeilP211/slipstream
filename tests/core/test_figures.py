@@ -293,6 +293,28 @@ def test_f3_leaves_out_invalid_rates_and_says_so(tmp_path):
         "run"]  # fmt: skip
 
 
+def test_t4_does_not_call_an_untuned_baseline_tuned():
+    import table_decomposition as td
+
+    labels = td.row_labels(ROOT / "results" / "quiet")
+    assert labels["mlx_lm.server-tuned"] == "mlx-lm not tuned (first of the tuning grid)"
+    assert labels["slipstream-tuned"] == "slipstream, block-table kernel (tuned)"
+
+
+def test_f2_names_the_shapes_with_fewer_layers():
+    import fig_paged_attn as f2
+
+    pts = fl.load_points(ROOT / "results" / "quiet", "b7")
+    assert f2.layers_note(pts) == "8-layer decode step; 4 layers for B32 2x2048+30x128"
+
+
+def test_headline_prints_the_b1_table_with_its_caveats():
+    out = "\n".join(hl.report(ROOT / "results" / "quiet"))
+    assert "B1 uniform, output tokens per second by batch size, slipstream-kernel: 1: 48.1" in out
+    assert "mixed, output tokens per second by batch size, mlx_lm (over the memory limit): " in out
+    assert "llama-server (HTTP, other prompts of the same lengths): 1: 62.8" in out
+
+
 def test_t4_marks_every_bracket_with_its_state():
     import table_decomposition as td
 

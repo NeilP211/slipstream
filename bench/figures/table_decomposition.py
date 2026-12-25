@@ -14,11 +14,14 @@ from pathlib import Path
 
 import figlib as fl
 import ratesearch as rs
+import run
 
 ROWS = [("mlx_lm.server-default", "mlx-lm default", None),
-        ("mlx_lm.server-tuned", "mlx-lm tuned", "mlx_lm"),
-        ("slipstream-gather-tuned", "slipstream, gather attention (tuned)", None),
-        ("slipstream-tuned", "slipstream, block-table kernel (tuned)", "slipstream")]  # fmt: skip
+        ("mlx_lm.server-tuned", "mlx-lm {}", "mlx_lm"),
+        ("slipstream-gather-tuned", "slipstream, gather attention ({}, tuned with the kernel)",
+         None),
+        ("slipstream-tuned", "slipstream, block-table kernel ({})", "slipstream")]  # fmt: skip
+NOT_TUNED = "not tuned (first of the tuning grid)"
 LEVELS = ["1.0", "2.0", "4.0"]
 
 
@@ -35,6 +38,17 @@ def bracket(b: dict | None, state: str = "search") -> str:
     return f"[{rp}, {rf})" + SUFFIX[state]
 
 
+def row_labels(results: Path) -> dict[str, str]:
+    """{configuration: row label}, saying `tuned` only where the tuning had a valid winner."""
+    tune = fl.load_points(results, "tune")
+    out = {}
+    for cfg, label, _ in ROWS:
+        t = tune.get(run.split_cfg(cfg)[0])
+        ok = t is None or rs.tuned_config(t["result"])[1]
+        out[cfg] = label.format("tuned" if ok else NOT_TUNED)
+    return out
+
+
 def common_rate(verdicts: dict[str, dict]) -> float | None:
     sets = [{float(r) for r in v} for v in verdicts.values() if v]
     common = set.intersection(*sets) if sets else set()
@@ -49,8 +63,9 @@ def make(results: Path, out: Path) -> list[Path]:
     verdicts = {cfg: (b3.get(f"search-{cfg}") or {}).get("result", {}).get("verdicts", {})
                 for cfg, _, _ in ROWS}  # fmt: skip
     rate = common_rate({c: v for c, v in verdicts.items() if v})
-    rows, why = [], []
-    for cfg, label, mem_key in ROWS:
+    rows, why, labels = [], [], row_labels(results)
+    for cfg, _, mem_key in ROWS:
+        label = labels[cfg]
         ran = bool(verdicts[cfg])
         s = sustained.get(cfg, {})
         bad = fl.invalid_rates(results, "b3", cfg)
@@ -73,9 +88,9 @@ def make(results: Path, out: Path) -> list[Path]:
              "rates of the 2 s bracket were run again, and a bracket is a sustained rate only "
              "where the table says confirmed.",
              *why,
-             "Footprint delta is measured on the in-process B3i schedule for the tuned engines "
-             "only."]  # fmt: skip
-    missing = [label for cfg, label, _ in ROWS if not verdicts[cfg]]
+             "Footprint delta is measured on the in-process B3i schedule, one run per engine, with "
+             "the configuration of its row."]  # fmt: skip
+    missing = [labels[cfg] for cfg, _, _ in ROWS if not verdicts[cfg]]
     if missing:
         notes.append("Not in these results: " + "; ".join(missing) + ".")
     cfgs = tuple(f"{kind}-{cfg}" for cfg, _, _ in ROWS for kind in ("search", "confirm"))

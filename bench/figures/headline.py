@@ -20,6 +20,7 @@ import json
 import re
 from pathlib import Path
 
+import fig_throughput
 import figlib as fl
 import ratesearch as rs
 
@@ -77,7 +78,7 @@ def c1_verdict(iv, problems: list[str]) -> tuple[bool, str]:
 
 
 def kernel_ratios(b7_point: dict) -> dict[str, dict]:
-    """Shape name -> attention-only ratios of medians (kernel, gather, hybrid over dense)."""
+    """Shape name -> attention path ratios of medians (kernel, gather, hybrid over dense)."""
     return {d["name"]: d.get("attention_only_ratio_of_medians", {})
             for d in b7_point["result"]["decode"]}  # fmt: skip
 
@@ -103,7 +104,8 @@ def k3_state(ratios: dict[str, dict], pool_dtype: str) -> tuple[str, str]:
 
 def k4_state(checkpoint: dict | None) -> tuple[str, str]:
     if not checkpoint or "k4" not in checkpoint:
-        return "undetermined", "no checkpoint.json with a k4 block (the early warning)"
+        return "undetermined", ("no checkpoint.json here; K4 was an early warning, judged on the "
+                                "development run: use --results results/provisional")  # fmt: skip
     k = checkpoint["k4"]
     detail = (f"{k['decode_shape']} decode step ratio {fl.fmt(k['decode_ratio'])} (limit "
               f"{K4_DECODE_MAX}); {k['ttft_shape']} batch TTFT slipstream "
@@ -202,18 +204,31 @@ def report(results: Path) -> list[str]:
         rr = kernel_ratios(pt)
         parts = [f"{n} kernel {fl.fmt(r.get('kernel_over_dense'))}, gather "
                  f"{fl.fmt(r.get('gather_over_dense'))}" for n, r in rr.items()]  # fmt: skip
-        out.append(f"C3 B7 attention-only time over dense SDPA, {dtype}: " + "; ".join(parts))
+        out.append(f"C3 B7 attention path (K and V projection, cache write, read) over dense, "
+                   f"{dtype}: " + "; ".join(parts))  # fmt: skip
     if b7m:
         shapes = next(iter(b7m.values()))["result"]["shapes"]
         for shape in shapes:
             cells = []
             for name in sorted(b7m):
-                # None when no step had the whole batch decoding (B32 T512 in slipstream)
+                # None when too few steps emitted a token for the whole batch: slipstream on B32
+                # T512 has 4 of them, so 3 gaps, and the first 4 gaps are dropped as warm-up
                 d = b7m[name]["result"]["shapes"].get(shape, {}).get("decode") or {}
                 cells.append(f"{b7m[name]['result']['engine']} {fl.fmt(d.get('median_ms'))}")
             out.append(f"C3 B7m decode step ms, {shape}: " + ", ".join(cells))
     if not b7 and not b7m:
         out.append("C3: no B7 or B7m results")
+
+    # B1, no claim rests on it
+    over = {p["result"]["engine"] for p in b1.values()
+            if p["result"]["variant"] == "mixed"
+            and (p.get("memory") or {}).get("under_limit") is False}  # fmt: skip
+    for variant, engines in fig_throughput.data(results)[0].items():
+        for e, series in sorted(engines.items()):
+            flag = " (over the memory limit)" if variant == "mixed" and e in over else ""
+            other = " (HTTP, other prompts of the same lengths)" if e == "llama-server" else ""
+            out.append(f"B1 {variant}, output tokens per second by batch size, {e}{other}{flag}: "
+                       + ", ".join(f"{b}: {fl.fmt(x, 1)}" for b, x in series))
 
     # Kill criteria
     if not sustained:
