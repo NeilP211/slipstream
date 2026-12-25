@@ -1,6 +1,6 @@
 ## T2 Ablations (B6)
 
-| Switch | Default arm | Arm | Throughput change | Runs, tok/s (default / arm) | p99 TTFT change | Runs, p99 s (default / arm) | Outside the default engine's range | Note |
+| Switch | Reference arm | Arm | Throughput change | Runs, tok/s (reference / arm) | p99 TTFT change | Runs, p99 s (reference / arm) | Outside the reference arm's range | Note |
 |---|---|---|---|---|---|---|---|---|
 | attn_mode | kernel | gather | -31.0% | 124.3, 112.5 / 82.5, 80.8 | +19.6% | 2.26, 2.73 / 3.01, 2.96 | throughput |  |
 | pool_dtype | bfloat16 | float16 | -5.9% | 130.0, 117.2 / 111.0, 121.6 | -0.9% | 2.76, 2.17 / 2.55, 2.32 | neither |  |
@@ -15,9 +15,10 @@
 
 - Throughput: closed batch of one long and seven 128-token prompts. p99 TTFT: the in-process BurstGPT open loop at a fixed rate. Arms alternate in ABBA order; a change compares the medians of the runs listed.
 - A negative p99 TTFT change is an improvement; a negative throughput change is a loss.
-- Range of the default engine on qwen3-0.6b with one prompt: 2 runs, 38.6 to 38.9 tok/s.
-- Range of the default engine on qwen3-0.6b: 12 runs, 91.4 to 130.0 tok/s, p99 1.57 to 5.49 s.
-- Range of the default engine on qwen3-1.7b: 2 runs, 52.0 to 66.0 tok/s, p99 109.30 to 111.57 s.
+- The reference arm is the tuned configuration, not the engine's default: 1024 prefill tokens per step, at most 4 prefill segments, prefix cache lru.
+- Range of the reference arm on qwen3-0.6b with one prompt: 2 runs, 38.6 to 38.9 tok/s.
+- Range of the reference arm on qwen3-0.6b: 12 runs, 91.4 to 130.0 tok/s, p99 1.57 to 5.49 s.
+- Range of the reference arm on qwen3-1.7b: 2 runs, 52.0 to 66.0 tok/s, p99 109.30 to 111.57 s.
 - The range column names the metrics for which every run of the arm falls outside that range. It was added after the runs were seen, as a reading aid; no rule depends on it.
 - Flag: b6/speculation: swap grew in 1 of 1 points (up to 1066 MB).
 - Flag: b6/weights: swap grew in 1 of 1 points (up to 1322 MB).
