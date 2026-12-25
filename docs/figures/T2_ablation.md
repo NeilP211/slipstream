@@ -15,9 +15,9 @@
 
 - Throughput: closed batch of one long and seven 128-token prompts. p99 TTFT: the in-process BurstGPT open loop at a fixed rate. Arms alternate in ABBA order; a change compares the medians of the runs listed.
 - A negative p99 TTFT change is an improvement; a negative throughput change is a loss.
+- Range of the default engine on qwen3-0.6b with one prompt: 2 runs, 38.6 to 38.9 tok/s.
 - Range of the default engine on qwen3-0.6b: 12 runs, 91.4 to 130.0 tok/s, p99 1.57 to 5.49 s.
 - Range of the default engine on qwen3-1.7b: 2 runs, 52.0 to 66.0 tok/s, p99 109.30 to 111.57 s.
-- Range of the default engine on qwen3-0.6b with one prompt: 2 runs, 38.6 to 38.9 tok/s.
 - The range column names the metrics for which every run of the arm falls outside that range. It was added after the runs were seen, as a reading aid; no rule depends on it.
 - Flag: b6/speculation: swap grew in 1 of 1 points (up to 1066 MB).
 - Flag: b6/weights: swap grew in 1 of 1 points (up to 1322 MB).

@@ -83,7 +83,7 @@ def make(results: Path, out: Path) -> list[Path]:
              "change compares the medians of the runs listed.",
              "A negative p99 TTFT change is an improvement; a negative throughput change is a "
              "loss."]  # fmt: skip
-    for (model, open_loop), d in sorted(default_spread(pts).items(), key=lambda kv: -kv[1]["runs"]):
+    for (model, open_loop), d in sorted(default_spread(pts).items()):
         t, p = d["tokens_per_s"], d["p99_ttft_s"]
         notes.append(f"Range of the default engine on {model}"
                      f"{'' if open_loop else ' with one prompt'}: {d['runs']} runs, "
