@@ -1,6 +1,6 @@
 """T4: decomposition on the B3 workload: mlx-lm default, mlx-lm tuned, slipstream with gather
-attention, slipstream with the block-table kernel. Sustained-rate brackets per SLO level, p99
-TTFT at a common rate, and the B3i footprint delta.
+attention, slipstream with the block-table kernel. Rate-search brackets per SLO level, p99 TTFT at
+a common rate, and the B3i footprint delta.
 
     uv run python bench/figures/table_decomposition.py --results results/provisional --out DIR
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import figlib as fl
+import ratesearch as rs
 
 ROWS = [("mlx_lm.server-default", "mlx-lm default", None),
         ("mlx_lm.server-tuned", "mlx-lm tuned", "mlx_lm"),
@@ -21,14 +22,17 @@ ROWS = [("mlx_lm.server-default", "mlx-lm default", None),
 LEVELS = ["1.0", "2.0", "4.0"]
 
 
-def bracket(b: dict | None, problem: str | None = None) -> str:
+SUFFIX = {"search": "", "unconfirmed": " not confirmed", "confirmed": " confirmed"}
+
+
+def bracket(b: dict | None, state: str = "search") -> str:
     if not b:
         return "n/a"
-    if (problem or "").startswith("invalid"):
+    if state == "invalid":
         return "invalid"
     rp = fl.fmt(b["r_pass"], 3) if b.get("r_pass") is not None else "none"
     rf = fl.fmt(b["r_fail"], 3) if b.get("r_fail") is not None else "none"
-    return f"[{rp}, {rf})" + (" unconfirmed" if problem else "")
+    return f"[{rp}, {rf})" + SUFFIX[state]
 
 
 def common_rate(verdicts: dict[str, dict]) -> float | None:
@@ -50,22 +54,24 @@ def make(results: Path, out: Path) -> list[Path]:
         ran = bool(verdicts[cfg])
         s = sustained.get(cfg, {})
         bad = fl.invalid_rates(results, "b3", cfg)
-        prob = {lv: fl.bracket_problem(s.get(lv), bad) for lv in LEVELS}
-        why += [f"{label}, {float(lv):g} s: {p}." for lv, p in prob.items() if p]
+        states = {lv: rs.bracket_state(s.get(lv), bad) for lv in LEVELS}
+        why += [f"{label}, {float(lv):g} s: {st}: {w}." for lv, (st, w) in states.items()
+                if st in ("invalid", "unconfirmed")]  # fmt: skip
         p99 = None
         if ran and rate is not None:
             p99 = verdicts[cfg].get(str(float(rate)), {}).get("p99_ttft_s")
         fp = mem.get(mem_key, {}).get("footprint_delta_bytes") if mem_key else None
-        rows.append([label, *(bracket(s.get(lv), prob[lv]) for lv in LEVELS),
+        rows.append([label, *(bracket(s.get(lv), states[lv][0]) for lv in LEVELS),
                      "not run" if not ran else "invalid" if rate in bad else fl.fmt(p99),
                      fl.fmt(fp / 2**20, 1) if fp is not None else "not measured"])  # fmt: skip
     rate_s = fl.fmt(rate, 3) if rate is not None else "n/a"
-    body = fl.md_table(["Configuration", "Sustained req/s, p99 TTFT 1 s", "2 s", "4 s",
+    body = fl.md_table(["Configuration", "Search bracket, req/s: p99 TTFT 1 s", "2 s", "4 s",
                         f"p99 TTFT (s) at {rate_s} req/s", "Footprint delta (MiB, B3i)"],
                        rows)  # fmt: skip
-    notes = ["Brackets are [r_pass, r_fail) from the rate search; 'none' means the search found "
-             "no failing (or no passing) rate in its range. The two rates of the 2 s bracket were "
-             "run again for confirmation; 1 s and 4 s are search brackets.",
+    notes = ["Brackets are [r_pass, r_fail) from the rate search, not sustained rates; 'none' "
+             "means the search found no failing (or no passing) rate in its range. Only the two "
+             "rates of the 2 s bracket were run again, and a bracket is a sustained rate only "
+             "where the table says confirmed.",
              *why,
              "Footprint delta is measured on the in-process B3i schedule for the tuned engines "
              "only."]  # fmt: skip

@@ -4,7 +4,7 @@
 
 p50 and p99 come from each rate's request records (failures count as misses), with bootstrap
 95% intervals of 1,000 resamples. Horizontal lines are the SLO levels; the shaded span is each
-configuration's sustained-rate bracket [r_pass, r_fail) at the headline level from the verdict.
+configuration's search bracket [r_pass, r_fail) at the headline level, confirmed or not.
 Rates measured on an invalid run (fewer than 99% full-length outputs) are not drawn; the small
 print lists them, the brackets that failed confirmation, and the memory and swap flags.
 """
@@ -15,6 +15,7 @@ import math
 from pathlib import Path
 
 import figlib as fl
+import ratesearch as rs
 
 SLO_TTFT = (1.0, 2.0, 4.0)
 SLO_TPOT = 0.1
@@ -60,11 +61,11 @@ def small_print(results: Path, series: dict, sustained: dict, pts: dict[str, dic
     for cfg in series:
         bad = fl.invalid_rates(results, "b3", cfg)
         if bad:
-            out.append(f"Not drawn, {cfg}: under 99% full-length outputs at "
-                       + ", ".join(f"{r:g} req/s ({100 * f:.0f}%)" for r, f in sorted(bad.items())))
-        problem = fl.bracket_problem((sustained.get(cfg) or {}).get(HEADLINE), bad)
-        if problem and problem.startswith("unconfirmed"):
-            out.append(f"{cfg} {problem}")
+            out.append(f"Not drawn, {cfg}: "
+                       + "; ".join(f"{r:g} req/s, {why}" for r, why in sorted(bad.items())))
+        state, why = rs.bracket_state((sustained.get(cfg) or {}).get(HEADLINE), bad)
+        if state == "unconfirmed":
+            out.append(f"{cfg} not confirmed: {why}")
     return out + [f"Flag, {line}" for line in fl.run_flags(pts)]
 
 
@@ -120,7 +121,7 @@ def make(results: Path, out: Path) -> list[Path]:
     note = (f"BurstGPT conversation-log lengths (GPT token counts used as lengths in "
              f"the model tokenizer), prompts clipped to {wl.get('prompt_clip')}, outputs to "
              f"{wl.get('output_clip')}, seed {wl.get('seed')}; dashed lines: SLO levels; shaded: "
-             f"sustained bracket at p99 TTFT 2 s")  # fmt: skip
+             f"search bracket at p99 TTFT 2 s, not a sustained rate")  # fmt: skip
     fl.footer(fig, [note, *small_print(results, series, sustained, pts)])
     return fl.save_figure(fig, out, "F3_load", "F3 latency against request rate (B3, HTTP)",
                           fl.provisional(pts.values()))  # fmt: skip
