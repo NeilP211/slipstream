@@ -1,0 +1,4510 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b4",
+ "point": "toolagent",
+ "size": "full",
+ "params": {
+  "trace": "toolagent"
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.09130859375,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-24",
+ "command": "uv run python bench/run.py --point b4/toolagent --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.09130859375, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "91916d5",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798131209.085,
+   "loadavg": [
+    1.09,
+    1.43,
+    1.57
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2021.12,
+    "free_mb": 1050.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 210070220,
+    "pageouts": 4829748,
+    "swapins": 25530128,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798132424.34,
+   "loadavg": [
+    1.29,
+    1.37,
+    1.48
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2005.12,
+    "free_mb": 1066.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 210515146,
+    "pageouts": 4833346,
+    "swapins": 25531093,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -16.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "kv_blocks": 2048,
+  "block_size": 16,
+  "speed": 1.0,
+  "calls": 200
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 6029429064,
+  "point_process_footprint_peak_bytes": 6029429064,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "trace": "toolagent",
+  "conversion": {
+   "calls": 200,
+   "prompt_tokens": 127062,
+   "distinct_hash_ids": 3003,
+   "short_hash_rows": 0,
+   "scale": 16,
+   "block_tokens": 32
+  },
+  "unscaled": {
+   "calls": 200,
+   "input_tokens_total": 2031378,
+   "input_tokens_mean": 10156.89,
+   "input_tokens_max": 120633,
+   "output_tokens_mean": 207.315,
+   "distinct_hash_ids": 3003,
+   "hash_block_tokens": 512
+  },
+  "tokenizer": "Qwen/Qwen3-0.6B",
+  "warmup_calls": 4,
+  "on_off": {
+   "cache_on": {
+    "timing_resolved": "arrival",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 32992,
+     "computed_tokens": 94070,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.25965276794006076,
+    "evictions": 3812,
+    "peak_live_blocks": 1010,
+    "steps": 406,
+    "wall_s": 90.64471012499416,
+    "ttft_s": {
+     "p50": 22.423968332994264,
+     "p90": 35.67924645799212,
+     "p99": 53.56599158298923
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "lru",
+     "timing": "arrival",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    },
+    "rows": [
+     {
+      "call_id": "toolagent-0",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 0.4725624169805087,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-1",
+      "prompt_tokens": 458,
+      "cached_tokens": 0,
+      "computed_tokens": 458,
+      "ttft_s": 0.4725624169805087,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-2",
+      "prompt_tokens": 453,
+      "cached_tokens": 0,
+      "computed_tokens": 453,
+      "ttft_s": 0.8233184170094319,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-3",
+      "prompt_tokens": 144,
+      "cached_tokens": 0,
+      "computed_tokens": 144,
+      "ttft_s": 0.8233184170094319,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-4",
+      "prompt_tokens": 564,
+      "cached_tokens": 0,
+      "computed_tokens": 564,
+      "ttft_s": 1.2014562920085154,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-5",
+      "prompt_tokens": 407,
+      "cached_tokens": 0,
+      "computed_tokens": 407,
+      "ttft_s": 1.5781620420166291,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-6",
+      "prompt_tokens": 303,
+      "cached_tokens": 0,
+      "computed_tokens": 303,
+      "ttft_s": 1.7677886669989675,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-7",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 1.9585396249894984,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-8",
+      "prompt_tokens": 1447,
+      "cached_tokens": 0,
+      "computed_tokens": 1447,
+      "ttft_s": 3.296582499984652,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-9",
+      "prompt_tokens": 197,
+      "cached_tokens": 0,
+      "computed_tokens": 197,
+      "ttft_s": 3.296582499984652,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-10",
+      "prompt_tokens": 1681,
+      "cached_tokens": 0,
+      "computed_tokens": 1681,
+      "ttft_s": 4.889547333004884,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-11",
+      "prompt_tokens": 657,
+      "cached_tokens": 0,
+      "computed_tokens": 657,
+      "ttft_s": 5.507004500017501,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-12",
+      "prompt_tokens": 1091,
+      "cached_tokens": 0,
+      "computed_tokens": 1091,
+      "ttft_s": 6.3775702500133775,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-13",
+      "prompt_tokens": 391,
+      "cached_tokens": 0,
+      "computed_tokens": 391,
+      "ttft_s": 6.581745916977525,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-14",
+      "prompt_tokens": 421,
+      "cached_tokens": 0,
+      "computed_tokens": 421,
+      "ttft_s": 6.986532750015613,
+      "queue_s": 8.641701424494386e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-15",
+      "prompt_tokens": 847,
+      "cached_tokens": 32,
+      "computed_tokens": 815,
+      "ttft_s": 4.6157297500176355,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-16",
+      "prompt_tokens": 5449,
+      "cached_tokens": 32,
+      "computed_tokens": 5417,
+      "ttft_s": 10.794298957975116,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-17",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 10.794298957975116,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-18",
+      "prompt_tokens": 396,
+      "cached_tokens": 32,
+      "computed_tokens": 364,
+      "ttft_s": 11.173961666994728,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-19",
+      "prompt_tokens": 126,
+      "cached_tokens": 32,
+      "computed_tokens": 94,
+      "ttft_s": 11.173961666994728,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-20",
+      "prompt_tokens": 199,
+      "cached_tokens": 160,
+      "computed_tokens": 39,
+      "ttft_s": 11.173961666994728,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-21",
+      "prompt_tokens": 196,
+      "cached_tokens": 160,
+      "computed_tokens": 36,
+      "ttft_s": 11.173961666994728,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-22",
+      "prompt_tokens": 198,
+      "cached_tokens": 160,
+      "computed_tokens": 38,
+      "ttft_s": 11.384976166998968,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-23",
+      "prompt_tokens": 427,
+      "cached_tokens": 384,
+      "computed_tokens": 43,
+      "ttft_s": 11.384976166998968,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-24",
+      "prompt_tokens": 198,
+      "cached_tokens": 160,
+      "computed_tokens": 38,
+      "ttft_s": 11.384976166998968,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-25",
+      "prompt_tokens": 589,
+      "cached_tokens": 32,
+      "computed_tokens": 557,
+      "ttft_s": 11.808963167015463,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-26",
+      "prompt_tokens": 467,
+      "cached_tokens": 384,
+      "computed_tokens": 83,
+      "ttft_s": 11.808963167015463,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-27",
+      "prompt_tokens": 58,
+      "cached_tokens": 32,
+      "computed_tokens": 26,
+      "ttft_s": 12.005620083014946,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-28",
+      "prompt_tokens": 803,
+      "cached_tokens": 32,
+      "computed_tokens": 771,
+      "ttft_s": 12.647590667009354,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-29",
+      "prompt_tokens": 1282,
+      "cached_tokens": 32,
+      "computed_tokens": 1250,
+      "ttft_s": 13.547981875017285,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-30",
+      "prompt_tokens": 1039,
+      "cached_tokens": 32,
+      "computed_tokens": 1007,
+      "ttft_s": 14.420787166978698,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-31",
+      "prompt_tokens": 1648,
+      "cached_tokens": 32,
+      "computed_tokens": 1616,
+      "ttft_s": 16.053318042017054,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-32",
+      "prompt_tokens": 379,
+      "cached_tokens": 32,
+      "computed_tokens": 347,
+      "ttft_s": 16.270068874990102,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-33",
+      "prompt_tokens": 373,
+      "cached_tokens": 32,
+      "computed_tokens": 341,
+      "ttft_s": 16.465092625003308,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-34",
+      "prompt_tokens": 709,
+      "cached_tokens": 32,
+      "computed_tokens": 677,
+      "ttft_s": 17.074086666980293,
+      "queue_s": 0.0729432919761166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-35",
+      "prompt_tokens": 949,
+      "cached_tokens": 32,
+      "computed_tokens": 917,
+      "ttft_s": 17.93637354200473,
+      "queue_s": 0.4957585000083782,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-36",
+      "prompt_tokens": 2871,
+      "cached_tokens": 32,
+      "computed_tokens": 2839,
+      "ttft_s": 20.709142707986757,
+      "queue_s": 0.9256434580311179,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-37",
+      "prompt_tokens": 398,
+      "cached_tokens": 384,
+      "computed_tokens": 14,
+      "ttft_s": 17.71014270798676,
+      "queue_s": 0.16198470799624953,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-38",
+      "prompt_tokens": 445,
+      "cached_tokens": 384,
+      "computed_tokens": 61,
+      "ttft_s": 17.71014270798676,
+      "queue_s": 0.5828044170155193,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-39",
+      "prompt_tokens": 388,
+      "cached_tokens": 384,
+      "computed_tokens": 4,
+      "ttft_s": 17.71014270798676,
+      "queue_s": 0.7828791249883365,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-40",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 17.868866082990078,
+      "queue_s": 0.9875888329804878,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-41",
+      "prompt_tokens": 66,
+      "cached_tokens": 32,
+      "computed_tokens": 34,
+      "ttft_s": 17.868866082990078,
+      "queue_s": 1.1909881670251492,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-42",
+      "prompt_tokens": 192,
+      "cached_tokens": 160,
+      "computed_tokens": 32,
+      "ttft_s": 17.868866082990078,
+      "queue_s": 2.4825366669790823,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-43",
+      "prompt_tokens": 262,
+      "cached_tokens": 160,
+      "computed_tokens": 102,
+      "ttft_s": 17.868866082990078,
+      "queue_s": 3.502591457985342,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-44",
+      "prompt_tokens": 421,
+      "cached_tokens": 384,
+      "computed_tokens": 37,
+      "ttft_s": 18.07907425002102,
+      "queue_s": 5.67631079199398,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-45",
+      "prompt_tokens": 357,
+      "cached_tokens": 32,
+      "computed_tokens": 325,
+      "ttft_s": 18.24522816699371,
+      "queue_s": 5.67631079199398,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-46",
+      "prompt_tokens": 198,
+      "cached_tokens": 160,
+      "computed_tokens": 38,
+      "ttft_s": 18.24522816699371,
+      "queue_s": 6.361846917028539,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-47",
+      "prompt_tokens": 198,
+      "cached_tokens": 160,
+      "computed_tokens": 38,
+      "ttft_s": 18.24522816699371,
+      "queue_s": 7.98914475000836,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-48",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 18.24522816699371,
+      "queue_s": 8.386379166982604,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-49",
+      "prompt_tokens": 196,
+      "cached_tokens": 160,
+      "computed_tokens": 36,
+      "ttft_s": 18.43403441698663,
+      "queue_s": 8.386379166982604,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-50",
+      "prompt_tokens": 272,
+      "cached_tokens": 160,
+      "computed_tokens": 112,
+      "ttft_s": 18.43403441698663,
+      "queue_s": 8.590641875005328,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-51",
+      "prompt_tokens": 447,
+      "cached_tokens": 384,
+      "computed_tokens": 63,
+      "ttft_s": 18.43403441698663,
+      "queue_s": 8.590641875005328,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-52",
+      "prompt_tokens": 395,
+      "cached_tokens": 384,
+      "computed_tokens": 11,
+      "ttft_s": 18.43403441698663,
+      "queue_s": 8.590641875005328,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-53",
+      "prompt_tokens": 648,
+      "cached_tokens": 32,
+      "computed_tokens": 616,
+      "ttft_s": 16.059402125014458,
+      "queue_s": 5.809325792011805,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-54",
+      "prompt_tokens": 93,
+      "cached_tokens": 32,
+      "computed_tokens": 61,
+      "ttft_s": 16.059402125014458,
+      "queue_s": 7.08034454198787,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-55",
+      "prompt_tokens": 387,
+      "cached_tokens": 384,
+      "computed_tokens": 3,
+      "ttft_s": 16.059402125014458,
+      "queue_s": 7.750523999973666,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-56",
+      "prompt_tokens": 961,
+      "cached_tokens": 32,
+      "computed_tokens": 929,
+      "ttft_s": 16.906795707996935,
+      "queue_s": 10.053707166982349,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-57",
+      "prompt_tokens": 196,
+      "cached_tokens": 160,
+      "computed_tokens": 36,
+      "ttft_s": 16.906795707996935,
+      "queue_s": 10.271803083014674,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-58",
+      "prompt_tokens": 238,
+      "cached_tokens": 32,
+      "computed_tokens": 206,
+      "ttft_s": 17.11855283298064,
+      "queue_s": 10.863206417008769,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-59",
+      "prompt_tokens": 425,
+      "cached_tokens": 384,
+      "computed_tokens": 41,
+      "ttft_s": 17.11855283298064,
+      "queue_s": 12.614980167010799,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-60",
+      "prompt_tokens": 549,
+      "cached_tokens": 32,
+      "computed_tokens": 517,
+      "ttft_s": 17.526600375014823,
+      "queue_s": 12.861925666977186,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-61",
+      "prompt_tokens": 1635,
+      "cached_tokens": 32,
+      "computed_tokens": 1603,
+      "ttft_s": 18.863093041989487,
+      "queue_s": 13.11348308302695,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-62",
+      "prompt_tokens": 469,
+      "cached_tokens": 384,
+      "computed_tokens": 85,
+      "ttft_s": 19.072279000014532,
+      "queue_s": 13.11348308302695,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-63",
+      "prompt_tokens": 417,
+      "cached_tokens": 384,
+      "computed_tokens": 33,
+      "ttft_s": 19.072279000014532,
+      "queue_s": 14.709476666990668,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-64",
+      "prompt_tokens": 258,
+      "cached_tokens": 160,
+      "computed_tokens": 98,
+      "ttft_s": 19.072279000014532,
+      "queue_s": 14.709476666990668,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-65",
+      "prompt_tokens": 1040,
+      "cached_tokens": 32,
+      "computed_tokens": 1008,
+      "ttft_s": 19.925291749997996,
+      "queue_s": 15.0787457919796,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-66",
+      "prompt_tokens": 413,
+      "cached_tokens": 384,
+      "computed_tokens": 29,
+      "ttft_s": 19.925291749997996,
+      "queue_s": 15.0787457919796,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-67",
+      "prompt_tokens": 411,
+      "cached_tokens": 384,
+      "computed_tokens": 27,
+      "ttft_s": 19.925291749997996,
+      "queue_s": 15.0787457919796,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-68",
+      "prompt_tokens": 435,
+      "cached_tokens": 384,
+      "computed_tokens": 51,
+      "ttft_s": 19.925291749997996,
+      "queue_s": 15.0787457919796,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-69",
+      "prompt_tokens": 70,
+      "cached_tokens": 32,
+      "computed_tokens": 38,
+      "ttft_s": 20.137491624976974,
+      "queue_s": 15.0787457919796,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-70",
+      "prompt_tokens": 227,
+      "cached_tokens": 32,
+      "computed_tokens": 195,
+      "ttft_s": 17.137491624976974,
+      "queue_s": 12.2452156249783,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-71",
+      "prompt_tokens": 408,
+      "cached_tokens": 384,
+      "computed_tokens": 24,
+      "ttft_s": 17.317825499980245,
+      "queue_s": 12.2452156249783,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-72",
+      "prompt_tokens": 128,
+      "cached_tokens": 32,
+      "computed_tokens": 96,
+      "ttft_s": 17.317825499980245,
+      "queue_s": 12.4335359170218,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-73",
+      "prompt_tokens": 119,
+      "cached_tokens": 32,
+      "computed_tokens": 87,
+      "ttft_s": 17.317825499980245,
+      "queue_s": 12.4335359170218,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-74",
+      "prompt_tokens": 387,
+      "cached_tokens": 384,
+      "computed_tokens": 3,
+      "ttft_s": 17.317825499980245,
+      "queue_s": 12.4335359170218,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-75",
+      "prompt_tokens": 878,
+      "cached_tokens": 32,
+      "computed_tokens": 846,
+      "ttft_s": 18.163917333004065,
+      "queue_s": 12.4335359170218,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-76",
+      "prompt_tokens": 414,
+      "cached_tokens": 384,
+      "computed_tokens": 30,
+      "ttft_s": 18.163917333004065,
+      "queue_s": 12.632349291990977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-77",
+      "prompt_tokens": 756,
+      "cached_tokens": 32,
+      "computed_tokens": 724,
+      "ttft_s": 18.79269299999578,
+      "queue_s": 12.632349291990977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-78",
+      "prompt_tokens": 464,
+      "cached_tokens": 384,
+      "computed_tokens": 80,
+      "ttft_s": 18.79269299999578,
+      "queue_s": 12.841166624973994,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-79",
+      "prompt_tokens": 212,
+      "cached_tokens": 160,
+      "computed_tokens": 52,
+      "ttft_s": 18.79269299999578,
+      "queue_s": 13.059686416992918,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-80",
+      "prompt_tokens": 67,
+      "cached_tokens": 32,
+      "computed_tokens": 35,
+      "ttft_s": 18.79269299999578,
+      "queue_s": 13.260022791975643,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-81",
+      "prompt_tokens": 601,
+      "cached_tokens": 32,
+      "computed_tokens": 569,
+      "ttft_s": 19.395762542029843,
+      "queue_s": 13.692385042028036,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-82",
+      "prompt_tokens": 1249,
+      "cached_tokens": 32,
+      "computed_tokens": 1217,
+      "ttft_s": 20.266784416977316,
+      "queue_s": 14.118993041978683,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-83",
+      "prompt_tokens": 408,
+      "cached_tokens": 32,
+      "computed_tokens": 376,
+      "ttft_s": 17.674438957998063,
+      "queue_s": 11.118993041978683,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-84",
+      "prompt_tokens": 57,
+      "cached_tokens": 32,
+      "computed_tokens": 25,
+      "ttft_s": 17.674438957998063,
+      "queue_s": 11.527083249995485,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-85",
+      "prompt_tokens": 337,
+      "cached_tokens": 32,
+      "computed_tokens": 305,
+      "ttft_s": 17.880249792011455,
+      "queue_s": 11.946385000017472,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-86",
+      "prompt_tokens": 439,
+      "cached_tokens": 384,
+      "computed_tokens": 55,
+      "ttft_s": 17.880249792011455,
+      "queue_s": 13.072735375026241,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-87",
+      "prompt_tokens": 432,
+      "cached_tokens": 384,
+      "computed_tokens": 48,
+      "ttft_s": 18.09051804197952,
+      "queue_s": 13.072735375026241,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-88",
+      "prompt_tokens": 391,
+      "cached_tokens": 384,
+      "computed_tokens": 7,
+      "ttft_s": 18.09051804197952,
+      "queue_s": 13.274366958008613,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-89",
+      "prompt_tokens": 1477,
+      "cached_tokens": 32,
+      "computed_tokens": 1445,
+      "ttft_s": 19.176174457999878,
+      "queue_s": 14.138034417002928,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-90",
+      "prompt_tokens": 2399,
+      "cached_tokens": 32,
+      "computed_tokens": 2367,
+      "ttft_s": 21.451234416977968,
+      "queue_s": 14.138034417002928,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-91",
+      "prompt_tokens": 472,
+      "cached_tokens": 32,
+      "computed_tokens": 440,
+      "ttft_s": 21.653639832977206,
+      "queue_s": 14.138034417002928,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-92",
+      "prompt_tokens": 196,
+      "cached_tokens": 160,
+      "computed_tokens": 36,
+      "ttft_s": 21.653639832977206,
+      "queue_s": 14.318455083004665,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-93",
+      "prompt_tokens": 561,
+      "cached_tokens": 32,
+      "computed_tokens": 529,
+      "ttft_s": 22.049408750026487,
+      "queue_s": 14.318455083004665,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-94",
+      "prompt_tokens": 1516,
+      "cached_tokens": 32,
+      "computed_tokens": 1484,
+      "ttft_s": 23.35200283298036,
+      "queue_s": 14.729961499979254,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-95",
+      "prompt_tokens": 986,
+      "cached_tokens": 32,
+      "computed_tokens": 954,
+      "ttft_s": 24.19605558301555,
+      "queue_s": 15.164593875000719,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-96",
+      "prompt_tokens": 1732,
+      "cached_tokens": 32,
+      "computed_tokens": 1700,
+      "ttft_s": 25.749368750024587,
+      "queue_s": 15.373672750021797,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-97",
+      "prompt_tokens": 209,
+      "cached_tokens": 160,
+      "computed_tokens": 49,
+      "ttft_s": 25.749368750024587,
+      "queue_s": 15.589113582973368,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-98",
+      "prompt_tokens": 691,
+      "cached_tokens": 32,
+      "computed_tokens": 659,
+      "ttft_s": 26.16900087503018,
+      "queue_s": 15.79342474997975,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-99",
+      "prompt_tokens": 210,
+      "cached_tokens": 160,
+      "computed_tokens": 50,
+      "ttft_s": 26.37212658300996,
+      "queue_s": 15.989420917001553,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-100",
+      "prompt_tokens": 147,
+      "cached_tokens": 32,
+      "computed_tokens": 115,
+      "ttft_s": 26.37212658300996,
+      "queue_s": 15.989420917001553,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-101",
+      "prompt_tokens": 59,
+      "cached_tokens": 32,
+      "computed_tokens": 27,
+      "ttft_s": 26.37212658300996,
+      "queue_s": 16.396000000007916,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-102",
+      "prompt_tokens": 881,
+      "cached_tokens": 32,
+      "computed_tokens": 849,
+      "ttft_s": 27.0142482080264,
+      "queue_s": 17.03050195798278,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-103",
+      "prompt_tokens": 496,
+      "cached_tokens": 32,
+      "computed_tokens": 464,
+      "ttft_s": 24.432595041987952,
+      "queue_s": 14.674990167026408,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-104",
+      "prompt_tokens": 868,
+      "cached_tokens": 32,
+      "computed_tokens": 836,
+      "ttft_s": 25.216286542010494,
+      "queue_s": 14.880763166991528,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-105",
+      "prompt_tokens": 413,
+      "cached_tokens": 384,
+      "computed_tokens": 29,
+      "ttft_s": 25.216286542010494,
+      "queue_s": 15.091422124998644,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-106",
+      "prompt_tokens": 406,
+      "cached_tokens": 384,
+      "computed_tokens": 22,
+      "ttft_s": 25.216286542010494,
+      "queue_s": 15.091422124998644,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-107",
+      "prompt_tokens": 57,
+      "cached_tokens": 32,
+      "computed_tokens": 25,
+      "ttft_s": 25.216286542010494,
+      "queue_s": 15.091422124998644,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-108",
+      "prompt_tokens": 1231,
+      "cached_tokens": 32,
+      "computed_tokens": 1199,
+      "ttft_s": 26.351294666994363,
+      "queue_s": 15.091422124998644,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-109",
+      "prompt_tokens": 390,
+      "cached_tokens": 384,
+      "computed_tokens": 6,
+      "ttft_s": 26.351294666994363,
+      "queue_s": 15.50473124999553,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-110",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 26.351294666994363,
+      "queue_s": 15.725706750003155,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-111",
+      "prompt_tokens": 457,
+      "cached_tokens": 384,
+      "computed_tokens": 73,
+      "ttft_s": 26.351294666994363,
+      "queue_s": 15.950771374977194,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-112",
+      "prompt_tokens": 446,
+      "cached_tokens": 384,
+      "computed_tokens": 62,
+      "ttft_s": 26.569913666986395,
+      "queue_s": 15.950771374977194,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-113",
+      "prompt_tokens": 397,
+      "cached_tokens": 384,
+      "computed_tokens": 13,
+      "ttft_s": 26.569913666986395,
+      "queue_s": 16.773369707982056,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-114",
+      "prompt_tokens": 199,
+      "cached_tokens": 32,
+      "computed_tokens": 167,
+      "ttft_s": 23.569913666986395,
+      "queue_s": 13.991914374986663,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-115",
+      "prompt_tokens": 199,
+      "cached_tokens": 160,
+      "computed_tokens": 39,
+      "ttft_s": 23.764072542020585,
+      "queue_s": 15.241804542019963,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-116",
+      "prompt_tokens": 198,
+      "cached_tokens": 160,
+      "computed_tokens": 38,
+      "ttft_s": 23.764072542020585,
+      "queue_s": 15.451615792000666,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-117",
+      "prompt_tokens": 166,
+      "cached_tokens": 32,
+      "computed_tokens": 134,
+      "ttft_s": 23.764072542020585,
+      "queue_s": 15.654042957990896,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-118",
+      "prompt_tokens": 420,
+      "cached_tokens": 384,
+      "computed_tokens": 36,
+      "ttft_s": 23.764072542020585,
+      "queue_s": 16.049797707994003,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-119",
+      "prompt_tokens": 196,
+      "cached_tokens": 160,
+      "computed_tokens": 36,
+      "ttft_s": 23.97625170799438,
+      "queue_s": 16.049797707994003,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-120",
+      "prompt_tokens": 198,
+      "cached_tokens": 160,
+      "computed_tokens": 38,
+      "ttft_s": 23.97625170799438,
+      "queue_s": 16.65545999997994,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-121",
+      "prompt_tokens": 371,
+      "cached_tokens": 32,
+      "computed_tokens": 339,
+      "ttft_s": 24.1825209169765,
+      "queue_s": 17.97734558302909,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-122",
+      "prompt_tokens": 527,
+      "cached_tokens": 32,
+      "computed_tokens": 495,
+      "ttft_s": 24.598474833008368,
+      "queue_s": 18.196470291994046,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-123",
+      "prompt_tokens": 522,
+      "cached_tokens": 32,
+      "computed_tokens": 490,
+      "ttft_s": 25.016783541999757,
+      "queue_s": 18.8169199579861,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-124",
+      "prompt_tokens": 390,
+      "cached_tokens": 384,
+      "computed_tokens": 6,
+      "ttft_s": 25.016783541999757,
+      "queue_s": 19.952407042030245,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-125",
+      "prompt_tokens": 449,
+      "cached_tokens": 384,
+      "computed_tokens": 65,
+      "ttft_s": 25.016783541999757,
+      "queue_s": 20.578041542030405,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-126",
+      "prompt_tokens": 429,
+      "cached_tokens": 384,
+      "computed_tokens": 45,
+      "ttft_s": 22.016783541999757,
+      "queue_s": 18.014693833014462,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-127",
+      "prompt_tokens": 202,
+      "cached_tokens": 160,
+      "computed_tokens": 42,
+      "ttft_s": 22.21361924998928,
+      "queue_s": 18.43307874997845,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-128",
+      "prompt_tokens": 398,
+      "cached_tokens": 384,
+      "computed_tokens": 14,
+      "ttft_s": 22.21361924998928,
+      "queue_s": 19.216678042022977,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-129",
+      "prompt_tokens": 462,
+      "cached_tokens": 384,
+      "computed_tokens": 78,
+      "ttft_s": 22.21361924998928,
+      "queue_s": 19.42243179201614,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-130",
+      "prompt_tokens": 253,
+      "cached_tokens": 160,
+      "computed_tokens": 93,
+      "ttft_s": 22.21361924998928,
+      "queue_s": 19.867342457990162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-131",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 22.423968332994264,
+      "queue_s": 20.101682082982734,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-132",
+      "prompt_tokens": 196,
+      "cached_tokens": 160,
+      "computed_tokens": 36,
+      "ttft_s": 22.423968332994264,
+      "queue_s": 20.35174499999266,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-133",
+      "prompt_tokens": 760,
+      "cached_tokens": 32,
+      "computed_tokens": 728,
+      "ttft_s": 22.849790167005267,
+      "queue_s": 20.35174499999266,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-134",
+      "prompt_tokens": 187,
+      "cached_tokens": 160,
+      "computed_tokens": 27,
+      "ttft_s": 23.043350625026505,
+      "queue_s": 20.35174499999266,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-135",
+      "prompt_tokens": 1764,
+      "cached_tokens": 32,
+      "computed_tokens": 1732,
+      "ttft_s": 24.391178041987587,
+      "queue_s": 20.570375124982093,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-136",
+      "prompt_tokens": 505,
+      "cached_tokens": 384,
+      "computed_tokens": 121,
+      "ttft_s": 24.60036683297949,
+      "queue_s": 20.570375124982093,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-137",
+      "prompt_tokens": 417,
+      "cached_tokens": 384,
+      "computed_tokens": 33,
+      "ttft_s": 24.60036683297949,
+      "queue_s": 20.764705375011545,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-138",
+      "prompt_tokens": 265,
+      "cached_tokens": 160,
+      "computed_tokens": 105,
+      "ttft_s": 24.60036683297949,
+      "queue_s": 20.764705375011545,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-139",
+      "prompt_tokens": 134,
+      "cached_tokens": 32,
+      "computed_tokens": 102,
+      "ttft_s": 24.80469970800914,
+      "queue_s": 20.97662945801858,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-140",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 24.80469970800914,
+      "queue_s": 20.97662945801858,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-141",
+      "prompt_tokens": 2277,
+      "cached_tokens": 32,
+      "computed_tokens": 2245,
+      "ttft_s": 26.888694083027076,
+      "queue_s": 21.182986250030808,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-142",
+      "prompt_tokens": 89,
+      "cached_tokens": 32,
+      "computed_tokens": 57,
+      "ttft_s": 23.888694083027076,
+      "queue_s": 18.182986250030808,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-143",
+      "prompt_tokens": 1131,
+      "cached_tokens": 32,
+      "computed_tokens": 1099,
+      "ttft_s": 24.73512283299351,
+      "queue_s": 19.01766695798142,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-144",
+      "prompt_tokens": 2196,
+      "cached_tokens": 32,
+      "computed_tokens": 2164,
+      "ttft_s": 26.801031499984674,
+      "queue_s": 19.01766695798142,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-145",
+      "prompt_tokens": 60,
+      "cached_tokens": 32,
+      "computed_tokens": 28,
+      "ttft_s": 26.801031499984674,
+      "queue_s": 19.01766695798142,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-146",
+      "prompt_tokens": 991,
+      "cached_tokens": 32,
+      "computed_tokens": 959,
+      "ttft_s": 27.4403460000176,
+      "queue_s": 19.01766695798142,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-147",
+      "prompt_tokens": 578,
+      "cached_tokens": 32,
+      "computed_tokens": 546,
+      "ttft_s": 28.04027087497525,
+      "queue_s": 19.01766695798142,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-148",
+      "prompt_tokens": 808,
+      "cached_tokens": 32,
+      "computed_tokens": 776,
+      "ttft_s": 28.66733879200183,
+      "queue_s": 19.213996250007767,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-149",
+      "prompt_tokens": 1113,
+      "cached_tokens": 32,
+      "computed_tokens": 1081,
+      "ttft_s": 29.545866166998167,
+      "queue_s": 19.424538624996785,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-150",
+      "prompt_tokens": 503,
+      "cached_tokens": 32,
+      "computed_tokens": 471,
+      "ttft_s": 29.96228187502129,
+      "queue_s": 19.424538624996785,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-151",
+      "prompt_tokens": 532,
+      "cached_tokens": 384,
+      "computed_tokens": 148,
+      "ttft_s": 29.96228187502129,
+      "queue_s": 19.424538624996785,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-152",
+      "prompt_tokens": 673,
+      "cached_tokens": 32,
+      "computed_tokens": 641,
+      "ttft_s": 30.575739708030596,
+      "queue_s": 19.635724957974162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-153",
+      "prompt_tokens": 456,
+      "cached_tokens": 384,
+      "computed_tokens": 72,
+      "ttft_s": 30.575739708030596,
+      "queue_s": 19.635724957974162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-154",
+      "prompt_tokens": 284,
+      "cached_tokens": 32,
+      "computed_tokens": 252,
+      "ttft_s": 30.784751833009068,
+      "queue_s": 19.635724957974162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-155",
+      "prompt_tokens": 435,
+      "cached_tokens": 384,
+      "computed_tokens": 51,
+      "ttft_s": 30.784751833009068,
+      "queue_s": 19.635724957974162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-156",
+      "prompt_tokens": 587,
+      "cached_tokens": 384,
+      "computed_tokens": 203,
+      "ttft_s": 31.00913441699231,
+      "queue_s": 19.850213917030487,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-157",
+      "prompt_tokens": 275,
+      "cached_tokens": 160,
+      "computed_tokens": 115,
+      "ttft_s": 31.00913441699231,
+      "queue_s": 20.043788541981485,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-158",
+      "prompt_tokens": 405,
+      "cached_tokens": 384,
+      "computed_tokens": 21,
+      "ttft_s": 28.00913441699231,
+      "queue_s": 17.24220191698987,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-159",
+      "prompt_tokens": 391,
+      "cached_tokens": 384,
+      "computed_tokens": 7,
+      "ttft_s": 28.00913441699231,
+      "queue_s": 17.24220191698987,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-160",
+      "prompt_tokens": 454,
+      "cached_tokens": 384,
+      "computed_tokens": 70,
+      "ttft_s": 28.218578542000614,
+      "queue_s": 18.600838750018738,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-161",
+      "prompt_tokens": 2671,
+      "cached_tokens": 32,
+      "computed_tokens": 2639,
+      "ttft_s": 30.694503291975707,
+      "queue_s": 18.805324791988824,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-162",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 30.694503291975707,
+      "queue_s": 18.805324791988824,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-163",
+      "prompt_tokens": 415,
+      "cached_tokens": 384,
+      "computed_tokens": 31,
+      "ttft_s": 30.694503291975707,
+      "queue_s": 18.805324791988824,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-164",
+      "prompt_tokens": 415,
+      "cached_tokens": 384,
+      "computed_tokens": 31,
+      "ttft_s": 30.694503291975707,
+      "queue_s": 19.007184999994934,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-165",
+      "prompt_tokens": 433,
+      "cached_tokens": 384,
+      "computed_tokens": 49,
+      "ttft_s": 30.91485683299834,
+      "queue_s": 19.440922166977543,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-166",
+      "prompt_tokens": 387,
+      "cached_tokens": 384,
+      "computed_tokens": 3,
+      "ttft_s": 30.91485683299834,
+      "queue_s": 19.911401416989975,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-167",
+      "prompt_tokens": 412,
+      "cached_tokens": 384,
+      "computed_tokens": 28,
+      "ttft_s": 30.91485683299834,
+      "queue_s": 20.413238874985836,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-168",
+      "prompt_tokens": 851,
+      "cached_tokens": 32,
+      "computed_tokens": 819,
+      "ttft_s": 31.580129917012528,
+      "queue_s": 21.297516666993033,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-169",
+      "prompt_tokens": 3119,
+      "cached_tokens": 32,
+      "computed_tokens": 3087,
+      "ttft_s": 34.75298795802519,
+      "queue_s": 21.515700416988693,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-170",
+      "prompt_tokens": 1067,
+      "cached_tokens": 32,
+      "computed_tokens": 1035,
+      "ttft_s": 35.647351625026204,
+      "queue_s": 22.35479579202365,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-171",
+      "prompt_tokens": 416,
+      "cached_tokens": 384,
+      "computed_tokens": 32,
+      "ttft_s": 35.647351625026204,
+      "queue_s": 23.5899179999833,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-172",
+      "prompt_tokens": 203,
+      "cached_tokens": 160,
+      "computed_tokens": 43,
+      "ttft_s": 35.647351625026204,
+      "queue_s": 24.2243445829954,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-173",
+      "prompt_tokens": 1319,
+      "cached_tokens": 32,
+      "computed_tokens": 1287,
+      "ttft_s": 33.803576625010464,
+      "queue_s": 21.2243445829954,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-174",
+      "prompt_tokens": 387,
+      "cached_tokens": 384,
+      "computed_tokens": 3,
+      "ttft_s": 33.803576625010464,
+      "queue_s": 21.840707166993525,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-175",
+      "prompt_tokens": 198,
+      "cached_tokens": 160,
+      "computed_tokens": 38,
+      "ttft_s": 34.02637937502004,
+      "queue_s": 23.54648629197618,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-176",
+      "prompt_tokens": 426,
+      "cached_tokens": 384,
+      "computed_tokens": 42,
+      "ttft_s": 34.02637937502004,
+      "queue_s": 23.96297220798442,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-177",
+      "prompt_tokens": 1830,
+      "cached_tokens": 32,
+      "computed_tokens": 1798,
+      "ttft_s": 35.67924645799212,
+      "queue_s": 23.96297220798442,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-178",
+      "prompt_tokens": 386,
+      "cached_tokens": 384,
+      "computed_tokens": 2,
+      "ttft_s": 35.67924645799212,
+      "queue_s": 23.96297220798442,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-179",
+      "prompt_tokens": 252,
+      "cached_tokens": 160,
+      "computed_tokens": 92,
+      "ttft_s": 35.67924645799212,
+      "queue_s": 24.57614174997434,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-180",
+      "prompt_tokens": 440,
+      "cached_tokens": 384,
+      "computed_tokens": 56,
+      "ttft_s": 35.67924645799212,
+      "queue_s": 25.00972387503134,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-181",
+      "prompt_tokens": 5143,
+      "cached_tokens": 32,
+      "computed_tokens": 5111,
+      "ttft_s": 41.61259708297439,
+      "queue_s": 25.00972387503134,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-182",
+      "prompt_tokens": 1628,
+      "cached_tokens": 32,
+      "computed_tokens": 1596,
+      "ttft_s": 43.22561329201562,
+      "queue_s": 25.2190556669957,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-183",
+      "prompt_tokens": 391,
+      "cached_tokens": 384,
+      "computed_tokens": 7,
+      "ttft_s": 43.22561329201562,
+      "queue_s": 25.2190556669957,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-184",
+      "prompt_tokens": 387,
+      "cached_tokens": 384,
+      "computed_tokens": 3,
+      "ttft_s": 43.22561329201562,
+      "queue_s": 25.42609841702506,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-185",
+      "prompt_tokens": 7540,
+      "cached_tokens": 32,
+      "computed_tokens": 7508,
+      "ttft_s": 53.56599158298923,
+      "queue_s": 28.13392195798224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-186",
+      "prompt_tokens": 409,
+      "cached_tokens": 384,
+      "computed_tokens": 25,
+      "ttft_s": 53.56599158298923,
+      "queue_s": 28.13392195798224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-187",
+      "prompt_tokens": 83,
+      "cached_tokens": 32,
+      "computed_tokens": 51,
+      "ttft_s": 53.56599158298923,
+      "queue_s": 28.13392195798224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-188",
+      "prompt_tokens": 58,
+      "cached_tokens": 32,
+      "computed_tokens": 26,
+      "ttft_s": 53.56599158298923,
+      "queue_s": 28.13392195798224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-189",
+      "prompt_tokens": 181,
+      "cached_tokens": 32,
+      "computed_tokens": 149,
+      "ttft_s": 50.78560574998846,
+      "queue_s": 25.13392195798224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-190",
+      "prompt_tokens": 441,
+      "cached_tokens": 384,
+      "computed_tokens": 57,
+      "ttft_s": 50.78560574998846,
+      "queue_s": 25.13392195798224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-191",
+      "prompt_tokens": 539,
+      "cached_tokens": 32,
+      "computed_tokens": 507,
+      "ttft_s": 51.23578170797555,
+      "queue_s": 25.13392195798224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-192",
+      "prompt_tokens": 199,
+      "cached_tokens": 160,
+      "computed_tokens": 39,
+      "ttft_s": 51.23578170797555,
+      "queue_s": 25.356376708019525,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-193",
+      "prompt_tokens": 109,
+      "cached_tokens": 32,
+      "computed_tokens": 77,
+      "ttft_s": 51.464331957977265,
+      "queue_s": 25.356376708019525,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-194",
+      "prompt_tokens": 152,
+      "cached_tokens": 32,
+      "computed_tokens": 120,
+      "ttft_s": 51.464331957977265,
+      "queue_s": 26.0160400000168,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-195",
+      "prompt_tokens": 446,
+      "cached_tokens": 384,
+      "computed_tokens": 62,
+      "ttft_s": 51.464331957977265,
+      "queue_s": 27.010511917003896,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-196",
+      "prompt_tokens": 721,
+      "cached_tokens": 32,
+      "computed_tokens": 689,
+      "ttft_s": 52.15371458302252,
+      "queue_s": 27.283840082993265,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-197",
+      "prompt_tokens": 68,
+      "cached_tokens": 32,
+      "computed_tokens": 36,
+      "ttft_s": 52.15371458302252,
+      "queue_s": 28.157384374993853,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-198",
+      "prompt_tokens": 150,
+      "cached_tokens": 32,
+      "computed_tokens": 118,
+      "ttft_s": 52.304395082988776,
+      "queue_s": 29.647735374979675,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-199",
+      "prompt_tokens": 456,
+      "cached_tokens": 384,
+      "computed_tokens": 72,
+      "ttft_s": 52.304395082988776,
+      "queue_s": 29.854998582974076,
+      "preemptions": 0,
+      "finish_reason": "length"
+     }
+    ]
+   },
+   "cache_off": {
+    "timing_resolved": "arrival",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 0,
+     "computed_tokens": 127062,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.0,
+    "evictions": 0,
+    "peak_live_blocks": 939,
+    "steps": 530,
+    "wall_s": 116.15007533296011,
+    "ttft_s": {
+     "p50": 35.562313395465026,
+     "p90": 58.87206106216181,
+     "p99": 78.1401377079892
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "none",
+     "timing": "arrival",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    },
+    "rows": [
+     {
+      "call_id": "toolagent-0",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 0.4948262079851702,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-1",
+      "prompt_tokens": 458,
+      "cached_tokens": 0,
+      "computed_tokens": 458,
+      "ttft_s": 0.4948262079851702,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-2",
+      "prompt_tokens": 453,
+      "cached_tokens": 0,
+      "computed_tokens": 453,
+      "ttft_s": 0.8651053329813294,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-3",
+      "prompt_tokens": 144,
+      "cached_tokens": 0,
+      "computed_tokens": 144,
+      "ttft_s": 0.8651053329813294,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-4",
+      "prompt_tokens": 564,
+      "cached_tokens": 0,
+      "computed_tokens": 564,
+      "ttft_s": 1.253368915989995,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-5",
+      "prompt_tokens": 407,
+      "cached_tokens": 0,
+      "computed_tokens": 407,
+      "ttft_s": 1.635270832979586,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-6",
+      "prompt_tokens": 303,
+      "cached_tokens": 0,
+      "computed_tokens": 303,
+      "ttft_s": 1.826873165962752,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-7",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 2.0167084579588845,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-8",
+      "prompt_tokens": 1447,
+      "cached_tokens": 0,
+      "computed_tokens": 1447,
+      "ttft_s": 3.3308474159566686,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-9",
+      "prompt_tokens": 197,
+      "cached_tokens": 0,
+      "computed_tokens": 197,
+      "ttft_s": 3.3308474159566686,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-10",
+      "prompt_tokens": 1681,
+      "cached_tokens": 0,
+      "computed_tokens": 1681,
+      "ttft_s": 4.891253374982625,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-11",
+      "prompt_tokens": 657,
+      "cached_tokens": 0,
+      "computed_tokens": 657,
+      "ttft_s": 5.497134999954142,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-12",
+      "prompt_tokens": 1091,
+      "cached_tokens": 0,
+      "computed_tokens": 1091,
+      "ttft_s": 6.357963791000657,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-13",
+      "prompt_tokens": 391,
+      "cached_tokens": 0,
+      "computed_tokens": 391,
+      "ttft_s": 6.5606035409728065,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-14",
+      "prompt_tokens": 421,
+      "cached_tokens": 0,
+      "computed_tokens": 421,
+      "ttft_s": 6.961823666002601,
+      "queue_s": 7.404095958918333e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-15",
+      "prompt_tokens": 847,
+      "cached_tokens": 0,
+      "computed_tokens": 847,
+      "ttft_s": 4.588232290989254,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-16",
+      "prompt_tokens": 5449,
+      "cached_tokens": 0,
+      "computed_tokens": 5449,
+      "ttft_s": 10.997900207992643,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-17",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 11.193331874965224,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-18",
+      "prompt_tokens": 396,
+      "cached_tokens": 0,
+      "computed_tokens": 396,
+      "ttft_s": 11.592782791005448,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-19",
+      "prompt_tokens": 126,
+      "cached_tokens": 0,
+      "computed_tokens": 126,
+      "ttft_s": 11.592782791005448,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-20",
+      "prompt_tokens": 199,
+      "cached_tokens": 0,
+      "computed_tokens": 199,
+      "ttft_s": 11.79256729100598,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-21",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 11.993970999959856,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-22",
+      "prompt_tokens": 198,
+      "cached_tokens": 0,
+      "computed_tokens": 198,
+      "ttft_s": 11.993970999959856,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-23",
+      "prompt_tokens": 427,
+      "cached_tokens": 0,
+      "computed_tokens": 427,
+      "ttft_s": 12.407426082994789,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-24",
+      "prompt_tokens": 198,
+      "cached_tokens": 0,
+      "computed_tokens": 198,
+      "ttft_s": 12.608298332954291,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-25",
+      "prompt_tokens": 589,
+      "cached_tokens": 0,
+      "computed_tokens": 589,
+      "ttft_s": 13.028326749976259,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-26",
+      "prompt_tokens": 467,
+      "cached_tokens": 0,
+      "computed_tokens": 467,
+      "ttft_s": 13.45089574996382,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-27",
+      "prompt_tokens": 58,
+      "cached_tokens": 0,
+      "computed_tokens": 58,
+      "ttft_s": 13.45089574996382,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-28",
+      "prompt_tokens": 803,
+      "cached_tokens": 0,
+      "computed_tokens": 803,
+      "ttft_s": 14.091551749967039,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-29",
+      "prompt_tokens": 1282,
+      "cached_tokens": 0,
+      "computed_tokens": 1282,
+      "ttft_s": 15.217050915991422,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-30",
+      "prompt_tokens": 1039,
+      "cached_tokens": 0,
+      "computed_tokens": 1039,
+      "ttft_s": 16.101408957969397,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-31",
+      "prompt_tokens": 1648,
+      "cached_tokens": 0,
+      "computed_tokens": 1648,
+      "ttft_s": 17.635802374978084,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-32",
+      "prompt_tokens": 379,
+      "cached_tokens": 0,
+      "computed_tokens": 379,
+      "ttft_s": 17.83541195798898,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-33",
+      "prompt_tokens": 373,
+      "cached_tokens": 0,
+      "computed_tokens": 373,
+      "ttft_s": 18.231807290983852,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-34",
+      "prompt_tokens": 709,
+      "cached_tokens": 0,
+      "computed_tokens": 709,
+      "ttft_s": 18.84657829097705,
+      "queue_s": 0.11231112497625872,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-35",
+      "prompt_tokens": 949,
+      "cached_tokens": 0,
+      "computed_tokens": 949,
+      "ttft_s": 19.487229249964003,
+      "queue_s": 0.5261702080024406,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-36",
+      "prompt_tokens": 2871,
+      "cached_tokens": 0,
+      "computed_tokens": 2871,
+      "ttft_s": 22.40536729095038,
+      "queue_s": 0.946026207995601,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-37",
+      "prompt_tokens": 398,
+      "cached_tokens": 0,
+      "computed_tokens": 398,
+      "ttft_s": 19.611240374982824,
+      "queue_s": 0.1439106249706823,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-38",
+      "prompt_tokens": 445,
+      "cached_tokens": 0,
+      "computed_tokens": 445,
+      "ttft_s": 20.01462329098629,
+      "queue_s": 0.5616619159807454,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-39",
+      "prompt_tokens": 388,
+      "cached_tokens": 0,
+      "computed_tokens": 388,
+      "ttft_s": 20.21234729095502,
+      "queue_s": 0.7603846659874547,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-40",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 20.61796204094915,
+      "queue_s": 0.9628694999953735,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-41",
+      "prompt_tokens": 66,
+      "cached_tokens": 0,
+      "computed_tokens": 66,
+      "ttft_s": 20.61796204094915,
+      "queue_s": 1.163799290963449,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-42",
+      "prompt_tokens": 192,
+      "cached_tokens": 0,
+      "computed_tokens": 192,
+      "ttft_s": 20.814886207994075,
+      "queue_s": 2.444561499996577,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-43",
+      "prompt_tokens": 262,
+      "cached_tokens": 0,
+      "computed_tokens": 262,
+      "ttft_s": 21.013583374977113,
+      "queue_s": 3.4538400409617465,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-44",
+      "prompt_tokens": 421,
+      "cached_tokens": 0,
+      "computed_tokens": 421,
+      "ttft_s": 21.40590433300147,
+      "queue_s": 5.581855457985308,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-45",
+      "prompt_tokens": 357,
+      "cached_tokens": 0,
+      "computed_tokens": 357,
+      "ttft_s": 21.604439999977128,
+      "queue_s": 5.581855457985308,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-46",
+      "prompt_tokens": 198,
+      "cached_tokens": 0,
+      "computed_tokens": 198,
+      "ttft_s": 21.803756207995118,
+      "queue_s": 6.284435332996305,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-47",
+      "prompt_tokens": 198,
+      "cached_tokens": 0,
+      "computed_tokens": 198,
+      "ttft_s": 21.803756207995118,
+      "queue_s": 8.392597707988696,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-48",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 22.19617633295618,
+      "queue_s": 8.995314332958312,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-49",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 22.39381279098941,
+      "queue_s": 9.196946457970423,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-50",
+      "prompt_tokens": 272,
+      "cached_tokens": 0,
+      "computed_tokens": 272,
+      "ttft_s": 22.592018374951092,
+      "queue_s": 9.196946457970423,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-51",
+      "prompt_tokens": 447,
+      "cached_tokens": 0,
+      "computed_tokens": 447,
+      "ttft_s": 22.970272124988494,
+      "queue_s": 9.609466707984918,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-52",
+      "prompt_tokens": 395,
+      "cached_tokens": 0,
+      "computed_tokens": 395,
+      "ttft_s": 23.161517457989046,
+      "queue_s": 9.813770290998743,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-53",
+      "prompt_tokens": 648,
+      "cached_tokens": 0,
+      "computed_tokens": 648,
+      "ttft_s": 20.738387332996354,
+      "queue_s": 7.028658374969382,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-54",
+      "prompt_tokens": 93,
+      "cached_tokens": 0,
+      "computed_tokens": 93,
+      "ttft_s": 20.738387332996354,
+      "queue_s": 7.451145415951032,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-55",
+      "prompt_tokens": 387,
+      "cached_tokens": 0,
+      "computed_tokens": 387,
+      "ttft_s": 20.926674540969543,
+      "queue_s": 8.970053375000134,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-56",
+      "prompt_tokens": 961,
+      "cached_tokens": 0,
+      "computed_tokens": 961,
+      "ttft_s": 21.726710582966916,
+      "queue_s": 10.309867874952033,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-57",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 21.92242716596229,
+      "queue_s": 10.309867874952033,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-58",
+      "prompt_tokens": 238,
+      "cached_tokens": 0,
+      "computed_tokens": 238,
+      "ttft_s": 22.11340366594959,
+      "queue_s": 12.232149790972471,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-59",
+      "prompt_tokens": 425,
+      "cached_tokens": 0,
+      "computed_tokens": 425,
+      "ttft_s": 22.51146254100604,
+      "queue_s": 12.846939707989804,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-60",
+      "prompt_tokens": 549,
+      "cached_tokens": 0,
+      "computed_tokens": 549,
+      "ttft_s": 22.917030874988995,
+      "queue_s": 14.352486124960706,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-61",
+      "prompt_tokens": 1635,
+      "cached_tokens": 0,
+      "computed_tokens": 1635,
+      "ttft_s": 24.269120707991533,
+      "queue_s": 14.352486124960706,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-62",
+      "prompt_tokens": 469,
+      "cached_tokens": 0,
+      "computed_tokens": 469,
+      "ttft_s": 24.670517624996137,
+      "queue_s": 14.586438707949128,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-63",
+      "prompt_tokens": 417,
+      "cached_tokens": 0,
+      "computed_tokens": 417,
+      "ttft_s": 25.062854457995854,
+      "queue_s": 16.610588957963046,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-64",
+      "prompt_tokens": 258,
+      "cached_tokens": 0,
+      "computed_tokens": 258,
+      "ttft_s": 25.257064499950502,
+      "queue_s": 16.81556841597194,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-65",
+      "prompt_tokens": 1040,
+      "cached_tokens": 0,
+      "computed_tokens": 1040,
+      "ttft_s": 26.116488125000615,
+      "queue_s": 17.01393791596638,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-66",
+      "prompt_tokens": 413,
+      "cached_tokens": 0,
+      "computed_tokens": 413,
+      "ttft_s": 26.31196349998936,
+      "queue_s": 17.61733491596533,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-67",
+      "prompt_tokens": 411,
+      "cached_tokens": 0,
+      "computed_tokens": 411,
+      "ttft_s": 26.70145704096649,
+      "queue_s": 17.814238582970574,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-68",
+      "prompt_tokens": 435,
+      "cached_tokens": 0,
+      "computed_tokens": 435,
+      "ttft_s": 27.093657916004304,
+      "queue_s": 17.814238582970574,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-69",
+      "prompt_tokens": 70,
+      "cached_tokens": 0,
+      "computed_tokens": 70,
+      "ttft_s": 27.093657916004304,
+      "queue_s": 18.013059499964584,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-70",
+      "prompt_tokens": 227,
+      "cached_tokens": 0,
+      "computed_tokens": 227,
+      "ttft_s": 24.28214524994837,
+      "queue_s": 15.013059499964584,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-71",
+      "prompt_tokens": 408,
+      "cached_tokens": 0,
+      "computed_tokens": 408,
+      "ttft_s": 24.4768261659774,
+      "queue_s": 15.212008749949746,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-72",
+      "prompt_tokens": 128,
+      "cached_tokens": 0,
+      "computed_tokens": 128,
+      "ttft_s": 24.66901766596129,
+      "queue_s": 15.212008749949746,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-73",
+      "prompt_tokens": 119,
+      "cached_tokens": 0,
+      "computed_tokens": 119,
+      "ttft_s": 24.66901766596129,
+      "queue_s": 15.603765082953032,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-74",
+      "prompt_tokens": 387,
+      "cached_tokens": 0,
+      "computed_tokens": 387,
+      "ttft_s": 25.055374207964633,
+      "queue_s": 15.996908999979496,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-75",
+      "prompt_tokens": 878,
+      "cached_tokens": 0,
+      "computed_tokens": 878,
+      "ttft_s": 25.650666457950138,
+      "queue_s": 15.996908999979496,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-76",
+      "prompt_tokens": 414,
+      "cached_tokens": 0,
+      "computed_tokens": 414,
+      "ttft_s": 26.031766790954862,
+      "queue_s": 16.393131874967366,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-77",
+      "prompt_tokens": 756,
+      "cached_tokens": 0,
+      "computed_tokens": 756,
+      "ttft_s": 26.624500374950003,
+      "queue_s": 16.591472874977626,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-78",
+      "prompt_tokens": 464,
+      "cached_tokens": 0,
+      "computed_tokens": 464,
+      "ttft_s": 27.014262665994465,
+      "queue_s": 16.591472874977626,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-79",
+      "prompt_tokens": 212,
+      "cached_tokens": 0,
+      "computed_tokens": 212,
+      "ttft_s": 27.014262665994465,
+      "queue_s": 16.782937832991593,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-80",
+      "prompt_tokens": 67,
+      "cached_tokens": 0,
+      "computed_tokens": 67,
+      "ttft_s": 27.19848787499359,
+      "queue_s": 17.160842499986757,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-81",
+      "prompt_tokens": 601,
+      "cached_tokens": 0,
+      "computed_tokens": 601,
+      "ttft_s": 27.591216290951706,
+      "queue_s": 17.347859790956136,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-82",
+      "prompt_tokens": 1249,
+      "cached_tokens": 0,
+      "computed_tokens": 1249,
+      "ttft_s": 28.629992665955797,
+      "queue_s": 17.927039415983018,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-83",
+      "prompt_tokens": 408,
+      "cached_tokens": 0,
+      "computed_tokens": 408,
+      "ttft_s": 26.01384979096474,
+      "queue_s": 15.516872374981176,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-84",
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "computed_tokens": 57,
+      "ttft_s": 26.01384979096474,
+      "queue_s": 16.113742832967546,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-85",
+      "prompt_tokens": 337,
+      "cached_tokens": 0,
+      "computed_tokens": 337,
+      "ttft_s": 26.20758266595658,
+      "queue_s": 16.5118157909601,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-86",
+      "prompt_tokens": 439,
+      "cached_tokens": 0,
+      "computed_tokens": 439,
+      "ttft_s": 26.593487790960353,
+      "queue_s": 16.9173946660012,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-87",
+      "prompt_tokens": 432,
+      "cached_tokens": 0,
+      "computed_tokens": 432,
+      "ttft_s": 26.788989624998067,
+      "queue_s": 17.788767541002017,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-88",
+      "prompt_tokens": 391,
+      "cached_tokens": 0,
+      "computed_tokens": 391,
+      "ttft_s": 27.15586983296089,
+      "queue_s": 18.67089520796435,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-89",
+      "prompt_tokens": 1477,
+      "cached_tokens": 0,
+      "computed_tokens": 1477,
+      "ttft_s": 28.38348804099951,
+      "queue_s": 19.06320616597077,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-90",
+      "prompt_tokens": 2399,
+      "cached_tokens": 0,
+      "computed_tokens": 2399,
+      "ttft_s": 30.42046654096339,
+      "queue_s": 19.463623499963433,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-91",
+      "prompt_tokens": 472,
+      "cached_tokens": 0,
+      "computed_tokens": 472,
+      "ttft_s": 30.8036299579544,
+      "queue_s": 20.11689074995229,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-92",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 30.991264499956742,
+      "queue_s": 20.11689074995229,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-93",
+      "prompt_tokens": 561,
+      "cached_tokens": 0,
+      "computed_tokens": 561,
+      "ttft_s": 31.38207654096186,
+      "queue_s": 20.504810499958694,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-94",
+      "prompt_tokens": 1516,
+      "cached_tokens": 0,
+      "computed_tokens": 1516,
+      "ttft_s": 32.7580168749555,
+      "queue_s": 20.896419500000775,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-95",
+      "prompt_tokens": 986,
+      "cached_tokens": 0,
+      "computed_tokens": 986,
+      "ttft_s": 33.66159020795021,
+      "queue_s": 21.09390654100571,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-96",
+      "prompt_tokens": 1732,
+      "cached_tokens": 0,
+      "computed_tokens": 1732,
+      "ttft_s": 35.15906474995427,
+      "queue_s": 21.282508040952962,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-97",
+      "prompt_tokens": 209,
+      "cached_tokens": 0,
+      "computed_tokens": 209,
+      "ttft_s": 35.37598849995993,
+      "queue_s": 21.860971624962986,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-98",
+      "prompt_tokens": 691,
+      "cached_tokens": 0,
+      "computed_tokens": 691,
+      "ttft_s": 36.04433358297683,
+      "queue_s": 21.860971624962986,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-99",
+      "prompt_tokens": 210,
+      "cached_tokens": 0,
+      "computed_tokens": 210,
+      "ttft_s": 36.26327845797641,
+      "queue_s": 22.055774457985535,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-100",
+      "prompt_tokens": 147,
+      "cached_tokens": 0,
+      "computed_tokens": 147,
+      "ttft_s": 36.26327845797641,
+      "queue_s": 22.055774457985535,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-101",
+      "prompt_tokens": 59,
+      "cached_tokens": 0,
+      "computed_tokens": 59,
+      "ttft_s": 36.47903366596438,
+      "queue_s": 22.445253457990475,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-102",
+      "prompt_tokens": 881,
+      "cached_tokens": 0,
+      "computed_tokens": 881,
+      "ttft_s": 37.17476570798317,
+      "queue_s": 23.424897499964572,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-103",
+      "prompt_tokens": 496,
+      "cached_tokens": 0,
+      "computed_tokens": 496,
+      "ttft_s": 34.60936187498737,
+      "queue_s": 20.81785366596887,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-104",
+      "prompt_tokens": 868,
+      "cached_tokens": 0,
+      "computed_tokens": 868,
+      "ttft_s": 35.29534433298977,
+      "queue_s": 21.19889483298175,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-105",
+      "prompt_tokens": 413,
+      "cached_tokens": 0,
+      "computed_tokens": 413,
+      "ttft_s": 35.74863829097012,
+      "queue_s": 21.19889483298175,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-106",
+      "prompt_tokens": 406,
+      "cached_tokens": 0,
+      "computed_tokens": 406,
+      "ttft_s": 36.21869716595393,
+      "queue_s": 22.420067582977936,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-107",
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "computed_tokens": 57,
+      "ttft_s": 36.21869716595393,
+      "queue_s": 22.630366166005842,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-108",
+      "prompt_tokens": 1231,
+      "cached_tokens": 0,
+      "computed_tokens": 1231,
+      "ttft_s": 37.38133399997605,
+      "queue_s": 23.403744207986165,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-109",
+      "prompt_tokens": 390,
+      "cached_tokens": 0,
+      "computed_tokens": 390,
+      "ttft_s": 37.62387020798633,
+      "queue_s": 23.59379412495764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-110",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 38.05505537497811,
+      "queue_s": 23.789451790973544,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-111",
+      "prompt_tokens": 457,
+      "cached_tokens": 0,
+      "computed_tokens": 457,
+      "ttft_s": 38.27275337500032,
+      "queue_s": 23.789451790973544,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-112",
+      "prompt_tokens": 446,
+      "cached_tokens": 0,
+      "computed_tokens": 446,
+      "ttft_s": 38.68864979100181,
+      "queue_s": 23.971409082994796,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-113",
+      "prompt_tokens": 397,
+      "cached_tokens": 0,
+      "computed_tokens": 397,
+      "ttft_s": 39.10569449997274,
+      "queue_s": 24.156218874966726,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-114",
+      "prompt_tokens": 199,
+      "cached_tokens": 0,
+      "computed_tokens": 199,
+      "ttft_s": 36.31501099996967,
+      "queue_s": 21.95639087498421,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-115",
+      "prompt_tokens": 199,
+      "cached_tokens": 0,
+      "computed_tokens": 199,
+      "ttft_s": 36.31501099996967,
+      "queue_s": 21.95639087498421,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-116",
+      "prompt_tokens": 198,
+      "cached_tokens": 0,
+      "computed_tokens": 198,
+      "ttft_s": 36.51842537499033,
+      "queue_s": 22.180014749988914,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-117",
+      "prompt_tokens": 166,
+      "cached_tokens": 0,
+      "computed_tokens": 166,
+      "ttft_s": 36.724419290956575,
+      "queue_s": 22.769324416003656,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-118",
+      "prompt_tokens": 420,
+      "cached_tokens": 0,
+      "computed_tokens": 420,
+      "ttft_s": 36.9289281249512,
+      "queue_s": 24.17008224996971,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-119",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 37.12894745799713,
+      "queue_s": 24.803968957974575,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-120",
+      "prompt_tokens": 198,
+      "cached_tokens": 0,
+      "computed_tokens": 198,
+      "ttft_s": 37.329509207978845,
+      "queue_s": 24.991565165983047,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-121",
+      "prompt_tokens": 371,
+      "cached_tokens": 0,
+      "computed_tokens": 371,
+      "ttft_s": 37.53501224995125,
+      "queue_s": 26.261130457976833,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-122",
+      "prompt_tokens": 527,
+      "cached_tokens": 0,
+      "computed_tokens": 527,
+      "ttft_s": 37.94818495796062,
+      "queue_s": 27.19936766597675,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-123",
+      "prompt_tokens": 522,
+      "cached_tokens": 0,
+      "computed_tokens": 522,
+      "ttft_s": 38.358782041002996,
+      "queue_s": 28.360769457998686,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-124",
+      "prompt_tokens": 390,
+      "cached_tokens": 0,
+      "computed_tokens": 390,
+      "ttft_s": 38.76497245795326,
+      "queue_s": 29.592858249961864,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-125",
+      "prompt_tokens": 449,
+      "cached_tokens": 0,
+      "computed_tokens": 449,
+      "ttft_s": 39.16685233300086,
+      "queue_s": 30.479438165959436,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-126",
+      "prompt_tokens": 429,
+      "cached_tokens": 0,
+      "computed_tokens": 429,
+      "ttft_s": 36.369596540986095,
+      "queue_s": 27.479438165959436,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-127",
+      "prompt_tokens": 202,
+      "cached_tokens": 0,
+      "computed_tokens": 202,
+      "ttft_s": 36.561516832967754,
+      "queue_s": 28.400431165995542,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-128",
+      "prompt_tokens": 398,
+      "cached_tokens": 0,
+      "computed_tokens": 398,
+      "ttft_s": 36.94549149996601,
+      "queue_s": 29.523023457964882,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-129",
+      "prompt_tokens": 462,
+      "cached_tokens": 0,
+      "computed_tokens": 462,
+      "ttft_s": 37.34494887496112,
+      "queue_s": 29.958084999991115,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-130",
+      "prompt_tokens": 253,
+      "cached_tokens": 0,
+      "computed_tokens": 253,
+      "ttft_s": 37.539117124979384,
+      "queue_s": 30.219065290992148,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-131",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 37.73863720794907,
+      "queue_s": 30.672403707983904,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-132",
+      "prompt_tokens": 196,
+      "cached_tokens": 0,
+      "computed_tokens": 196,
+      "ttft_s": 37.93044337496394,
+      "queue_s": 30.906759874953423,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-133",
+      "prompt_tokens": 760,
+      "cached_tokens": 0,
+      "computed_tokens": 760,
+      "ttft_s": 38.53751212498173,
+      "queue_s": 31.62406729097711,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-134",
+      "prompt_tokens": 187,
+      "cached_tokens": 0,
+      "computed_tokens": 187,
+      "ttft_s": 38.53751212498173,
+      "queue_s": 32.05532066599699,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-135",
+      "prompt_tokens": 1764,
+      "cached_tokens": 0,
+      "computed_tokens": 1764,
+      "ttft_s": 40.07075937499758,
+      "queue_s": 32.05532066599699,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-136",
+      "prompt_tokens": 505,
+      "cached_tokens": 0,
+      "computed_tokens": 505,
+      "ttft_s": 40.463202207989525,
+      "queue_s": 32.272949582955334,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-137",
+      "prompt_tokens": 417,
+      "cached_tokens": 0,
+      "computed_tokens": 417,
+      "ttft_s": 40.848390290979296,
+      "queue_s": 32.272949582955334,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-138",
+      "prompt_tokens": 265,
+      "cached_tokens": 0,
+      "computed_tokens": 265,
+      "ttft_s": 41.038976249983534,
+      "queue_s": 32.47971741599031,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-139",
+      "prompt_tokens": 134,
+      "cached_tokens": 0,
+      "computed_tokens": 134,
+      "ttft_s": 41.23011870798655,
+      "queue_s": 32.68886333296541,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-140",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 41.42282824998256,
+      "queue_s": 33.10601950000273,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-141",
+      "prompt_tokens": 2277,
+      "cached_tokens": 0,
+      "computed_tokens": 2277,
+      "ttft_s": 43.44706449995283,
+      "queue_s": 33.31536424998194,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-142",
+      "prompt_tokens": 89,
+      "cached_tokens": 0,
+      "computed_tokens": 89,
+      "ttft_s": 40.44706449995283,
+      "queue_s": 30.518768040987197,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-143",
+      "prompt_tokens": 1131,
+      "cached_tokens": 0,
+      "computed_tokens": 1131,
+      "ttft_s": 41.484064874995966,
+      "queue_s": 30.72485349996714,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-144",
+      "prompt_tokens": 2196,
+      "cached_tokens": 0,
+      "computed_tokens": 2196,
+      "ttft_s": 43.379872791003436,
+      "queue_s": 30.72485349996714,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-145",
+      "prompt_tokens": 60,
+      "cached_tokens": 0,
+      "computed_tokens": 60,
+      "ttft_s": 43.58037370798411,
+      "queue_s": 30.72485349996714,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-146",
+      "prompt_tokens": 991,
+      "cached_tokens": 0,
+      "computed_tokens": 991,
+      "ttft_s": 44.23479816596955,
+      "queue_s": 30.92926537495805,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-147",
+      "prompt_tokens": 578,
+      "cached_tokens": 0,
+      "computed_tokens": 578,
+      "ttft_s": 44.835501957975794,
+      "queue_s": 31.329683624964673,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-148",
+      "prompt_tokens": 808,
+      "cached_tokens": 0,
+      "computed_tokens": 808,
+      "ttft_s": 45.46049179096008,
+      "queue_s": 31.535228082968388,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-149",
+      "prompt_tokens": 1113,
+      "cached_tokens": 0,
+      "computed_tokens": 1113,
+      "ttft_s": 46.32188441598555,
+      "queue_s": 32.14822679100325,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-150",
+      "prompt_tokens": 503,
+      "cached_tokens": 0,
+      "computed_tokens": 503,
+      "ttft_s": 46.72863870795118,
+      "queue_s": 32.7653640829958,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-151",
+      "prompt_tokens": 532,
+      "cached_tokens": 0,
+      "computed_tokens": 532,
+      "ttft_s": 47.13589587499155,
+      "queue_s": 32.7653640829958,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-152",
+      "prompt_tokens": 673,
+      "cached_tokens": 0,
+      "computed_tokens": 673,
+      "ttft_s": 47.75346937496215,
+      "queue_s": 33.1671760409954,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-153",
+      "prompt_tokens": 456,
+      "cached_tokens": 0,
+      "computed_tokens": 456,
+      "ttft_s": 48.16836658300599,
+      "queue_s": 33.369997999980114,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-154",
+      "prompt_tokens": 284,
+      "cached_tokens": 0,
+      "computed_tokens": 284,
+      "ttft_s": 48.37480987497838,
+      "queue_s": 33.369997999980114,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-155",
+      "prompt_tokens": 435,
+      "cached_tokens": 0,
+      "computed_tokens": 435,
+      "ttft_s": 48.586934832972474,
+      "queue_s": 33.7512786249863,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-156",
+      "prompt_tokens": 587,
+      "cached_tokens": 0,
+      "computed_tokens": 587,
+      "ttft_s": 49.22472545795608,
+      "queue_s": 34.14698754099663,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-157",
+      "prompt_tokens": 275,
+      "cached_tokens": 0,
+      "computed_tokens": 275,
+      "ttft_s": 49.42543124995427,
+      "queue_s": 34.34528395795496,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-158",
+      "prompt_tokens": 405,
+      "cached_tokens": 0,
+      "computed_tokens": 405,
+      "ttft_s": 46.65824262495153,
+      "queue_s": 31.738975332991686,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-159",
+      "prompt_tokens": 391,
+      "cached_tokens": 0,
+      "computed_tokens": 391,
+      "ttft_s": 47.06532574997982,
+      "queue_s": 31.930774957989343,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-160",
+      "prompt_tokens": 454,
+      "cached_tokens": 0,
+      "computed_tokens": 454,
+      "ttft_s": 47.47090716595994,
+      "queue_s": 32.12815395795042,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-161",
+      "prompt_tokens": 2671,
+      "cached_tokens": 0,
+      "computed_tokens": 2671,
+      "ttft_s": 49.959367125004064,
+      "queue_s": 32.12815395795042,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-162",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 50.364936458005104,
+      "queue_s": 32.72676229098579,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-163",
+      "prompt_tokens": 415,
+      "cached_tokens": 0,
+      "computed_tokens": 415,
+      "ttft_s": 50.56326495797839,
+      "queue_s": 34.262892749975435,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-164",
+      "prompt_tokens": 415,
+      "cached_tokens": 0,
+      "computed_tokens": 415,
+      "ttft_s": 50.964207290962804,
+      "queue_s": 34.46357562497724,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-165",
+      "prompt_tokens": 433,
+      "cached_tokens": 0,
+      "computed_tokens": 433,
+      "ttft_s": 51.39024758298183,
+      "queue_s": 34.46357562497724,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-166",
+      "prompt_tokens": 387,
+      "cached_tokens": 0,
+      "computed_tokens": 387,
+      "ttft_s": 51.591221207985654,
+      "queue_s": 35.03928945795633,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-167",
+      "prompt_tokens": 412,
+      "cached_tokens": 0,
+      "computed_tokens": 412,
+      "ttft_s": 51.99175866600126,
+      "queue_s": 35.23032895795768,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-168",
+      "prompt_tokens": 851,
+      "cached_tokens": 0,
+      "computed_tokens": 851,
+      "ttft_s": 52.62583445798373,
+      "queue_s": 35.23032895795768,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-169",
+      "prompt_tokens": 3119,
+      "cached_tokens": 0,
+      "computed_tokens": 3119,
+      "ttft_s": 55.79979558294872,
+      "queue_s": 35.42298537498573,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-170",
+      "prompt_tokens": 1067,
+      "cached_tokens": 0,
+      "computed_tokens": 1067,
+      "ttft_s": 56.737948999973014,
+      "queue_s": 35.608770707971416,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-171",
+      "prompt_tokens": 416,
+      "cached_tokens": 0,
+      "computed_tokens": 416,
+      "ttft_s": 57.179650749953,
+      "queue_s": 39.84732433297904,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-172",
+      "prompt_tokens": 203,
+      "cached_tokens": 0,
+      "computed_tokens": 203,
+      "ttft_s": 57.41059283295181,
+      "queue_s": 40.79266270797234,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-173",
+      "prompt_tokens": 1319,
+      "cached_tokens": 0,
+      "computed_tokens": 1319,
+      "ttft_s": 55.60078049998265,
+      "queue_s": 38.00791108299745,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-174",
+      "prompt_tokens": 387,
+      "cached_tokens": 0,
+      "computed_tokens": 387,
+      "ttft_s": 55.82622654095758,
+      "queue_s": 38.43448316596914,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-175",
+      "prompt_tokens": 198,
+      "cached_tokens": 0,
+      "computed_tokens": 198,
+      "ttft_s": 56.04334041598486,
+      "queue_s": 39.042410249996465,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-176",
+      "prompt_tokens": 426,
+      "cached_tokens": 0,
+      "computed_tokens": 426,
+      "ttft_s": 56.48619633296039,
+      "queue_s": 40.728866249963176,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-177",
+      "prompt_tokens": 1830,
+      "cached_tokens": 0,
+      "computed_tokens": 1830,
+      "ttft_s": 58.21431620797375,
+      "queue_s": 40.728866249963176,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-178",
+      "prompt_tokens": 386,
+      "cached_tokens": 0,
+      "computed_tokens": 386,
+      "ttft_s": 58.63789370795712,
+      "queue_s": 41.136247124988586,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-179",
+      "prompt_tokens": 252,
+      "cached_tokens": 0,
+      "computed_tokens": 252,
+      "ttft_s": 58.85053983295802,
+      "queue_s": 42.168733957980294,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-180",
+      "prompt_tokens": 440,
+      "cached_tokens": 0,
+      "computed_tokens": 440,
+      "ttft_s": 59.065752124995925,
+      "queue_s": 43.224920040986035,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-181",
+      "prompt_tokens": 5143,
+      "cached_tokens": 0,
+      "computed_tokens": 5143,
+      "ttft_s": 64.97529599996051,
+      "queue_s": 43.224920040986035,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-182",
+      "prompt_tokens": 1628,
+      "cached_tokens": 0,
+      "computed_tokens": 1628,
+      "ttft_s": 66.47275887499563,
+      "queue_s": 43.65843941597268,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-183",
+      "prompt_tokens": 391,
+      "cached_tokens": 0,
+      "computed_tokens": 391,
+      "ttft_s": 66.66752550000092,
+      "queue_s": 43.861182958004065,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-184",
+      "prompt_tokens": 387,
+      "cached_tokens": 0,
+      "computed_tokens": 387,
+      "ttft_s": 67.05832858296344,
+      "queue_s": 44.06549987499602,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-185",
+      "prompt_tokens": 7540,
+      "cached_tokens": 0,
+      "computed_tokens": 7540,
+      "ttft_s": 77.68599091598298,
+      "queue_s": 47.36506812495645,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-186",
+      "prompt_tokens": 409,
+      "cached_tokens": 0,
+      "computed_tokens": 409,
+      "ttft_s": 78.1401377079892,
+      "queue_s": 47.56342074996792,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-187",
+      "prompt_tokens": 83,
+      "cached_tokens": 0,
+      "computed_tokens": 83,
+      "ttft_s": 78.1401377079892,
+      "queue_s": 47.56342074996792,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-188",
+      "prompt_tokens": 58,
+      "cached_tokens": 0,
+      "computed_tokens": 58,
+      "ttft_s": 78.1401377079892,
+      "queue_s": 47.76161341596162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-189",
+      "prompt_tokens": 181,
+      "cached_tokens": 0,
+      "computed_tokens": 181,
+      "ttft_s": 75.36480624997057,
+      "queue_s": 44.76161341596162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-190",
+      "prompt_tokens": 441,
+      "cached_tokens": 0,
+      "computed_tokens": 441,
+      "ttft_s": 75.78768299997319,
+      "queue_s": 44.96434408298228,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-191",
+      "prompt_tokens": 539,
+      "cached_tokens": 0,
+      "computed_tokens": 539,
+      "ttft_s": 76.2130349999643,
+      "queue_s": 45.390401124954224,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-192",
+      "prompt_tokens": 199,
+      "cached_tokens": 0,
+      "computed_tokens": 199,
+      "ttft_s": 76.4235708329943,
+      "queue_s": 45.99191287497524,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-193",
+      "prompt_tokens": 109,
+      "cached_tokens": 0,
+      "computed_tokens": 109,
+      "ttft_s": 76.4235708329943,
+      "queue_s": 45.99191287497524,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-194",
+      "prompt_tokens": 152,
+      "cached_tokens": 0,
+      "computed_tokens": 152,
+      "ttft_s": 76.63655883294996,
+      "queue_s": 46.197248540993314,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-195",
+      "prompt_tokens": 446,
+      "cached_tokens": 0,
+      "computed_tokens": 446,
+      "ttft_s": 76.85482854099246,
+      "queue_s": 46.829844249994494,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-196",
+      "prompt_tokens": 721,
+      "cached_tokens": 0,
+      "computed_tokens": 721,
+      "ttft_s": 77.51853695797035,
+      "queue_s": 50.484462832973804,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-197",
+      "prompt_tokens": 68,
+      "cached_tokens": 0,
+      "computed_tokens": 68,
+      "ttft_s": 77.51853695797035,
+      "queue_s": 50.484462832973804,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-198",
+      "prompt_tokens": 150,
+      "cached_tokens": 0,
+      "computed_tokens": 150,
+      "ttft_s": 77.73305933299707,
+      "queue_s": 50.484462832973804,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "toolagent-199",
+      "prompt_tokens": 456,
+      "cached_tokens": 0,
+      "computed_tokens": 456,
+      "ttft_s": 78.07855379098328,
+      "queue_s": 50.484462832973804,
+      "preemptions": 0,
+      "finish_reason": "length"
+     }
+    ]
+   }
+  },
+  "sweep": [
+   {
+    "evict": "lru",
+    "cache_blocks": 128,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 27664,
+     "computed_tokens": 99398,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.21772048291385307,
+    "evictions": 6158,
+    "peak_live_blocks": 474,
+    "steps": 2757,
+    "wall_s": 128.2580246250145,
+    "ttft_s": {
+     "p50": 0.12432695852476172,
+     "p90": 0.7841260710731147,
+     "p99": 4.5290953315293825
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 128,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "lru",
+    "cache_blocks": 512,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 32608,
+     "computed_tokens": 94454,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.25663062127150527,
+    "evictions": 5465,
+    "peak_live_blocks": 474,
+    "steps": 2757,
+    "wall_s": 124.97130837501027,
+    "ttft_s": {
+     "p50": 0.0732924375042785,
+     "p90": 0.7646575416263656,
+     "p99": 4.861269339665883
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 512,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "lru",
+    "cache_blocks": 1024,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 34560,
+     "computed_tokens": 92502,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.27199320016999573,
+    "evictions": 4831,
+    "peak_live_blocks": 474,
+    "steps": 2757,
+    "wall_s": 123.11343733296962,
+    "ttft_s": {
+     "p50": 0.07028137450106442,
+     "p90": 0.7395169582683592,
+     "p99": 4.65852770703495
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 1024,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "lru",
+    "cache_blocks": null,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 34560,
+     "computed_tokens": 92502,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.27199320016999573,
+    "evictions": 3808,
+    "peak_live_blocks": 474,
+    "steps": 2757,
+    "wall_s": 122.15813979197992,
+    "ttft_s": {
+     "p50": 0.07136727098259144,
+     "p90": 0.7441443374962544,
+     "p99": 4.618280327290994
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 128,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 21904,
+     "computed_tokens": 105158,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.17238828288552047,
+    "evictions": 6369,
+    "peak_live_blocks": 474,
+    "steps": 2759,
+    "wall_s": 130.2789544169791,
+    "ttft_s": {
+     "p50": 0.16257593751652166,
+     "p90": 0.7523090372269505,
+     "p99": 4.711357185727683
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 128,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 512,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 29232,
+     "computed_tokens": 97830,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.23006091514378807,
+    "evictions": 5635,
+    "peak_live_blocks": 474,
+    "steps": 2759,
+    "wall_s": 125.04661258304259,
+    "ttft_s": {
+     "p50": 0.08291108350385912,
+     "p90": 0.7761433916748501,
+     "p99": 4.503076608514524
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 512,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 1024,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 32224,
+     "computed_tokens": 94838,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.2536084746029497,
+    "evictions": 4977,
+    "peak_live_blocks": 474,
+    "steps": 2758,
+    "wall_s": 123.70288516703295,
+    "ttft_s": {
+     "p50": 0.07304160398780368,
+     "p90": 0.7322700785764027,
+     "p99": 4.469887385013275
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 1024,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": null,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 127062,
+     "cached_tokens": 33408,
+     "computed_tokens": 93654,
+     "output_tokens": 2710,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.2629267601643292,
+    "evictions": 3880,
+    "peak_live_blocks": 474,
+    "steps": 2757,
+    "wall_s": 124.54652429104317,
+    "ttft_s": {
+     "p50": 0.07267674946342595,
+     "p90": 0.7597147371794561,
+     "p99": 4.467455628766904
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   }
+  ],
+  "notes": "lengths divided by 16 and rounded up (a 512-token hash block is 32 tokens); every call is its own session; EOS ignored; on and off use arrival timing at the given speed, the sweep closed timing with one call in flight"
+ },
+ "complete": true
+}

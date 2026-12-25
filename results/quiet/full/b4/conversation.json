@@ -1,0 +1,4510 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b4",
+ "point": "conversation",
+ "size": "full",
+ "params": {
+  "trace": "conversation"
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.76416015625,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-24",
+ "command": "uv run python bench/run.py --point b4/conversation --size full --out results/quiet --quiet-gate {\"load_at_start\": 1.76416015625, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "91916d5",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798129216.533,
+   "loadavg": [
+    1.76,
+    2.4,
+    2.36
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2061.12,
+    "free_mb": 1010.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 209711870,
+    "pageouts": 4825862,
+    "swapins": 25527325,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "end": {
+   "time_unix": 1798131208.766,
+   "loadavg": [
+    1.09,
+    1.43,
+    1.57
+   ],
+   "swap": {
+    "total_mb": 3072.0,
+    "used_mb": 2021.12,
+    "free_mb": 1050.88
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 210069547,
+    "pageouts": 4829748,
+    "swapins": 25530128,
+    "swapouts": 100338669
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   }
+  },
+  "swap_growth_mb": -40.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "kv_blocks": 2048,
+  "block_size": 16,
+  "speed": 1.0,
+  "calls": 200
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 6112463128,
+  "point_process_footprint_peak_bytes": 6112463128,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "trace": "conversation",
+  "conversion": {
+   "calls": 200,
+   "prompt_tokens": 173977,
+   "distinct_hash_ids": 5215,
+   "short_hash_rows": 0,
+   "scale": 16,
+   "block_tokens": 32
+  },
+  "unscaled": {
+   "calls": 200,
+   "input_tokens_total": 2782179,
+   "input_tokens_mean": 13910.895,
+   "input_tokens_max": 120633,
+   "output_tokens_mean": 356.895,
+   "distinct_hash_ids": 5215,
+   "hash_block_tokens": 512
+  },
+  "tokenizer": "Qwen/Qwen3-0.6B",
+  "warmup_calls": 4,
+  "on_off": {
+   "cache_on": {
+    "timing_resolved": "arrival",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 6080,
+     "computed_tokens": 167897,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.0349471481862545,
+    "evictions": 8619,
+    "peak_live_blocks": 1011,
+    "steps": 694,
+    "wall_s": 146.25066754198633,
+    "ttft_s": {
+     "p50": 42.86874554201495,
+     "p90": 64.01822240000475,
+     "p99": 71.55811406827823
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "lru",
+     "timing": "arrival",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    },
+    "rows": [
+     {
+      "call_id": "conversation-0",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 0.45915108401095495,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-1",
+      "prompt_tokens": 458,
+      "cached_tokens": 0,
+      "computed_tokens": 458,
+      "ttft_s": 0.45915108401095495,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-2",
+      "prompt_tokens": 453,
+      "cached_tokens": 0,
+      "computed_tokens": 453,
+      "ttft_s": 0.7839082090067677,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-3",
+      "prompt_tokens": 144,
+      "cached_tokens": 0,
+      "computed_tokens": 144,
+      "ttft_s": 0.7839082090067677,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-4",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 1.101620167028159,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-5",
+      "prompt_tokens": 303,
+      "cached_tokens": 0,
+      "computed_tokens": 303,
+      "ttft_s": 1.2612839590292424,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-6",
+      "prompt_tokens": 1447,
+      "cached_tokens": 0,
+      "computed_tokens": 1447,
+      "ttft_s": 2.338619625021238,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-7",
+      "prompt_tokens": 1681,
+      "cached_tokens": 0,
+      "computed_tokens": 1681,
+      "ttft_s": 3.47538912500022,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-8",
+      "prompt_tokens": 657,
+      "cached_tokens": 0,
+      "computed_tokens": 657,
+      "ttft_s": 3.991555667016655,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-9",
+      "prompt_tokens": 1091,
+      "cached_tokens": 0,
+      "computed_tokens": 1091,
+      "ttft_s": 4.72664808400441,
+      "queue_s": 8.308404358103871e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-10",
+      "prompt_tokens": 847,
+      "cached_tokens": 32,
+      "computed_tokens": 815,
+      "ttft_s": 2.271118250035215,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-11",
+      "prompt_tokens": 5449,
+      "cached_tokens": 32,
+      "computed_tokens": 5417,
+      "ttft_s": 7.954994417028502,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-12",
+      "prompt_tokens": 396,
+      "cached_tokens": 32,
+      "computed_tokens": 364,
+      "ttft_s": 8.331603959028143,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-13",
+      "prompt_tokens": 126,
+      "cached_tokens": 32,
+      "computed_tokens": 94,
+      "ttft_s": 8.331603959028143,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-14",
+      "prompt_tokens": 458,
+      "cached_tokens": 32,
+      "computed_tokens": 426,
+      "ttft_s": 8.709024292009417,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-15",
+      "prompt_tokens": 589,
+      "cached_tokens": 32,
+      "computed_tokens": 557,
+      "ttft_s": 9.088864959019702,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-16",
+      "prompt_tokens": 58,
+      "cached_tokens": 32,
+      "computed_tokens": 26,
+      "ttft_s": 9.088864959019702,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-17",
+      "prompt_tokens": 803,
+      "cached_tokens": 32,
+      "computed_tokens": 771,
+      "ttft_s": 9.679346125049051,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-18",
+      "prompt_tokens": 1282,
+      "cached_tokens": 32,
+      "computed_tokens": 1250,
+      "ttft_s": 10.716250959027093,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-19",
+      "prompt_tokens": 1039,
+      "cached_tokens": 32,
+      "computed_tokens": 1007,
+      "ttft_s": 11.520334459026344,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-20",
+      "prompt_tokens": 1648,
+      "cached_tokens": 32,
+      "computed_tokens": 1616,
+      "ttft_s": 12.82353483402403,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-21",
+      "prompt_tokens": 379,
+      "cached_tokens": 32,
+      "computed_tokens": 347,
+      "ttft_s": 13.201020834036171,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-22",
+      "prompt_tokens": 373,
+      "cached_tokens": 32,
+      "computed_tokens": 341,
+      "ttft_s": 13.384657584014349,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-23",
+      "prompt_tokens": 709,
+      "cached_tokens": 32,
+      "computed_tokens": 677,
+      "ttft_s": 13.95156533404952,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-24",
+      "prompt_tokens": 949,
+      "cached_tokens": 32,
+      "computed_tokens": 917,
+      "ttft_s": 14.541988000040874,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-25",
+      "prompt_tokens": 2871,
+      "cached_tokens": 32,
+      "computed_tokens": 2839,
+      "ttft_s": 17.043134167033713,
+      "queue_s": 0.06639383401488885,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-26",
+      "prompt_tokens": 66,
+      "cached_tokens": 32,
+      "computed_tokens": 34,
+      "ttft_s": 14.226711750041229,
+      "queue_s": 0.025187792034354395,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-27",
+      "prompt_tokens": 357,
+      "cached_tokens": 32,
+      "computed_tokens": 325,
+      "ttft_s": 14.418381250008476,
+      "queue_s": 0.025187792034354395,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-28",
+      "prompt_tokens": 453,
+      "cached_tokens": 32,
+      "computed_tokens": 421,
+      "ttft_s": 14.607551000033506,
+      "queue_s": 0.025187792034354395,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-29",
+      "prompt_tokens": 648,
+      "cached_tokens": 32,
+      "computed_tokens": 616,
+      "ttft_s": 12.164886500046123,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-30",
+      "prompt_tokens": 93,
+      "cached_tokens": 32,
+      "computed_tokens": 61,
+      "ttft_s": 12.164886500046123,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-31",
+      "prompt_tokens": 961,
+      "cached_tokens": 32,
+      "computed_tokens": 929,
+      "ttft_s": 12.946336916997097,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-32",
+      "prompt_tokens": 238,
+      "cached_tokens": 32,
+      "computed_tokens": 206,
+      "ttft_s": 12.946336916997097,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-33",
+      "prompt_tokens": 549,
+      "cached_tokens": 32,
+      "computed_tokens": 517,
+      "ttft_s": 13.498868166992906,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-34",
+      "prompt_tokens": 1635,
+      "cached_tokens": 32,
+      "computed_tokens": 1603,
+      "ttft_s": 14.744897834025323,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-35",
+      "prompt_tokens": 1040,
+      "cached_tokens": 32,
+      "computed_tokens": 1008,
+      "ttft_s": 15.531512500019744,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-36",
+      "prompt_tokens": 144,
+      "cached_tokens": 32,
+      "computed_tokens": 112,
+      "ttft_s": 15.531512500019744,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-37",
+      "prompt_tokens": 70,
+      "cached_tokens": 32,
+      "computed_tokens": 38,
+      "ttft_s": 15.531512500019744,
+      "queue_s": 0.23580266704084352,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-38",
+      "prompt_tokens": 227,
+      "cached_tokens": 32,
+      "computed_tokens": 195,
+      "ttft_s": 12.724912334000692,
+      "queue_s": 0.08927891700295731,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-39",
+      "prompt_tokens": 128,
+      "cached_tokens": 32,
+      "computed_tokens": 96,
+      "ttft_s": 12.724912334000692,
+      "queue_s": 0.08927891700295731,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-40",
+      "prompt_tokens": 119,
+      "cached_tokens": 32,
+      "computed_tokens": 87,
+      "ttft_s": 12.906048625009134,
+      "queue_s": 0.08927891700295731,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-41",
+      "prompt_tokens": 878,
+      "cached_tokens": 32,
+      "computed_tokens": 846,
+      "ttft_s": 13.504582834022585,
+      "queue_s": 0.08927891700295731,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-42",
+      "prompt_tokens": 756,
+      "cached_tokens": 32,
+      "computed_tokens": 724,
+      "ttft_s": 14.08260100003099,
+      "queue_s": 0.08927891700295731,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-43",
+      "prompt_tokens": 67,
+      "cached_tokens": 32,
+      "computed_tokens": 35,
+      "ttft_s": 14.08260100003099,
+      "queue_s": 1.7168020420358516,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-44",
+      "prompt_tokens": 601,
+      "cached_tokens": 32,
+      "computed_tokens": 569,
+      "ttft_s": 14.466273792029824,
+      "queue_s": 1.9122237500268966,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-45",
+      "prompt_tokens": 1249,
+      "cached_tokens": 32,
+      "computed_tokens": 1217,
+      "ttft_s": 15.45732800004771,
+      "queue_s": 3.8239090840215795,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-46",
+      "prompt_tokens": 408,
+      "cached_tokens": 32,
+      "computed_tokens": 376,
+      "ttft_s": 12.643705042020883,
+      "queue_s": 1.0158707500086166,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-47",
+      "prompt_tokens": 57,
+      "cached_tokens": 32,
+      "computed_tokens": 25,
+      "ttft_s": 12.82706733403029,
+      "queue_s": 1.567700625048019,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-48",
+      "prompt_tokens": 337,
+      "cached_tokens": 32,
+      "computed_tokens": 305,
+      "ttft_s": 13.01591225003358,
+      "queue_s": 3.123882834042888,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-49",
+      "prompt_tokens": 1477,
+      "cached_tokens": 32,
+      "computed_tokens": 1445,
+      "ttft_s": 14.041387834004126,
+      "queue_s": 3.337409208994359,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-50",
+      "prompt_tokens": 2399,
+      "cached_tokens": 32,
+      "computed_tokens": 2367,
+      "ttft_s": 16.14613112504594,
+      "queue_s": 3.5583104169927537,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-51",
+      "prompt_tokens": 472,
+      "cached_tokens": 32,
+      "computed_tokens": 440,
+      "ttft_s": 16.334945459035225,
+      "queue_s": 3.7856509590055794,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-52",
+      "prompt_tokens": 561,
+      "cached_tokens": 32,
+      "computed_tokens": 529,
+      "ttft_s": 16.704947584017646,
+      "queue_s": 5.417569542012643,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-53",
+      "prompt_tokens": 1516,
+      "cached_tokens": 32,
+      "computed_tokens": 1484,
+      "ttft_s": 17.90413412504131,
+      "queue_s": 5.60690545901889,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-54",
+      "prompt_tokens": 986,
+      "cached_tokens": 32,
+      "computed_tokens": 954,
+      "ttft_s": 18.673985333996825,
+      "queue_s": 5.60690545901889,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-55",
+      "prompt_tokens": 1732,
+      "cached_tokens": 32,
+      "computed_tokens": 1700,
+      "ttft_s": 20.113365333992988,
+      "queue_s": 6.746621625032276,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-56",
+      "prompt_tokens": 691,
+      "cached_tokens": 32,
+      "computed_tokens": 659,
+      "ttft_s": 20.498641292040702,
+      "queue_s": 7.131441667035688,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-57",
+      "prompt_tokens": 303,
+      "cached_tokens": 32,
+      "computed_tokens": 271,
+      "ttft_s": 20.685874917020556,
+      "queue_s": 7.499356834043283,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-58",
+      "prompt_tokens": 147,
+      "cached_tokens": 32,
+      "computed_tokens": 115,
+      "ttft_s": 20.874997875012923,
+      "queue_s": 8.10541020904202,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-59",
+      "prompt_tokens": 59,
+      "cached_tokens": 32,
+      "computed_tokens": 27,
+      "ttft_s": 20.874997875012923,
+      "queue_s": 9.725687708996702,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-60",
+      "prompt_tokens": 881,
+      "cached_tokens": 32,
+      "computed_tokens": 849,
+      "ttft_s": 21.465965417039115,
+      "queue_s": 10.505224124994129,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-61",
+      "prompt_tokens": 496,
+      "cached_tokens": 32,
+      "computed_tokens": 464,
+      "ttft_s": 18.847837334033102,
+      "queue_s": 7.692144375003409,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-62",
+      "prompt_tokens": 868,
+      "cached_tokens": 32,
+      "computed_tokens": 836,
+      "ttft_s": 19.446062250004616,
+      "queue_s": 8.082911417004652,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-63",
+      "prompt_tokens": 57,
+      "cached_tokens": 32,
+      "computed_tokens": 25,
+      "ttft_s": 19.446062250004616,
+      "queue_s": 8.46699800004717,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-64",
+      "prompt_tokens": 1231,
+      "cached_tokens": 32,
+      "computed_tokens": 1199,
+      "ttft_s": 20.463703709014226,
+      "queue_s": 9.251582792028785,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-65",
+      "prompt_tokens": 199,
+      "cached_tokens": 32,
+      "computed_tokens": 167,
+      "ttft_s": 17.653762834030204,
+      "queue_s": 6.4578429170069285,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-66",
+      "prompt_tokens": 166,
+      "cached_tokens": 32,
+      "computed_tokens": 134,
+      "ttft_s": 17.653762834030204,
+      "queue_s": 7.208628709020559,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-67",
+      "prompt_tokens": 1447,
+      "cached_tokens": 32,
+      "computed_tokens": 1415,
+      "ttft_s": 18.895803667022847,
+      "queue_s": 7.208628709020559,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-68",
+      "prompt_tokens": 371,
+      "cached_tokens": 32,
+      "computed_tokens": 339,
+      "ttft_s": 19.085315750038717,
+      "queue_s": 7.609101167006884,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-69",
+      "prompt_tokens": 527,
+      "cached_tokens": 32,
+      "computed_tokens": 495,
+      "ttft_s": 19.45917566702701,
+      "queue_s": 7.609101167006884,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-70",
+      "prompt_tokens": 522,
+      "cached_tokens": 32,
+      "computed_tokens": 490,
+      "ttft_s": 19.82012291700812,
+      "queue_s": 7.820937209005933,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-71",
+      "prompt_tokens": 760,
+      "cached_tokens": 32,
+      "computed_tokens": 728,
+      "ttft_s": 17.372099750034977,
+      "queue_s": 4.820937209005933,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-72",
+      "prompt_tokens": 1764,
+      "cached_tokens": 32,
+      "computed_tokens": 1732,
+      "ttft_s": 18.605535125010647,
+      "queue_s": 5.400878209038638,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-73",
+      "prompt_tokens": 1681,
+      "cached_tokens": 32,
+      "computed_tokens": 1649,
+      "ttft_s": 20.01531225000508,
+      "queue_s": 6.006553125043865,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-74",
+      "prompt_tokens": 134,
+      "cached_tokens": 32,
+      "computed_tokens": 102,
+      "ttft_s": 20.01531225000508,
+      "queue_s": 6.006553125043865,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-75",
+      "prompt_tokens": 2277,
+      "cached_tokens": 32,
+      "computed_tokens": 2245,
+      "ttft_s": 21.902487875020597,
+      "queue_s": 7.1465349170030095,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-76",
+      "prompt_tokens": 89,
+      "cached_tokens": 32,
+      "computed_tokens": 57,
+      "ttft_s": 18.902487875020597,
+      "queue_s": 4.5148541670059785,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-77",
+      "prompt_tokens": 1131,
+      "cached_tokens": 32,
+      "computed_tokens": 1099,
+      "ttft_s": 19.849927375034895,
+      "queue_s": 4.879703625047114,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-78",
+      "prompt_tokens": 2196,
+      "cached_tokens": 32,
+      "computed_tokens": 2164,
+      "ttft_s": 21.55844958400121,
+      "queue_s": 5.068106541992165,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-79",
+      "prompt_tokens": 60,
+      "cached_tokens": 32,
+      "computed_tokens": 28,
+      "ttft_s": 21.55844958400121,
+      "queue_s": 5.470769042032771,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-80",
+      "prompt_tokens": 991,
+      "cached_tokens": 32,
+      "computed_tokens": 959,
+      "ttft_s": 22.293841375038028,
+      "queue_s": 6.480810875014868,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-81",
+      "prompt_tokens": 578,
+      "cached_tokens": 32,
+      "computed_tokens": 546,
+      "ttft_s": 22.647490083996672,
+      "queue_s": 6.674388334038667,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-82",
+      "prompt_tokens": 808,
+      "cached_tokens": 32,
+      "computed_tokens": 776,
+      "ttft_s": 23.18973962502787,
+      "queue_s": 7.25432908401126,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-83",
+      "prompt_tokens": 1113,
+      "cached_tokens": 32,
+      "computed_tokens": 1081,
+      "ttft_s": 23.932871167024132,
+      "queue_s": 8.875431250024121,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-84",
+      "prompt_tokens": 503,
+      "cached_tokens": 32,
+      "computed_tokens": 471,
+      "ttft_s": 24.2870315000182,
+      "queue_s": 9.260392750031315,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-85",
+      "prompt_tokens": 673,
+      "cached_tokens": 32,
+      "computed_tokens": 641,
+      "ttft_s": 24.820613750023767,
+      "queue_s": 9.65684145904379,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-86",
+      "prompt_tokens": 284,
+      "cached_tokens": 32,
+      "computed_tokens": 252,
+      "ttft_s": 24.992737792024855,
+      "queue_s": 11.047610459034331,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-87",
+      "prompt_tokens": 2671,
+      "cached_tokens": 32,
+      "computed_tokens": 2639,
+      "ttft_s": 24.188252167019527,
+      "queue_s": 8.266527792031411,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-88",
+      "prompt_tokens": 657,
+      "cached_tokens": 32,
+      "computed_tokens": 625,
+      "ttft_s": 24.578236041998025,
+      "queue_s": 8.843299667001702,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-89",
+      "prompt_tokens": 851,
+      "cached_tokens": 32,
+      "computed_tokens": 819,
+      "ttft_s": 25.370684875000734,
+      "queue_s": 10.086323291994631,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-90",
+      "prompt_tokens": 3119,
+      "cached_tokens": 32,
+      "computed_tokens": 3087,
+      "ttft_s": 28.181868709041737,
+      "queue_s": 10.086323291994631,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-91",
+      "prompt_tokens": 1067,
+      "cached_tokens": 32,
+      "computed_tokens": 1035,
+      "ttft_s": 28.98316750000231,
+      "queue_s": 10.272009417007212,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-92",
+      "prompt_tokens": 1319,
+      "cached_tokens": 32,
+      "computed_tokens": 1287,
+      "ttft_s": 27.011868334026076,
+      "queue_s": 7.643032792024314,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-93",
+      "prompt_tokens": 1830,
+      "cached_tokens": 32,
+      "computed_tokens": 1798,
+      "ttft_s": 28.491298584034666,
+      "queue_s": 7.643032792024314,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-94",
+      "prompt_tokens": 1091,
+      "cached_tokens": 32,
+      "computed_tokens": 1059,
+      "ttft_s": 29.29292095900746,
+      "queue_s": 7.999440292012878,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-95",
+      "prompt_tokens": 5143,
+      "cached_tokens": 32,
+      "computed_tokens": 5111,
+      "ttft_s": 34.74150837503839,
+      "queue_s": 11.016030209022574,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-96",
+      "prompt_tokens": 1628,
+      "cached_tokens": 32,
+      "computed_tokens": 1596,
+      "ttft_s": 35.99686745903455,
+      "queue_s": 12.902921584027354,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-97",
+      "prompt_tokens": 7540,
+      "cached_tokens": 32,
+      "computed_tokens": 7508,
+      "ttft_s": 45.2634938340052,
+      "queue_s": 21.97373054199852,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-98",
+      "prompt_tokens": 83,
+      "cached_tokens": 32,
+      "computed_tokens": 51,
+      "ttft_s": 45.462430334009696,
+      "queue_s": 21.97373054199852,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-99",
+      "prompt_tokens": 58,
+      "cached_tokens": 32,
+      "computed_tokens": 26,
+      "ttft_s": 45.462430334009696,
+      "queue_s": 21.97373054199852,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-100",
+      "prompt_tokens": 181,
+      "cached_tokens": 32,
+      "computed_tokens": 149,
+      "ttft_s": 42.462430334009696,
+      "queue_s": 18.97373054199852,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-101",
+      "prompt_tokens": 539,
+      "cached_tokens": 32,
+      "computed_tokens": 507,
+      "ttft_s": 42.88959829200758,
+      "queue_s": 18.97373054199852,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-102",
+      "prompt_tokens": 109,
+      "cached_tokens": 32,
+      "computed_tokens": 77,
+      "ttft_s": 43.101297292043455,
+      "queue_s": 18.97373054199852,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-103",
+      "prompt_tokens": 152,
+      "cached_tokens": 32,
+      "computed_tokens": 120,
+      "ttft_s": 43.101297292043455,
+      "queue_s": 18.97373054199852,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-104",
+      "prompt_tokens": 721,
+      "cached_tokens": 32,
+      "computed_tokens": 689,
+      "ttft_s": 43.7658990000491,
+      "queue_s": 19.17925050004851,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-105",
+      "prompt_tokens": 68,
+      "cached_tokens": 32,
+      "computed_tokens": 36,
+      "ttft_s": 43.7658990000491,
+      "queue_s": 19.17925050004851,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-106",
+      "prompt_tokens": 150,
+      "cached_tokens": 32,
+      "computed_tokens": 118,
+      "ttft_s": 43.7658990000491,
+      "queue_s": 19.17925050004851,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-107",
+      "prompt_tokens": 750,
+      "cached_tokens": 32,
+      "computed_tokens": 718,
+      "ttft_s": 44.382729750010185,
+      "queue_s": 19.17925050004851,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-108",
+      "prompt_tokens": 847,
+      "cached_tokens": 32,
+      "computed_tokens": 815,
+      "ttft_s": 42.014677459024824,
+      "queue_s": 16.76048320904374,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-109",
+      "prompt_tokens": 856,
+      "cached_tokens": 32,
+      "computed_tokens": 824,
+      "ttft_s": 42.84789279202232,
+      "queue_s": 18.1431352920481,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-110",
+      "prompt_tokens": 1029,
+      "cached_tokens": 32,
+      "computed_tokens": 997,
+      "ttft_s": 43.500641499995254,
+      "queue_s": 18.67634766700212,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-111",
+      "prompt_tokens": 1426,
+      "cached_tokens": 32,
+      "computed_tokens": 1394,
+      "ttft_s": 44.84570800000802,
+      "queue_s": 21.206297333992552,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-112",
+      "prompt_tokens": 531,
+      "cached_tokens": 32,
+      "computed_tokens": 499,
+      "ttft_s": 45.27707820903743,
+      "queue_s": 21.206297333992552,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-113",
+      "prompt_tokens": 577,
+      "cached_tokens": 32,
+      "computed_tokens": 545,
+      "ttft_s": 45.71283916704124,
+      "queue_s": 21.206297333992552,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-114",
+      "prompt_tokens": 221,
+      "cached_tokens": 32,
+      "computed_tokens": 189,
+      "ttft_s": 45.92574279202381,
+      "queue_s": 21.206297333992552,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-115",
+      "prompt_tokens": 76,
+      "cached_tokens": 32,
+      "computed_tokens": 44,
+      "ttft_s": 45.92574279202381,
+      "queue_s": 21.206297333992552,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-116",
+      "prompt_tokens": 533,
+      "cached_tokens": 32,
+      "computed_tokens": 501,
+      "ttft_s": 46.365345625032205,
+      "queue_s": 21.206297333992552,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-117",
+      "prompt_tokens": 57,
+      "cached_tokens": 32,
+      "computed_tokens": 25,
+      "ttft_s": 46.365345625032205,
+      "queue_s": 21.206297333992552,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-118",
+      "prompt_tokens": 1462,
+      "cached_tokens": 32,
+      "computed_tokens": 1430,
+      "ttft_s": 47.47071612504078,
+      "queue_s": 23.680334167031106,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-119",
+      "prompt_tokens": 5449,
+      "cached_tokens": 32,
+      "computed_tokens": 5417,
+      "ttft_s": 50.362481750034725,
+      "queue_s": 26.34409879201464,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-120",
+      "prompt_tokens": 323,
+      "cached_tokens": 32,
+      "computed_tokens": 291,
+      "ttft_s": 50.53689812503196,
+      "queue_s": 26.34409879201464,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-121",
+      "prompt_tokens": 379,
+      "cached_tokens": 32,
+      "computed_tokens": 347,
+      "ttft_s": 50.71044629202131,
+      "queue_s": 26.34409879201464,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-122",
+      "prompt_tokens": 966,
+      "cached_tokens": 32,
+      "computed_tokens": 934,
+      "ttft_s": 51.4465719999969,
+      "queue_s": 26.560994667011776,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-123",
+      "prompt_tokens": 4353,
+      "cached_tokens": 32,
+      "computed_tokens": 4321,
+      "ttft_s": 55.63994954201532,
+      "queue_s": 37.76825987502141,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-124",
+      "prompt_tokens": 824,
+      "cached_tokens": 32,
+      "computed_tokens": 792,
+      "ttft_s": 56.19260433404613,
+      "queue_s": 37.76825987502141,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-125",
+      "prompt_tokens": 119,
+      "cached_tokens": 32,
+      "computed_tokens": 87,
+      "ttft_s": 56.19260433404613,
+      "queue_s": 37.76825987502141,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-126",
+      "prompt_tokens": 57,
+      "cached_tokens": 32,
+      "computed_tokens": 25,
+      "ttft_s": 53.19160433404613,
+      "queue_s": 34.76725987502141,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-127",
+      "prompt_tokens": 56,
+      "cached_tokens": 32,
+      "computed_tokens": 24,
+      "ttft_s": 53.19160433404613,
+      "queue_s": 34.76725987502141,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-128",
+      "prompt_tokens": 1697,
+      "cached_tokens": 32,
+      "computed_tokens": 1665,
+      "ttft_s": 54.64154941699235,
+      "queue_s": 34.76725987502141,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-129",
+      "prompt_tokens": 396,
+      "cached_tokens": 32,
+      "computed_tokens": 364,
+      "ttft_s": 54.83132029202534,
+      "queue_s": 34.76725987502141,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-130",
+      "prompt_tokens": 135,
+      "cached_tokens": 32,
+      "computed_tokens": 103,
+      "ttft_s": 55.01938287500525,
+      "queue_s": 36.2185642090044,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-131",
+      "prompt_tokens": 703,
+      "cached_tokens": 32,
+      "computed_tokens": 671,
+      "ttft_s": 55.409778041997924,
+      "queue_s": 36.84831437503453,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-132",
+      "prompt_tokens": 964,
+      "cached_tokens": 32,
+      "computed_tokens": 932,
+      "ttft_s": 53.20049745903816,
+      "queue_s": 36.92645670904312,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-133",
+      "prompt_tokens": 189,
+      "cached_tokens": 32,
+      "computed_tokens": 157,
+      "ttft_s": 53.38915783399716,
+      "queue_s": 36.92645670904312,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-134",
+      "prompt_tokens": 3122,
+      "cached_tokens": 32,
+      "computed_tokens": 3090,
+      "ttft_s": 56.18715962499846,
+      "queue_s": 38.03515370900277,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-135",
+      "prompt_tokens": 58,
+      "cached_tokens": 32,
+      "computed_tokens": 26,
+      "ttft_s": 56.18715962499846,
+      "queue_s": 38.03515370900277,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-136",
+      "prompt_tokens": 1330,
+      "cached_tokens": 32,
+      "computed_tokens": 1298,
+      "ttft_s": 57.19176033401163,
+      "queue_s": 38.03515370900277,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-137",
+      "prompt_tokens": 490,
+      "cached_tokens": 32,
+      "computed_tokens": 458,
+      "ttft_s": 57.57072275003884,
+      "queue_s": 38.471183917019516,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-138",
+      "prompt_tokens": 126,
+      "cached_tokens": 32,
+      "computed_tokens": 94,
+      "ttft_s": 57.57072275003884,
+      "queue_s": 38.65701641701162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-139",
+      "prompt_tokens": 60,
+      "cached_tokens": 32,
+      "computed_tokens": 28,
+      "ttft_s": 57.57072275003884,
+      "queue_s": 38.65701641701162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-140",
+      "prompt_tokens": 187,
+      "cached_tokens": 32,
+      "computed_tokens": 155,
+      "ttft_s": 57.759966292011086,
+      "queue_s": 38.65701641701162,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-141",
+      "prompt_tokens": 68,
+      "cached_tokens": 32,
+      "computed_tokens": 36,
+      "ttft_s": 54.759966292011086,
+      "queue_s": 35.84313358401414,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-142",
+      "prompt_tokens": 828,
+      "cached_tokens": 32,
+      "computed_tokens": 796,
+      "ttft_s": 55.34559837501729,
+      "queue_s": 36.4610151250381,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-143",
+      "prompt_tokens": 2566,
+      "cached_tokens": 32,
+      "computed_tokens": 2534,
+      "ttft_s": 57.47111241699895,
+      "queue_s": 36.68525533401407,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-144",
+      "prompt_tokens": 1539,
+      "cached_tokens": 32,
+      "computed_tokens": 1507,
+      "ttft_s": 58.67838254204253,
+      "queue_s": 36.91939237504266,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-145",
+      "prompt_tokens": 57,
+      "cached_tokens": 32,
+      "computed_tokens": 25,
+      "ttft_s": 58.67838254204253,
+      "queue_s": 36.91939237504266,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-146",
+      "prompt_tokens": 68,
+      "cached_tokens": 32,
+      "computed_tokens": 36,
+      "ttft_s": 58.67838254204253,
+      "queue_s": 37.41086466703564,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-147",
+      "prompt_tokens": 354,
+      "cached_tokens": 32,
+      "computed_tokens": 322,
+      "ttft_s": 58.86317537503783,
+      "queue_s": 37.41086466703564,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-148",
+      "prompt_tokens": 372,
+      "cached_tokens": 32,
+      "computed_tokens": 340,
+      "ttft_s": 59.237196083995514,
+      "queue_s": 39.4090108340024,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-149",
+      "prompt_tokens": 319,
+      "cached_tokens": 32,
+      "computed_tokens": 287,
+      "ttft_s": 56.412729667034,
+      "queue_s": 38.36407287500333,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-150",
+      "prompt_tokens": 589,
+      "cached_tokens": 32,
+      "computed_tokens": 557,
+      "ttft_s": 56.79176925000502,
+      "queue_s": 39.62434275000123,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-151",
+      "prompt_tokens": 137,
+      "cached_tokens": 32,
+      "computed_tokens": 105,
+      "ttft_s": 56.79176925000502,
+      "queue_s": 39.80936116701923,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-152",
+      "prompt_tokens": 669,
+      "cached_tokens": 32,
+      "computed_tokens": 637,
+      "ttft_s": 57.360370000009425,
+      "queue_s": 41.63600341702113,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-153",
+      "prompt_tokens": 585,
+      "cached_tokens": 32,
+      "computed_tokens": 553,
+      "ttft_s": 57.75544700003229,
+      "queue_s": 44.375938959012274,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-154",
+      "prompt_tokens": 61,
+      "cached_tokens": 32,
+      "computed_tokens": 29,
+      "ttft_s": 57.75544700003229,
+      "queue_s": 45.191056334006134,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-155",
+      "prompt_tokens": 1170,
+      "cached_tokens": 32,
+      "computed_tokens": 1138,
+      "ttft_s": 58.754408000037074,
+      "queue_s": 46.01979225000832,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-156",
+      "prompt_tokens": 126,
+      "cached_tokens": 32,
+      "computed_tokens": 94,
+      "ttft_s": 55.754408000037074,
+      "queue_s": 45.23383433400886,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-157",
+      "prompt_tokens": 410,
+      "cached_tokens": 32,
+      "computed_tokens": 378,
+      "ttft_s": 55.94934633403318,
+      "queue_s": 45.457747959007975,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-158",
+      "prompt_tokens": 58,
+      "cached_tokens": 32,
+      "computed_tokens": 26,
+      "ttft_s": 56.137823208991904,
+      "queue_s": 45.685507584013976,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-159",
+      "prompt_tokens": 356,
+      "cached_tokens": 32,
+      "computed_tokens": 324,
+      "ttft_s": 56.31778879201738,
+      "queue_s": 46.15781612502178,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-160",
+      "prompt_tokens": 119,
+      "cached_tokens": 32,
+      "computed_tokens": 87,
+      "ttft_s": 56.31778879201738,
+      "queue_s": 46.94852966704639,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-161",
+      "prompt_tokens": 87,
+      "cached_tokens": 32,
+      "computed_tokens": 55,
+      "ttft_s": 56.31778879201738,
+      "queue_s": 47.18757083400851,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-162",
+      "prompt_tokens": 56,
+      "cached_tokens": 32,
+      "computed_tokens": 24,
+      "ttft_s": 53.31778879201738,
+      "queue_s": 45.57125654199626,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-163",
+      "prompt_tokens": 712,
+      "cached_tokens": 32,
+      "computed_tokens": 680,
+      "ttft_s": 53.91042420902522,
+      "queue_s": 45.57125654199626,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-164",
+      "prompt_tokens": 170,
+      "cached_tokens": 32,
+      "computed_tokens": 138,
+      "ttft_s": 54.096603459038306,
+      "queue_s": 46.15070645901142,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-165",
+      "prompt_tokens": 804,
+      "cached_tokens": 32,
+      "computed_tokens": 772,
+      "ttft_s": 54.68165179202333,
+      "queue_s": 46.34629695903277,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-166",
+      "prompt_tokens": 1243,
+      "cached_tokens": 32,
+      "computed_tokens": 1211,
+      "ttft_s": 52.49586933403043,
+      "queue_s": 43.34629695903277,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-167",
+      "prompt_tokens": 56,
+      "cached_tokens": 32,
+      "computed_tokens": 24,
+      "ttft_s": 52.667054250021465,
+      "queue_s": 44.76249875000212,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-168",
+      "prompt_tokens": 1145,
+      "cached_tokens": 32,
+      "computed_tokens": 1113,
+      "ttft_s": 53.43218550004531,
+      "queue_s": 45.25227358401753,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-169",
+      "prompt_tokens": 1353,
+      "cached_tokens": 32,
+      "computed_tokens": 1321,
+      "ttft_s": 54.407739917049184,
+      "queue_s": 46.03997287503444,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-170",
+      "prompt_tokens": 444,
+      "cached_tokens": 32,
+      "computed_tokens": 412,
+      "ttft_s": 54.76849333400605,
+      "queue_s": 47.23734370904276,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-171",
+      "prompt_tokens": 96,
+      "cached_tokens": 32,
+      "computed_tokens": 64,
+      "ttft_s": 51.76949333400606,
+      "queue_s": 44.238343709042766,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-172",
+      "prompt_tokens": 684,
+      "cached_tokens": 32,
+      "computed_tokens": 652,
+      "ttft_s": 52.14137420903333,
+      "queue_s": 44.41417987500225,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-173",
+      "prompt_tokens": 748,
+      "cached_tokens": 32,
+      "computed_tokens": 716,
+      "ttft_s": 52.676776167016016,
+      "queue_s": 44.97670783400443,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-174",
+      "prompt_tokens": 62,
+      "cached_tokens": 32,
+      "computed_tokens": 30,
+      "ttft_s": 52.676776167016016,
+      "queue_s": 45.169672042025724,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-175",
+      "prompt_tokens": 466,
+      "cached_tokens": 32,
+      "computed_tokens": 434,
+      "ttft_s": 53.04749887501728,
+      "queue_s": 45.75703899999988,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-176",
+      "prompt_tokens": 68,
+      "cached_tokens": 32,
+      "computed_tokens": 36,
+      "ttft_s": 53.04749887501728,
+      "queue_s": 45.75703899999988,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-177",
+      "prompt_tokens": 895,
+      "cached_tokens": 32,
+      "computed_tokens": 863,
+      "ttft_s": 53.802668042026,
+      "queue_s": 46.13617533399864,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-178",
+      "prompt_tokens": 6430,
+      "cached_tokens": 32,
+      "computed_tokens": 6398,
+      "ttft_s": 61.06197258400405,
+      "queue_s": 46.950789584032265,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-179",
+      "prompt_tokens": 4719,
+      "cached_tokens": 32,
+      "computed_tokens": 4687,
+      "ttft_s": 65.76017416700395,
+      "queue_s": 47.31906645903271,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-180",
+      "prompt_tokens": 953,
+      "cached_tokens": 32,
+      "computed_tokens": 921,
+      "ttft_s": 66.38896116702725,
+      "queue_s": 47.7077456250079,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-181",
+      "prompt_tokens": 633,
+      "cached_tokens": 32,
+      "computed_tokens": 601,
+      "ttft_s": 63.9980393750011,
+      "queue_s": 44.9112785840407,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-182",
+      "prompt_tokens": 306,
+      "cached_tokens": 32,
+      "computed_tokens": 274,
+      "ttft_s": 64.19986962503754,
+      "queue_s": 44.9112785840407,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-183",
+      "prompt_tokens": 287,
+      "cached_tokens": 32,
+      "computed_tokens": 255,
+      "ttft_s": 64.38265133404639,
+      "queue_s": 45.48414758400759,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-184",
+      "prompt_tokens": 56,
+      "cached_tokens": 32,
+      "computed_tokens": 24,
+      "ttft_s": 64.38265133404639,
+      "queue_s": 45.68221395899309,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-185",
+      "prompt_tokens": 1282,
+      "cached_tokens": 32,
+      "computed_tokens": 1250,
+      "ttft_s": 65.38786150002852,
+      "queue_s": 46.071426875016186,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-186",
+      "prompt_tokens": 621,
+      "cached_tokens": 32,
+      "computed_tokens": 589,
+      "ttft_s": 65.7745937500149,
+      "queue_s": 46.28519179200521,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-187",
+      "prompt_tokens": 74,
+      "cached_tokens": 32,
+      "computed_tokens": 42,
+      "ttft_s": 65.7745937500149,
+      "queue_s": 46.28519179200521,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-188",
+      "prompt_tokens": 580,
+      "cached_tokens": 32,
+      "computed_tokens": 548,
+      "ttft_s": 66.16022766701644,
+      "queue_s": 46.49638625001535,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-189",
+      "prompt_tokens": 4497,
+      "cached_tokens": 32,
+      "computed_tokens": 4465,
+      "ttft_s": 70.84245787502732,
+      "queue_s": 46.85097179200966,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-190",
+      "prompt_tokens": 84,
+      "cached_tokens": 32,
+      "computed_tokens": 52,
+      "ttft_s": 70.84245787502732,
+      "queue_s": 46.85097179200966,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-191",
+      "prompt_tokens": 132,
+      "cached_tokens": 32,
+      "computed_tokens": 100,
+      "ttft_s": 70.84245787502732,
+      "queue_s": 47.23742337501608,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-192",
+      "prompt_tokens": 1035,
+      "cached_tokens": 32,
+      "computed_tokens": 1003,
+      "ttft_s": 71.61238104203949,
+      "queue_s": 48.2033672920079,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-193",
+      "prompt_tokens": 1065,
+      "cached_tokens": 32,
+      "computed_tokens": 1033,
+      "ttft_s": 69.38526350003667,
+      "queue_s": 45.4083269170369,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-194",
+      "prompt_tokens": 102,
+      "cached_tokens": 32,
+      "computed_tokens": 70,
+      "ttft_s": 69.57256658404367,
+      "queue_s": 45.95027133403346,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-195",
+      "prompt_tokens": 96,
+      "cached_tokens": 32,
+      "computed_tokens": 64,
+      "ttft_s": 69.57256658404367,
+      "queue_s": 46.1404951250297,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-196",
+      "prompt_tokens": 529,
+      "cached_tokens": 32,
+      "computed_tokens": 497,
+      "ttft_s": 69.95439679204719,
+      "queue_s": 46.30713483400177,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-197",
+      "prompt_tokens": 1056,
+      "cached_tokens": 32,
+      "computed_tokens": 1024,
+      "ttft_s": 70.74320262501715,
+      "queue_s": 46.67622079199646,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-198",
+      "prompt_tokens": 1039,
+      "cached_tokens": 32,
+      "computed_tokens": 1007,
+      "ttft_s": 71.55756591702811,
+      "queue_s": 48.38375608401839,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-199",
+      "prompt_tokens": 1249,
+      "cached_tokens": 32,
+      "computed_tokens": 1217,
+      "ttft_s": 72.48170929204207,
+      "queue_s": 49.06379779201234,
+      "preemptions": 0,
+      "finish_reason": "length"
+     }
+    ]
+   },
+   "cache_off": {
+    "timing_resolved": "arrival",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 0,
+     "computed_tokens": 173977,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.0,
+    "evictions": 0,
+    "peak_live_blocks": 1011,
+    "steps": 717,
+    "wall_s": 152.70620504103135,
+    "ttft_s": {
+     "p50": 45.18109516700497,
+     "p90": 68.74526363402256,
+     "p99": 77.48766146608803
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "none",
+     "timing": "arrival",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    },
+    "rows": [
+     {
+      "call_id": "conversation-0",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 0.4587824170012027,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-1",
+      "prompt_tokens": 458,
+      "cached_tokens": 0,
+      "computed_tokens": 458,
+      "ttft_s": 0.4587824170012027,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-2",
+      "prompt_tokens": 453,
+      "cached_tokens": 0,
+      "computed_tokens": 453,
+      "ttft_s": 0.7778738749912009,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-3",
+      "prompt_tokens": 144,
+      "cached_tokens": 0,
+      "computed_tokens": 144,
+      "ttft_s": 0.7778738749912009,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-4",
+      "prompt_tokens": 423,
+      "cached_tokens": 0,
+      "computed_tokens": 423,
+      "ttft_s": 1.0953618750208989,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-5",
+      "prompt_tokens": 303,
+      "cached_tokens": 0,
+      "computed_tokens": 303,
+      "ttft_s": 1.254148542007897,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-6",
+      "prompt_tokens": 1447,
+      "cached_tokens": 0,
+      "computed_tokens": 1447,
+      "ttft_s": 2.3317224999773316,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-7",
+      "prompt_tokens": 1681,
+      "cached_tokens": 0,
+      "computed_tokens": 1681,
+      "ttft_s": 3.4682535839965567,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-8",
+      "prompt_tokens": 657,
+      "cached_tokens": 0,
+      "computed_tokens": 657,
+      "ttft_s": 3.9888345840154216,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-9",
+      "prompt_tokens": 1091,
+      "cached_tokens": 0,
+      "computed_tokens": 1091,
+      "ttft_s": 4.7656882089795545,
+      "queue_s": 7.23340199328959e-05,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-10",
+      "prompt_tokens": 847,
+      "cached_tokens": 0,
+      "computed_tokens": 847,
+      "ttft_s": 2.3425252090091817,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-11",
+      "prompt_tokens": 5449,
+      "cached_tokens": 0,
+      "computed_tokens": 5449,
+      "ttft_s": 8.291040083975531,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-12",
+      "prompt_tokens": 396,
+      "cached_tokens": 0,
+      "computed_tokens": 396,
+      "ttft_s": 8.481070833979174,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-13",
+      "prompt_tokens": 126,
+      "cached_tokens": 0,
+      "computed_tokens": 126,
+      "ttft_s": 8.664689042023383,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-14",
+      "prompt_tokens": 458,
+      "cached_tokens": 0,
+      "computed_tokens": 458,
+      "ttft_s": 9.033280416973867,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-15",
+      "prompt_tokens": 589,
+      "cached_tokens": 0,
+      "computed_tokens": 589,
+      "ttft_s": 9.423978374979924,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-16",
+      "prompt_tokens": 58,
+      "cached_tokens": 0,
+      "computed_tokens": 58,
+      "ttft_s": 9.423978374979924,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-17",
+      "prompt_tokens": 803,
+      "cached_tokens": 0,
+      "computed_tokens": 803,
+      "ttft_s": 10.01566404197365,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-18",
+      "prompt_tokens": 1282,
+      "cached_tokens": 0,
+      "computed_tokens": 1282,
+      "ttft_s": 11.04664454201702,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-19",
+      "prompt_tokens": 1039,
+      "cached_tokens": 0,
+      "computed_tokens": 1039,
+      "ttft_s": 11.851880999980494,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-20",
+      "prompt_tokens": 1648,
+      "cached_tokens": 0,
+      "computed_tokens": 1648,
+      "ttft_s": 13.354646374995355,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-21",
+      "prompt_tokens": 379,
+      "cached_tokens": 0,
+      "computed_tokens": 379,
+      "ttft_s": 13.537245624989737,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-22",
+      "prompt_tokens": 373,
+      "cached_tokens": 0,
+      "computed_tokens": 373,
+      "ttft_s": 13.895228624984156,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-23",
+      "prompt_tokens": 709,
+      "cached_tokens": 0,
+      "computed_tokens": 709,
+      "ttft_s": 14.278175249986816,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-24",
+      "prompt_tokens": 949,
+      "cached_tokens": 0,
+      "computed_tokens": 949,
+      "ttft_s": 15.05503312498331,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-25",
+      "prompt_tokens": 2871,
+      "cached_tokens": 0,
+      "computed_tokens": 2871,
+      "ttft_s": 17.54111945902696,
+      "queue_s": 0.05813787499209866,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-26",
+      "prompt_tokens": 66,
+      "cached_tokens": 0,
+      "computed_tokens": 66,
+      "ttft_s": 14.725553750013002,
+      "queue_s": 0.11470612500468302,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-27",
+      "prompt_tokens": 357,
+      "cached_tokens": 0,
+      "computed_tokens": 357,
+      "ttft_s": 14.916412084024866,
+      "queue_s": 0.11470612500468302,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-28",
+      "prompt_tokens": 453,
+      "cached_tokens": 0,
+      "computed_tokens": 453,
+      "ttft_s": 15.285273792000023,
+      "queue_s": 0.11470612500468302,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-29",
+      "prompt_tokens": 648,
+      "cached_tokens": 0,
+      "computed_tokens": 648,
+      "ttft_s": 12.663424625003245,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-30",
+      "prompt_tokens": 93,
+      "cached_tokens": 0,
+      "computed_tokens": 93,
+      "ttft_s": 12.845534541993402,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-31",
+      "prompt_tokens": 961,
+      "cached_tokens": 0,
+      "computed_tokens": 961,
+      "ttft_s": 13.442890250007622,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-32",
+      "prompt_tokens": 238,
+      "cached_tokens": 0,
+      "computed_tokens": 238,
+      "ttft_s": 13.626080834015738,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-33",
+      "prompt_tokens": 549,
+      "cached_tokens": 0,
+      "computed_tokens": 549,
+      "ttft_s": 14.19072483398486,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-34",
+      "prompt_tokens": 1635,
+      "cached_tokens": 0,
+      "computed_tokens": 1635,
+      "ttft_s": 15.434238791989628,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-35",
+      "prompt_tokens": 1040,
+      "cached_tokens": 0,
+      "computed_tokens": 1040,
+      "ttft_s": 16.212732083979063,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-36",
+      "prompt_tokens": 144,
+      "cached_tokens": 0,
+      "computed_tokens": 144,
+      "ttft_s": 16.40093554201303,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-37",
+      "prompt_tokens": 70,
+      "cached_tokens": 0,
+      "computed_tokens": 70,
+      "ttft_s": 16.40093554201303,
+      "queue_s": 0.31504470901563764,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-38",
+      "prompt_tokens": 227,
+      "cached_tokens": 0,
+      "computed_tokens": 227,
+      "ttft_s": 13.588587499980349,
+      "queue_s": 0.033752874995116144,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-39",
+      "prompt_tokens": 128,
+      "cached_tokens": 0,
+      "computed_tokens": 128,
+      "ttft_s": 13.588587499980349,
+      "queue_s": 0.033752874995116144,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-40",
+      "prompt_tokens": 119,
+      "cached_tokens": 0,
+      "computed_tokens": 119,
+      "ttft_s": 13.773346166999545,
+      "queue_s": 0.033752874995116144,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-41",
+      "prompt_tokens": 878,
+      "cached_tokens": 0,
+      "computed_tokens": 878,
+      "ttft_s": 14.360903625027277,
+      "queue_s": 0.033752874995116144,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-42",
+      "prompt_tokens": 756,
+      "cached_tokens": 0,
+      "computed_tokens": 756,
+      "ttft_s": 14.942936000006739,
+      "queue_s": 0.033752874995116144,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-43",
+      "prompt_tokens": 67,
+      "cached_tokens": 0,
+      "computed_tokens": 67,
+      "ttft_s": 14.942936000006739,
+      "queue_s": 1.8307298750150949,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-44",
+      "prompt_tokens": 601,
+      "cached_tokens": 0,
+      "computed_tokens": 601,
+      "ttft_s": 15.510153334005736,
+      "queue_s": 2.236607083992567,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-45",
+      "prompt_tokens": 1249,
+      "cached_tokens": 0,
+      "computed_tokens": 1249,
+      "ttft_s": 16.49407641700236,
+      "queue_s": 4.13827295898227,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-46",
+      "prompt_tokens": 408,
+      "cached_tokens": 0,
+      "computed_tokens": 408,
+      "ttft_s": 13.675852334010415,
+      "queue_s": 1.3551710000028834,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-47",
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "computed_tokens": 57,
+      "ttft_s": 13.675852334010415,
+      "queue_s": 1.8955719590303488,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-48",
+      "prompt_tokens": 337,
+      "cached_tokens": 0,
+      "computed_tokens": 337,
+      "ttft_s": 14.02131304203067,
+      "queue_s": 3.2410015420173295,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-49",
+      "prompt_tokens": 1477,
+      "cached_tokens": 0,
+      "computed_tokens": 1477,
+      "ttft_s": 14.981633667019196,
+      "queue_s": 3.8542662920081057,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-50",
+      "prompt_tokens": 2399,
+      "cached_tokens": 0,
+      "computed_tokens": 2399,
+      "ttft_s": 17.001666916999966,
+      "queue_s": 3.8542662920081057,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-51",
+      "prompt_tokens": 472,
+      "cached_tokens": 0,
+      "computed_tokens": 472,
+      "ttft_s": 17.368521708995104,
+      "queue_s": 4.0692835000227205,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-52",
+      "prompt_tokens": 561,
+      "cached_tokens": 0,
+      "computed_tokens": 561,
+      "ttft_s": 17.74059879197739,
+      "queue_s": 5.915545709023718,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-53",
+      "prompt_tokens": 1516,
+      "cached_tokens": 0,
+      "computed_tokens": 1516,
+      "ttft_s": 18.954076708992943,
+      "queue_s": 6.098394084023312,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-54",
+      "prompt_tokens": 986,
+      "cached_tokens": 0,
+      "computed_tokens": 986,
+      "ttft_s": 19.726607166987378,
+      "queue_s": 6.284605499997269,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-55",
+      "prompt_tokens": 1732,
+      "cached_tokens": 0,
+      "computed_tokens": 1732,
+      "ttft_s": 20.96226433402626,
+      "queue_s": 7.233824542025104,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-56",
+      "prompt_tokens": 691,
+      "cached_tokens": 0,
+      "computed_tokens": 691,
+      "ttft_s": 21.531822749995627,
+      "queue_s": 7.443232833989896,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-57",
+      "prompt_tokens": 303,
+      "cached_tokens": 0,
+      "computed_tokens": 303,
+      "ttft_s": 21.72056425001938,
+      "queue_s": 8.191085959027987,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-58",
+      "prompt_tokens": 147,
+      "cached_tokens": 0,
+      "computed_tokens": 147,
+      "ttft_s": 21.906695541983936,
+      "queue_s": 8.588831417029724,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-59",
+      "prompt_tokens": 59,
+      "cached_tokens": 0,
+      "computed_tokens": 59,
+      "ttft_s": 21.906695541983936,
+      "queue_s": 10.588924499985296,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-60",
+      "prompt_tokens": 881,
+      "cached_tokens": 0,
+      "computed_tokens": 881,
+      "ttft_s": 22.68763633398339,
+      "queue_s": 10.773789624974597,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-61",
+      "prompt_tokens": 496,
+      "cached_tokens": 0,
+      "computed_tokens": 496,
+      "ttft_s": 19.883319500018843,
+      "queue_s": 8.361319124989677,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-62",
+      "prompt_tokens": 868,
+      "cached_tokens": 0,
+      "computed_tokens": 868,
+      "ttft_s": 20.67329929198604,
+      "queue_s": 8.54898266698001,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-63",
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "computed_tokens": 57,
+      "ttft_s": 20.67329929198604,
+      "queue_s": 9.133417624980211,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-64",
+      "prompt_tokens": 1231,
+      "cached_tokens": 0,
+      "computed_tokens": 1231,
+      "ttft_s": 21.690182292019017,
+      "queue_s": 9.69751999998698,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-65",
+      "prompt_tokens": 199,
+      "cached_tokens": 0,
+      "computed_tokens": 199,
+      "ttft_s": 18.883932541997638,
+      "queue_s": 7.090951042016968,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-66",
+      "prompt_tokens": 166,
+      "cached_tokens": 0,
+      "computed_tokens": 166,
+      "ttft_s": 18.883932541997638,
+      "queue_s": 7.675928791984916,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-67",
+      "prompt_tokens": 1447,
+      "cached_tokens": 0,
+      "computed_tokens": 1447,
+      "ttft_s": 20.11191041697748,
+      "queue_s": 8.02139112498844,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-68",
+      "prompt_tokens": 371,
+      "cached_tokens": 0,
+      "computed_tokens": 371,
+      "ttft_s": 20.303412917011883,
+      "queue_s": 8.197160916985013,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-69",
+      "prompt_tokens": 527,
+      "cached_tokens": 0,
+      "computed_tokens": 527,
+      "ttft_s": 20.673032208986115,
+      "queue_s": 8.577216834004503,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-70",
+      "prompt_tokens": 522,
+      "cached_tokens": 0,
+      "computed_tokens": 522,
+      "ttft_s": 21.025848958990537,
+      "queue_s": 8.577216834004503,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-71",
+      "prompt_tokens": 760,
+      "cached_tokens": 0,
+      "computed_tokens": 760,
+      "ttft_s": 18.569831124972552,
+      "queue_s": 5.775063709006645,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-72",
+      "prompt_tokens": 1764,
+      "cached_tokens": 0,
+      "computed_tokens": 1764,
+      "ttft_s": 19.968917125021107,
+      "queue_s": 5.775063709006645,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-73",
+      "prompt_tokens": 1681,
+      "cached_tokens": 0,
+      "computed_tokens": 1681,
+      "ttft_s": 21.379273209022358,
+      "queue_s": 6.503625541983638,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-74",
+      "prompt_tokens": 134,
+      "cached_tokens": 0,
+      "computed_tokens": 134,
+      "ttft_s": 21.379273209022358,
+      "queue_s": 6.694334917003289,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-75",
+      "prompt_tokens": 2277,
+      "cached_tokens": 0,
+      "computed_tokens": 2277,
+      "ttft_s": 23.239973500021733,
+      "queue_s": 7.783565916994121,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-76",
+      "prompt_tokens": 89,
+      "cached_tokens": 0,
+      "computed_tokens": 89,
+      "ttft_s": 20.418472749996,
+      "queue_s": 5.184561041998677,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-77",
+      "prompt_tokens": 1131,
+      "cached_tokens": 0,
+      "computed_tokens": 1131,
+      "ttft_s": 21.195323417021427,
+      "queue_s": 5.5545476250117645,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-78",
+      "prompt_tokens": 2196,
+      "cached_tokens": 0,
+      "computed_tokens": 2196,
+      "ttft_s": 23.121599750011228,
+      "queue_s": 5.740925166988745,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-79",
+      "prompt_tokens": 60,
+      "cached_tokens": 0,
+      "computed_tokens": 60,
+      "ttft_s": 23.121599750011228,
+      "queue_s": 6.316567874979228,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-80",
+      "prompt_tokens": 991,
+      "cached_tokens": 0,
+      "computed_tokens": 991,
+      "ttft_s": 23.896252334001474,
+      "queue_s": 7.337395833979826,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-81",
+      "prompt_tokens": 578,
+      "cached_tokens": 0,
+      "computed_tokens": 578,
+      "ttft_s": 24.26453758397838,
+      "queue_s": 7.537934917025268,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-82",
+      "prompt_tokens": 808,
+      "cached_tokens": 0,
+      "computed_tokens": 808,
+      "ttft_s": 24.829378459020518,
+      "queue_s": 8.312571041984484,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-83",
+      "prompt_tokens": 1113,
+      "cached_tokens": 0,
+      "computed_tokens": 1113,
+      "ttft_s": 25.793356583977584,
+      "queue_s": 9.907080583972856,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-84",
+      "prompt_tokens": 503,
+      "cached_tokens": 0,
+      "computed_tokens": 503,
+      "ttft_s": 26.162993917008862,
+      "queue_s": 10.296845374978147,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-85",
+      "prompt_tokens": 673,
+      "cached_tokens": 0,
+      "computed_tokens": 673,
+      "ttft_s": 26.543921416974626,
+      "queue_s": 10.687989166995976,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-86",
+      "prompt_tokens": 284,
+      "cached_tokens": 0,
+      "computed_tokens": 284,
+      "ttft_s": 26.727043459017295,
+      "queue_s": 12.06833308399655,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-87",
+      "prompt_tokens": 2671,
+      "cached_tokens": 0,
+      "computed_tokens": 2671,
+      "ttft_s": 26.225857459008694,
+      "queue_s": 9.272088084020652,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-88",
+      "prompt_tokens": 657,
+      "cached_tokens": 0,
+      "computed_tokens": 657,
+      "ttft_s": 26.62344833399402,
+      "queue_s": 9.884265417000279,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-89",
+      "prompt_tokens": 851,
+      "cached_tokens": 0,
+      "computed_tokens": 851,
+      "ttft_s": 27.40905058401404,
+      "queue_s": 11.112372083996888,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-90",
+      "prompt_tokens": 3119,
+      "cached_tokens": 0,
+      "computed_tokens": 3119,
+      "ttft_s": 30.199626917019486,
+      "queue_s": 11.303880084014963,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-91",
+      "prompt_tokens": 1067,
+      "cached_tokens": 0,
+      "computed_tokens": 1067,
+      "ttft_s": 30.99172712501604,
+      "queue_s": 11.303880084014963,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-92",
+      "prompt_tokens": 1319,
+      "cached_tokens": 0,
+      "computed_tokens": 1319,
+      "ttft_s": 29.02285279199714,
+      "queue_s": 8.486158750019968,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-93",
+      "prompt_tokens": 1830,
+      "cached_tokens": 0,
+      "computed_tokens": 1830,
+      "ttft_s": 30.496550583979115,
+      "queue_s": 8.845516042027157,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-94",
+      "prompt_tokens": 1091,
+      "cached_tokens": 0,
+      "computed_tokens": 1091,
+      "ttft_s": 31.295618999982253,
+      "queue_s": 9.026258083991706,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-95",
+      "prompt_tokens": 5143,
+      "cached_tokens": 0,
+      "computed_tokens": 5143,
+      "ttft_s": 36.892408167012036,
+      "queue_s": 12.379704167018645,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-96",
+      "prompt_tokens": 1628,
+      "cached_tokens": 0,
+      "computed_tokens": 1628,
+      "ttft_s": 38.12563595897518,
+      "queue_s": 16.653414667001925,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-97",
+      "prompt_tokens": 7540,
+      "cached_tokens": 0,
+      "computed_tokens": 7540,
+      "ttft_s": 47.38670216698665,
+      "queue_s": 23.817618041997775,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-98",
+      "prompt_tokens": 83,
+      "cached_tokens": 0,
+      "computed_tokens": 83,
+      "ttft_s": 47.59322616702411,
+      "queue_s": 23.817618041997775,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-99",
+      "prompt_tokens": 58,
+      "cached_tokens": 0,
+      "computed_tokens": 58,
+      "ttft_s": 47.59322616702411,
+      "queue_s": 23.817618041997775,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-100",
+      "prompt_tokens": 181,
+      "cached_tokens": 0,
+      "computed_tokens": 181,
+      "ttft_s": 44.79417804197874,
+      "queue_s": 20.817618041997775,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-101",
+      "prompt_tokens": 539,
+      "cached_tokens": 0,
+      "computed_tokens": 539,
+      "ttft_s": 45.218281666981056,
+      "queue_s": 21.01313375000609,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-102",
+      "prompt_tokens": 109,
+      "cached_tokens": 0,
+      "computed_tokens": 109,
+      "ttft_s": 45.218281666981056,
+      "queue_s": 21.01313375000609,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-103",
+      "prompt_tokens": 152,
+      "cached_tokens": 0,
+      "computed_tokens": 152,
+      "ttft_s": 45.419212459004484,
+      "queue_s": 21.21715129201766,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-104",
+      "prompt_tokens": 721,
+      "cached_tokens": 0,
+      "computed_tokens": 721,
+      "ttft_s": 46.07079358398914,
+      "queue_s": 21.21715129201766,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-105",
+      "prompt_tokens": 68,
+      "cached_tokens": 0,
+      "computed_tokens": 68,
+      "ttft_s": 46.07079358398914,
+      "queue_s": 21.21715129201766,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-106",
+      "prompt_tokens": 150,
+      "cached_tokens": 0,
+      "computed_tokens": 150,
+      "ttft_s": 46.07079358398914,
+      "queue_s": 21.21715129201766,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-107",
+      "prompt_tokens": 750,
+      "cached_tokens": 0,
+      "computed_tokens": 750,
+      "ttft_s": 46.68954362499062,
+      "queue_s": 21.599568083998747,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-108",
+      "prompt_tokens": 847,
+      "cached_tokens": 0,
+      "computed_tokens": 847,
+      "ttft_s": 44.51239616697421,
+      "queue_s": 19.915796499990392,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-109",
+      "prompt_tokens": 856,
+      "cached_tokens": 0,
+      "computed_tokens": 856,
+      "ttft_s": 45.14390866702888,
+      "queue_s": 20.423046041978523,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-110",
+      "prompt_tokens": 1029,
+      "cached_tokens": 0,
+      "computed_tokens": 1029,
+      "ttft_s": 46.000996791990474,
+      "queue_s": 22.589168875012547,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-111",
+      "prompt_tokens": 1426,
+      "cached_tokens": 0,
+      "computed_tokens": 1426,
+      "ttft_s": 47.36207375000231,
+      "queue_s": 23.212091125024017,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-112",
+      "prompt_tokens": 531,
+      "cached_tokens": 0,
+      "computed_tokens": 531,
+      "ttft_s": 47.79338649997953,
+      "queue_s": 23.212091125024017,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-113",
+      "prompt_tokens": 577,
+      "cached_tokens": 0,
+      "computed_tokens": 577,
+      "ttft_s": 48.22667837498011,
+      "queue_s": 23.212091125024017,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-114",
+      "prompt_tokens": 221,
+      "cached_tokens": 0,
+      "computed_tokens": 221,
+      "ttft_s": 48.44517812499544,
+      "queue_s": 24.87903233402176,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-115",
+      "prompt_tokens": 76,
+      "cached_tokens": 0,
+      "computed_tokens": 76,
+      "ttft_s": 48.44517812499544,
+      "queue_s": 24.87903233402176,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-116",
+      "prompt_tokens": 533,
+      "cached_tokens": 0,
+      "computed_tokens": 533,
+      "ttft_s": 48.87585750001017,
+      "queue_s": 24.87903233402176,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-117",
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "computed_tokens": 57,
+      "ttft_s": 48.87585750001017,
+      "queue_s": 24.87903233402176,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-118",
+      "prompt_tokens": 1462,
+      "cached_tokens": 0,
+      "computed_tokens": 1462,
+      "ttft_s": 50.11806266702479,
+      "queue_s": 27.815689291979652,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-119",
+      "prompt_tokens": 5449,
+      "cached_tokens": 0,
+      "computed_tokens": 5449,
+      "ttft_s": 52.78487195902178,
+      "queue_s": 28.289830499979665,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-120",
+      "prompt_tokens": 323,
+      "cached_tokens": 0,
+      "computed_tokens": 323,
+      "ttft_s": 53.12310141698597,
+      "queue_s": 28.289830499979665,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-121",
+      "prompt_tokens": 379,
+      "cached_tokens": 0,
+      "computed_tokens": 379,
+      "ttft_s": 53.2959980419944,
+      "queue_s": 28.493944542027542,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-122",
+      "prompt_tokens": 966,
+      "cached_tokens": 0,
+      "computed_tokens": 966,
+      "ttft_s": 54.02062887501577,
+      "queue_s": 28.493944542027542,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-123",
+      "prompt_tokens": 4353,
+      "cached_tokens": 0,
+      "computed_tokens": 4353,
+      "ttft_s": 58.19462345902482,
+      "queue_s": 39.85828245897917,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-124",
+      "prompt_tokens": 824,
+      "cached_tokens": 0,
+      "computed_tokens": 824,
+      "ttft_s": 58.75625141699472,
+      "queue_s": 39.85828245897917,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-125",
+      "prompt_tokens": 119,
+      "cached_tokens": 0,
+      "computed_tokens": 119,
+      "ttft_s": 58.94820308401156,
+      "queue_s": 39.85828245897917,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-126",
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "computed_tokens": 57,
+      "ttft_s": 55.94720308401156,
+      "queue_s": 36.85728245897917,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-127",
+      "prompt_tokens": 56,
+      "cached_tokens": 0,
+      "computed_tokens": 56,
+      "ttft_s": 55.94720308401156,
+      "queue_s": 36.85728245897917,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-128",
+      "prompt_tokens": 1697,
+      "cached_tokens": 0,
+      "computed_tokens": 1697,
+      "ttft_s": 57.413150333974045,
+      "queue_s": 38.71855020901421,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-129",
+      "prompt_tokens": 396,
+      "cached_tokens": 0,
+      "computed_tokens": 396,
+      "ttft_s": 57.60000849998323,
+      "queue_s": 38.71855020901421,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-130",
+      "prompt_tokens": 135,
+      "cached_tokens": 0,
+      "computed_tokens": 135,
+      "ttft_s": 57.78572804201394,
+      "queue_s": 38.92690333398059,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-131",
+      "prompt_tokens": 703,
+      "cached_tokens": 0,
+      "computed_tokens": 703,
+      "ttft_s": 58.179615167027805,
+      "queue_s": 42.44567954202648,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-132",
+      "prompt_tokens": 964,
+      "cached_tokens": 0,
+      "computed_tokens": 964,
+      "ttft_s": 55.971394125022925,
+      "queue_s": 39.44567954202648,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-133",
+      "prompt_tokens": 189,
+      "cached_tokens": 0,
+      "computed_tokens": 189,
+      "ttft_s": 56.159541375003755,
+      "queue_s": 40.08857008401537,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-134",
+      "prompt_tokens": 3122,
+      "cached_tokens": 0,
+      "computed_tokens": 3122,
+      "ttft_s": 58.92401299998164,
+      "queue_s": 40.08857008401537,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-135",
+      "prompt_tokens": 58,
+      "cached_tokens": 0,
+      "computed_tokens": 58,
+      "ttft_s": 58.92401299998164,
+      "queue_s": 40.08857008401537,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-136",
+      "prompt_tokens": 1330,
+      "cached_tokens": 0,
+      "computed_tokens": 1330,
+      "ttft_s": 60.10060887498548,
+      "queue_s": 40.08857008401537,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-137",
+      "prompt_tokens": 490,
+      "cached_tokens": 0,
+      "computed_tokens": 490,
+      "ttft_s": 60.47963441698812,
+      "queue_s": 40.688078209001105,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-138",
+      "prompt_tokens": 126,
+      "cached_tokens": 0,
+      "computed_tokens": 126,
+      "ttft_s": 60.47963441698812,
+      "queue_s": 40.90776704199379,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-139",
+      "prompt_tokens": 60,
+      "cached_tokens": 0,
+      "computed_tokens": 60,
+      "ttft_s": 60.47963441698812,
+      "queue_s": 40.90776704199379,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-140",
+      "prompt_tokens": 187,
+      "cached_tokens": 0,
+      "computed_tokens": 187,
+      "ttft_s": 60.66849704197375,
+      "queue_s": 41.1185183749767,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-141",
+      "prompt_tokens": 68,
+      "cached_tokens": 0,
+      "computed_tokens": 68,
+      "ttft_s": 57.66849704197375,
+      "queue_s": 38.1185183749767,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-142",
+      "prompt_tokens": 828,
+      "cached_tokens": 0,
+      "computed_tokens": 828,
+      "ttft_s": 58.23991745902458,
+      "queue_s": 38.68795854202472,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-143",
+      "prompt_tokens": 2566,
+      "cached_tokens": 0,
+      "computed_tokens": 2566,
+      "ttft_s": 60.52736141701462,
+      "queue_s": 39.11067112500314,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-144",
+      "prompt_tokens": 1539,
+      "cached_tokens": 0,
+      "computed_tokens": 1539,
+      "ttft_s": 61.73808962502517,
+      "queue_s": 39.11067112500314,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-145",
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "computed_tokens": 57,
+      "ttft_s": 61.73808962502517,
+      "queue_s": 39.33659679198172,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-146",
+      "prompt_tokens": 68,
+      "cached_tokens": 0,
+      "computed_tokens": 68,
+      "ttft_s": 61.73808962502517,
+      "queue_s": 39.8143012499786,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-147",
+      "prompt_tokens": 354,
+      "cached_tokens": 0,
+      "computed_tokens": 354,
+      "ttft_s": 61.92738933401415,
+      "queue_s": 39.8143012499786,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-148",
+      "prompt_tokens": 372,
+      "cached_tokens": 0,
+      "computed_tokens": 372,
+      "ttft_s": 62.293083083990496,
+      "queue_s": 41.75824795902008,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-149",
+      "prompt_tokens": 319,
+      "cached_tokens": 0,
+      "computed_tokens": 319,
+      "ttft_s": 59.47646704199724,
+      "queue_s": 40.78417008399265,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-150",
+      "prompt_tokens": 589,
+      "cached_tokens": 0,
+      "computed_tokens": 589,
+      "ttft_s": 59.85380191699369,
+      "queue_s": 42.19643750000978,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-151",
+      "prompt_tokens": 137,
+      "cached_tokens": 0,
+      "computed_tokens": 137,
+      "ttft_s": 60.03577045898419,
+      "queue_s": 42.19643750000978,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-152",
+      "prompt_tokens": 669,
+      "cached_tokens": 0,
+      "computed_tokens": 669,
+      "ttft_s": 60.604473042010795,
+      "queue_s": 44.191905041981954,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-153",
+      "prompt_tokens": 585,
+      "cached_tokens": 0,
+      "computed_tokens": 585,
+      "ttft_s": 60.981422666984145,
+      "queue_s": 46.94739116699202,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-154",
+      "prompt_tokens": 61,
+      "cached_tokens": 0,
+      "computed_tokens": 61,
+      "ttft_s": 60.981422666984145,
+      "queue_s": 47.73293862497667,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-155",
+      "prompt_tokens": 1170,
+      "cached_tokens": 0,
+      "computed_tokens": 1170,
+      "ttft_s": 61.9740770420176,
+      "queue_s": 48.785906334000174,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-156",
+      "prompt_tokens": 126,
+      "cached_tokens": 0,
+      "computed_tokens": 126,
+      "ttft_s": 58.9740770420176,
+      "queue_s": 47.98562658397714,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-157",
+      "prompt_tokens": 410,
+      "cached_tokens": 0,
+      "computed_tokens": 410,
+      "ttft_s": 59.35583187500015,
+      "queue_s": 47.98562658397714,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-158",
+      "prompt_tokens": 58,
+      "cached_tokens": 0,
+      "computed_tokens": 58,
+      "ttft_s": 59.35583187500015,
+      "queue_s": 48.41917875001673,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-159",
+      "prompt_tokens": 356,
+      "cached_tokens": 0,
+      "computed_tokens": 356,
+      "ttft_s": 59.5480957920081,
+      "queue_s": 48.88663833402097,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-160",
+      "prompt_tokens": 119,
+      "cached_tokens": 0,
+      "computed_tokens": 119,
+      "ttft_s": 59.74193999997806,
+      "queue_s": 49.65902424999513,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-161",
+      "prompt_tokens": 87,
+      "cached_tokens": 0,
+      "computed_tokens": 87,
+      "ttft_s": 59.74193999997806,
+      "queue_s": 49.92434512497857,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-162",
+      "prompt_tokens": 56,
+      "cached_tokens": 0,
+      "computed_tokens": 56,
+      "ttft_s": 56.74193999997806,
+      "queue_s": 48.100810584030114,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-163",
+      "prompt_tokens": 712,
+      "cached_tokens": 0,
+      "computed_tokens": 712,
+      "ttft_s": 57.333983541990165,
+      "queue_s": 48.47988312499365,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-164",
+      "prompt_tokens": 170,
+      "cached_tokens": 0,
+      "computed_tokens": 170,
+      "ttft_s": 57.519670417008456,
+      "queue_s": 48.85402550001163,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-165",
+      "prompt_tokens": 804,
+      "cached_tokens": 0,
+      "computed_tokens": 804,
+      "ttft_s": 58.115594499977306,
+      "queue_s": 49.040030292002484,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-166",
+      "prompt_tokens": 1243,
+      "cached_tokens": 0,
+      "computed_tokens": 1243,
+      "ttft_s": 56.10052566701779,
+      "queue_s": 46.24013500002911,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-167",
+      "prompt_tokens": 56,
+      "cached_tokens": 0,
+      "computed_tokens": 56,
+      "ttft_s": 56.10052566701779,
+      "queue_s": 47.39791887497995,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-168",
+      "prompt_tokens": 1145,
+      "cached_tokens": 0,
+      "computed_tokens": 1145,
+      "ttft_s": 56.87204479199136,
+      "queue_s": 47.855510791996494,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-169",
+      "prompt_tokens": 1353,
+      "cached_tokens": 0,
+      "computed_tokens": 1353,
+      "ttft_s": 58.05492000002414,
+      "queue_s": 48.71235745900776,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-170",
+      "prompt_tokens": 444,
+      "cached_tokens": 0,
+      "computed_tokens": 444,
+      "ttft_s": 58.42095066700131,
+      "queue_s": 50.1090888340259,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-171",
+      "prompt_tokens": 96,
+      "cached_tokens": 0,
+      "computed_tokens": 96,
+      "ttft_s": 55.42195066700131,
+      "queue_s": 47.294465125025255,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-172",
+      "prompt_tokens": 684,
+      "cached_tokens": 0,
+      "computed_tokens": 684,
+      "ttft_s": 55.98331900000247,
+      "queue_s": 47.477828209008095,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-173",
+      "prompt_tokens": 748,
+      "cached_tokens": 0,
+      "computed_tokens": 748,
+      "ttft_s": 56.367267042001714,
+      "queue_s": 48.037208416975574,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-174",
+      "prompt_tokens": 62,
+      "cached_tokens": 0,
+      "computed_tokens": 62,
+      "ttft_s": 56.54753004201828,
+      "queue_s": 48.037208416975574,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-175",
+      "prompt_tokens": 466,
+      "cached_tokens": 0,
+      "computed_tokens": 466,
+      "ttft_s": 56.92606804200821,
+      "queue_s": 48.6058677089857,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-176",
+      "prompt_tokens": 68,
+      "cached_tokens": 0,
+      "computed_tokens": 68,
+      "ttft_s": 56.92606804200821,
+      "queue_s": 48.6058677089857,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-177",
+      "prompt_tokens": 895,
+      "cached_tokens": 0,
+      "computed_tokens": 895,
+      "ttft_s": 57.52239195898781,
+      "queue_s": 48.98278112501046,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-178",
+      "prompt_tokens": 6430,
+      "cached_tokens": 0,
+      "computed_tokens": 6430,
+      "ttft_s": 65.17013054202451,
+      "queue_s": 50.16270820902335,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-179",
+      "prompt_tokens": 4719,
+      "cached_tokens": 0,
+      "computed_tokens": 4719,
+      "ttft_s": 70.40387150000223,
+      "queue_s": 50.54955691699777,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-180",
+      "prompt_tokens": 953,
+      "cached_tokens": 0,
+      "computed_tokens": 953,
+      "ttft_s": 71.2853424170278,
+      "queue_s": 50.93811649999023,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-181",
+      "prompt_tokens": 633,
+      "cached_tokens": 0,
+      "computed_tokens": 633,
+      "ttft_s": 68.72552345902659,
+      "queue_s": 47.937116499990225,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-182",
+      "prompt_tokens": 306,
+      "cached_tokens": 0,
+      "computed_tokens": 306,
+      "ttft_s": 68.92292520898627,
+      "queue_s": 48.13564487500116,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-183",
+      "prompt_tokens": 287,
+      "cached_tokens": 0,
+      "computed_tokens": 287,
+      "ttft_s": 69.12585845898138,
+      "queue_s": 48.71448650001548,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-184",
+      "prompt_tokens": 56,
+      "cached_tokens": 0,
+      "computed_tokens": 56,
+      "ttft_s": 69.32664166699396,
+      "queue_s": 49.11606729199411,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-185",
+      "prompt_tokens": 1282,
+      "cached_tokens": 0,
+      "computed_tokens": 1282,
+      "ttft_s": 70.44257987500168,
+      "queue_s": 49.11606729199411,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-186",
+      "prompt_tokens": 621,
+      "cached_tokens": 0,
+      "computed_tokens": 621,
+      "ttft_s": 70.86740683397511,
+      "queue_s": 49.3066145000048,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-187",
+      "prompt_tokens": 74,
+      "cached_tokens": 0,
+      "computed_tokens": 74,
+      "ttft_s": 70.86740683397511,
+      "queue_s": 49.3066145000048,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-188",
+      "prompt_tokens": 580,
+      "cached_tokens": 0,
+      "computed_tokens": 580,
+      "ttft_s": 71.49484854197362,
+      "queue_s": 49.69282958400436,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-189",
+      "prompt_tokens": 4497,
+      "cached_tokens": 0,
+      "computed_tokens": 4497,
+      "ttft_s": 76.43967574997805,
+      "queue_s": 50.100941042008344,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-190",
+      "prompt_tokens": 84,
+      "cached_tokens": 0,
+      "computed_tokens": 84,
+      "ttft_s": 76.43967574997805,
+      "queue_s": 50.2795210420154,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-191",
+      "prompt_tokens": 132,
+      "cached_tokens": 0,
+      "computed_tokens": 132,
+      "ttft_s": 76.63525245897472,
+      "queue_s": 50.46861495898338,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-192",
+      "prompt_tokens": 1035,
+      "cached_tokens": 0,
+      "computed_tokens": 1035,
+      "ttft_s": 77.4851490840083,
+      "queue_s": 51.636092042026576,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-193",
+      "prompt_tokens": 1065,
+      "cached_tokens": 0,
+      "computed_tokens": 1065,
+      "ttft_s": 75.34209574997658,
+      "queue_s": 49.05533820902929,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-194",
+      "prompt_tokens": 102,
+      "cached_tokens": 0,
+      "computed_tokens": 102,
+      "ttft_s": 75.5405967499828,
+      "queue_s": 49.42136245901929,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-195",
+      "prompt_tokens": 96,
+      "cached_tokens": 0,
+      "computed_tokens": 96,
+      "ttft_s": 75.5405967499828,
+      "queue_s": 49.795767374977004,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-196",
+      "prompt_tokens": 529,
+      "cached_tokens": 0,
+      "computed_tokens": 529,
+      "ttft_s": 75.95076587499352,
+      "queue_s": 49.795767374977004,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-197",
+      "prompt_tokens": 1056,
+      "cached_tokens": 0,
+      "computed_tokens": 1056,
+      "ttft_s": 76.83154433401069,
+      "queue_s": 50.16854358400451,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-198",
+      "prompt_tokens": 1039,
+      "cached_tokens": 0,
+      "computed_tokens": 1039,
+      "ttft_s": 77.73638729198137,
+      "queue_s": 51.521773917018436,
+      "preemptions": 0,
+      "finish_reason": "length"
+     },
+     {
+      "call_id": "conversation-199",
+      "prompt_tokens": 1249,
+      "cached_tokens": 0,
+      "computed_tokens": 1249,
+      "ttft_s": 78.8500076669734,
+      "queue_s": 53.82454483397305,
+      "preemptions": 0,
+      "finish_reason": "length"
+     }
+    ]
+   }
+  },
+  "sweep": [
+   {
+    "evict": "lru",
+    "cache_blocks": 128,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 6368,
+     "computed_tokens": 167609,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.03660253941612972,
+    "evictions": 10537,
+    "peak_live_blocks": 474,
+    "steps": 4652,
+    "wall_s": 213.39076779200695,
+    "ttft_s": {
+     "p50": 0.27758587498101406,
+     "p90": 1.030728583439486,
+     "p99": 4.984401374272408
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 128,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "lru",
+    "cache_blocks": 512,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 6368,
+     "computed_tokens": 167609,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.03660253941612972,
+    "evictions": 10153,
+    "peak_live_blocks": 474,
+    "steps": 4652,
+    "wall_s": 208.84768570802407,
+    "ttft_s": {
+     "p50": 0.2704883544938639,
+     "p90": 1.0227370416163466,
+     "p99": 5.546771674785989
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 512,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "lru",
+    "cache_blocks": 1024,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 6368,
+     "computed_tokens": 167609,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.03660253941612972,
+    "evictions": 9641,
+    "peak_live_blocks": 474,
+    "steps": 4652,
+    "wall_s": 207.4883535829722,
+    "ttft_s": {
+     "p50": 0.2783714380057063,
+     "p90": 1.0003356792265548,
+     "p99": 4.834512276442825
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 1024,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "lru",
+    "cache_blocks": null,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 6368,
+     "computed_tokens": 167609,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.03660253941612972,
+    "evictions": 8618,
+    "peak_live_blocks": 474,
+    "steps": 4652,
+    "wall_s": 211.5175011670217,
+    "ttft_s": {
+     "p50": 0.28085291699972004,
+     "p90": 1.046903358318377,
+     "p99": 4.981418208790114
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "lru",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 128,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 4640,
+     "computed_tokens": 169337,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.026670192036878437,
+    "evictions": 10645,
+    "peak_live_blocks": 474,
+    "steps": 4654,
+    "wall_s": 211.89650262496434,
+    "ttft_s": {
+     "p50": 0.2870984375185799,
+     "p90": 1.0374530753120779,
+     "p99": 5.034610124108719
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 128,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 512,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 5792,
+     "computed_tokens": 168185,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.033291756956379294,
+    "evictions": 10189,
+    "peak_live_blocks": 474,
+    "steps": 4653,
+    "wall_s": 211.16109875001712,
+    "ttft_s": {
+     "p50": 0.27524037449620664,
+     "p90": 1.021560617018258,
+     "p99": 4.968739771916279
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 512,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": 1024,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 6080,
+     "computed_tokens": 167897,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.0349471481862545,
+    "evictions": 9659,
+    "peak_live_blocks": 474,
+    "steps": 4653,
+    "wall_s": 211.5751621670206,
+    "ttft_s": {
+     "p50": 0.2787870205065701,
+     "p90": 1.06159984129481,
+     "p99": 4.921310101964032
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": 1024,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   },
+   {
+    "evict": "fifo",
+    "cache_blocks": null,
+    "timing_resolved": "closed",
+    "calls": 200,
+    "errors": 0,
+    "totals": {
+     "prompt_tokens": 173977,
+     "cached_tokens": 6368,
+     "computed_tokens": 167609,
+     "output_tokens": 4562,
+     "recomputed_tokens": 0,
+     "preemptions": 0
+    },
+    "hit_ratio": 0.03660253941612972,
+    "evictions": 8618,
+    "peak_live_blocks": 474,
+    "steps": 4652,
+    "wall_s": 211.06024245801382,
+    "ttft_s": {
+     "p50": 0.27670941650285386,
+     "p90": 1.027330199436983,
+     "p99": 4.931841926358159
+    },
+    "config": {
+     "kv_blocks": 2048,
+     "block_size": 16,
+     "cache_blocks": null,
+     "evict": "fifo",
+     "timing": "closed",
+     "concurrency": 1,
+     "speed": 1.0,
+     "ignore_eos": true,
+     "prefill_tokens": 256,
+     "max_seqs": 32
+    }
+   }
+  ],
+  "notes": "lengths divided by 16 and rounded up (a 512-token hash block is 32 tokens); every call is its own session; EOS ignored; on and off use arrival timing at the given speed, the sweep closed timing with one call in flight"
+ },
+ "complete": true
+}
