@@ -1,5 +1,5 @@
 """T2: ablation table from B6: one row per switch and arm, relative change in output tokens per
-second and in p99 TTFT against the switch's baseline arm (the default engine).
+second and in p99 TTFT against the switch's reference arm (the tuned engine, prefix cache on).
 
     uv run python bench/figures/table_ablation.py --results results/provisional --out DIR
 """
@@ -27,8 +27,8 @@ def _workload(p: dict) -> tuple[str, bool]:
 
 
 def default_spread(points: dict[str, dict]) -> dict[tuple[str, bool], dict]:
-    """Lowest and highest run of the default engine per workload: every switch runs the same
-    default engine as its first arm, so these are repetitions of one configuration."""
+    """Lowest and highest run of the reference arm per workload: every switch runs the same
+    configuration as its first arm, so these are repetitions of it."""
     out: dict = {}
     for key in {_workload(p) for p in points.values()}:
         rs = [p["result"] for p in points.values() if _workload(p) == key]
@@ -74,18 +74,24 @@ def rows(points: dict[str, dict]) -> list[list[str]]:
 
 def make(results: Path, out: Path) -> list[Path]:
     pts = fl.load_points(results, "b6")
-    body = fl.md_table(["Switch", "Default arm", "Arm", "Throughput change",
-                        "Runs, tok/s (default / arm)", "p99 TTFT change",
-                        "Runs, p99 s (default / arm)", "Outside the default engine's range",
+    body = fl.md_table(["Switch", "Reference arm", "Arm", "Throughput change",
+                        "Runs, tok/s (reference / arm)", "p99 TTFT change",
+                        "Runs, p99 s (reference / arm)", "Outside the reference arm's range",
                         "Note"], rows(pts))  # fmt: skip
     notes = ["Throughput: closed batch of one long and seven 128-token prompts. p99 TTFT: the "
              "in-process BurstGPT open loop at a fixed rate. Arms alternate in ABBA order; a "
              "change compares the medians of the runs listed.",
              "A negative p99 TTFT change is an improvement; a negative throughput change is a "
              "loss."]  # fmt: skip
+    if pts:
+        cfg = next(iter(pts.values()))["engine_config"]
+        notes.append(f"The reference arm is the tuned configuration, not the engine's default: "
+                     f"{cfg['prefill_tokens']} prefill tokens per step, at most "
+                     f"{cfg['max_prefill_segments']} prefill segments, prefix cache "
+                     f"{cfg['evict']}.")  # fmt: skip
     for (model, open_loop), d in sorted(default_spread(pts).items()):
         t, p = d["tokens_per_s"], d["p99_ttft_s"]
-        notes.append(f"Range of the default engine on {model}"
+        notes.append(f"Range of the reference arm on {model}"
                      f"{'' if open_loop else ' with one prompt'}: {d['runs']} runs, "
                      f"{fl.fmt(t[0], 1)} to {fl.fmt(t[1], 1)} tok/s"
                      + (f", p99 {fl.fmt(p[0])} to {fl.fmt(p[1])} s." if p else "."))

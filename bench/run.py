@@ -37,7 +37,7 @@ Benchmarks (sizes and engines per size in `SIZES`):
         against `cache_blocks` for lru and fifo (closed timing, one call at a time)
   b5    speculation: tokens per second against concurrency for each K, greedy and sampled,
         against the same engine without a draft, with acceptance rate and tokens per iteration
-  b6    ablations, one switch per point, the default engine as the first arm: closed-batch
+  b6    ablations, one switch per point, the tuned engine as the first arm: closed-batch
         output tokens per second and open-loop p99 TTFT per arm
   b7    attention micro-benchmark (bench/micro/paged_attn.py) per dtype
   b7m   decode step of the B7 shapes inside the real model: slipstream kernel and gather, and
@@ -51,7 +51,7 @@ Every point JSON records `provisional`, the environment block (bench/env.py: git
 macOS, chip, RAM, then load average, swap, thermal and power before and after), the model and
 its revision, weight dtype, pool dtype, engine configuration and seed. `--quiet` waits before
 each point until the 1-minute load average is at most QUIET_MAX_LOAD (2.2, amended from 1.0 on
-2026-12-22, see the README) and no thermal limit is reported,
+2026-12-22, see docs/REPRODUCE.md) and no thermal limit is reported,
 and only then writes `"provisional": false`.
 """
 
@@ -1768,7 +1768,7 @@ def pt_b6(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
         lm = None  # drop this frame's reference too, so a dtype switch frees the old weights
         lm = model_for(ch.get("weights", "auto"))
         ids = ids or inproc.wikitext_ids(model)
-        kw = {**slipstream_kw(cfg), "evict": "lru"}  # the default engine (serve defaults)
+        kw = {**slipstream_kw(cfg), "evict": "lru"}  # the reference arm: tuned, cache on
         kw.update({k: v for k, v in ch.items() if k not in ("weights", "contiguous", "spec_k")})
         if "pool_dtype" in kw:
             kw["pool_dtype"] = getattr(mx, kw["pool_dtype"])
