@@ -1,4 +1,4 @@
-"""Write every figure (F1 to F6, PDF and PNG) and table (T1 to T4, markdown) for a result set.
+"""Write every figure (F1 to F6, PDF and PNG) and table (T1 to T5, markdown) for a result set.
 
     uv run python bench/figures/make_all.py --results results/provisional --out .scratch/figs
     uv run python bench/figures/make_all.py --results results/quiet --only F1,T4 --out docs/figures
@@ -22,11 +22,12 @@ import table_ablation
 import table_decomposition
 import table_env
 import table_oracles
+import table_ttft
 
 ITEMS = {
     "F1": fig_throughput, "F2": fig_paged_attn, "F3": fig_load, "F4": fig_prefix,
     "F5": fig_spec, "F6": fig_memory, "T1": table_oracles, "T2": table_ablation,
-    "T3": table_env, "T4": table_decomposition,
+    "T3": table_env, "T4": table_decomposition, "T5": table_ttft,
 }  # fmt: skip
 
 

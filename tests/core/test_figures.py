@@ -138,6 +138,76 @@ def test_environment_table_counts_points_above_the_original_load_line():
     assert dict(te.machine_rows({"d": {}}))["Quiet gate load line"] == "n/a"
 
 
+def _b6(model, runs, note=None):
+    """A B6 point: {arm: [(tokens per second, p99 or None)]}, the first arm is the baseline."""
+    import statistics as st
+
+    base = next(iter(runs))
+    med = {a: [st.median(x) if None not in x else None for x in zip(*v, strict=True)]
+           for a, v in runs.items()}  # fmt: skip
+
+    def change(a, i):
+        return med[a][i] / med[base][i] - 1 if med[a][i] is not None else None
+
+    return {"model": {"name": model}, "result": {
+        "note": note,
+        "runs": {a: [{"tokens_per_s": t, "p99_ttft_s": p} for t, p in v]
+                 for a, v in runs.items()},
+        "summary": {"baseline": base, "arms": {
+            a: {"tokens_per_s": med[a][0], "p99_ttft_s": med[a][1], "reps": len(v),
+                "tokens_per_s_change": change(a, 0), "p99_ttft_s_change": change(a, 1)}
+            for a, v in runs.items()}}}}  # fmt: skip
+
+
+def test_ablation_table_shows_every_run_and_the_spread_of_the_default_engine():
+    import table_ablation as ta
+
+    pts = {"attn_mode": _b6("m", {"kernel": [(120.0, 2.0), (110.0, 3.0)],
+                                  "gather": [(80.0, 2.5), (82.0, 2.9)]}),
+           "block_size": _b6("m", {"16": [(130.0, 1.5), (90.0, 5.0)],
+                                   "64": [(100.0, 3.5), (104.0, 5.5)]}),
+           "paged": _b6("m", {"paged": [(38.0, None), (39.0, None)],
+                              "contiguous": [(45.0, None), (46.0, None)]}),
+           "speculation": _b6("big", {"off": [(60.0, 100.0), (50.0, 110.0)],
+                                      "on": [(39.0, 400.0), (38.0, 390.0)]})}  # fmt: skip
+    # One prompt at a time is another workload, and another model is another engine.
+    assert ta.default_spread(pts) == {
+        ("m", True): {"runs": 4, "tokens_per_s": (90.0, 130.0), "p99_ttft_s": (1.5, 5.0)},
+        ("m", False): {"runs": 2, "tokens_per_s": (38.0, 39.0), "p99_ttft_s": None},
+        ("big", True): {"runs": 2, "tokens_per_s": (50.0, 60.0), "p99_ttft_s": (100.0, 110.0)},
+    }
+    rows = {r[0]: r for r in ta.rows(pts)}
+    assert rows["attn_mode"][4] == "120.0, 110.0 / 80.0, 82.0"
+    assert rows["attn_mode"][6] == "2.00, 3.00 / 2.50, 2.90"
+    assert rows["paged"][6] == "n/a"
+    assert {k: r[7] for k, r in rows.items()} == {
+        "attn_mode": "throughput", "block_size": "neither", "paged": "throughput",
+        "speculation": "throughput, p99 TTFT"}  # fmt: skip
+
+
+def test_ttft_table_takes_the_median_and_range_over_repetitions(tmp_path):
+    import table_ttft as tt
+
+    def pt(engine, conf, t):
+        one = {"64": {"ttft_s": t, "background": 0}}
+        return {"provisional": False, "result": {
+            "engine": engine, "idle": {conf: one}, "under_load": {conf: one},
+            "ragged": {"1x1024+7x128": {"batch_s": 10 * t, "per_request_s": [t, 10 * t]}},
+        }}  # fmt: skip
+
+    pts = {f"slipstream-rep{i}": pt("slipstream", "prefill_tokens_64", t)
+           for i, t in enumerate((0.3, 0.1, 0.2))}  # fmt: skip
+    pts["mlx_lm-rep0"] = pt("mlx_lm", "default", 0.5)
+    heads, rows = tt.prompt_rows(pts)
+    assert heads == ["64"]
+    assert rows[0] == ["idle", "slipstream", "prefill_tokens_64", "0.200 (0.100 to 0.300)"]
+    assert ["8 decoding", "mlx_lm", "default", "0.500"] in rows
+    assert tt.ragged_rows(pts)[0] == ["1x1024+7x128", "slipstream", "2.000 (1.000 to 3.000)",
+                                      "0.200 (0.100 to 0.300)"]  # fmt: skip
+    path = tt.make(tmp_path / "none", tmp_path)[0]
+    assert "No B2 results" in path.read_text()
+
+
 def _rate(d, rate, valid, frac):
     d.mkdir(parents=True, exist_ok=True)
     (d / f"rate-{rate}.json").write_text(json.dumps(
@@ -249,7 +319,8 @@ def test_make_all_on_the_committed_smoke_results(tmp_path):
     names = sorted(p.name for p in out.iterdir())
     stems = ["throughput", "paged_attn", "load", "prefix", "spec", "memory"]
     figs = [f"F{i}_{n}.{ext}" for i, n in enumerate(stems, 1) for ext in ("pdf", "png")]
-    tables = ["T1_oracles.md", "T2_ablation.md", "T3_environment.md", "T4_decomposition.md"]
+    tables = ["T1_oracles.md", "T2_ablation.md", "T3_environment.md", "T4_decomposition.md",
+              "T5_ttft.md"]  # fmt: skip
     assert names == sorted(figs + tables)
     for t in tables:
         assert (out / t).read_text().startswith("**PROVISIONAL")
