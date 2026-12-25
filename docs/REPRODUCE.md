@@ -349,3 +349,17 @@ seconds, `MiB` and `GiB` convert bytes, and `MB` or `GB` accept either the decim
 Code, link targets, dates, version strings, and numbers glued to letters (model names, shape names like `B8`
 or `1x1024`) are not checked. The test fixture in `tests/core/fixtures/check_numbers/` holds a correct
 README and a copy with one planted wrong number.
+
+## Demo page
+
+`demo/index.html` is one file with no outside requests. Its race and memory numbers come from
+`results/quiet`, its chats from `demo/recording.json`. The recording holds block tables, token counts and
+text, and no times.
+
+```
+uv run python demo/build.py --check     # every number on the page against its source file
+uv run python demo/build.py             # rebuild the page after a change
+uv run python demo/record.py            # record the chats again (loads Qwen3-0.6B, a few seconds)
+uv run --with playwright python demo/capture.py --check               # runs offline, no console errors
+uv run --with playwright python demo/capture.py --gif docs/hero.gif   # needs Chrome, ffmpeg and gifsicle
+```
