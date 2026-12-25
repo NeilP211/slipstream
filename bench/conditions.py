@@ -142,8 +142,7 @@ def same_shape_differences(points: dict[str, dict]) -> dict:
     return {"timed_decode_gaps": [ma["decode"]["steps"], bb["decode"]["steps"]],
             "prefill_tokens": [cm["prefill_tokens_per_step"], cb["prefill_tokens"]],
             "prefix_cache": [cm["evict"], cb["evict"]],
-            "prompt": ["first window of the text", "a window 100,000 tokens in"],
-            "day": [clock(window(p)[0])[:10] for p in (m, b)]}  # fmt: skip
+            "prompt": ["first window of the text", "a window 100,000 tokens in"]}  # fmt: skip
 
 
 def build(results: Path) -> dict:
