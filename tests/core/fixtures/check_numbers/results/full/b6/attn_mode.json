@@ -1,4 +1,0 @@
-{"bench": "b6", "provisional": false,
- "result": {"summary": {"baseline": "kernel",
-            "arms": {"gather": {"tokens_per_s_change": -0.09422953627155028,
-                                "p99_ttft_s_change": -0.18323515343051766, "reps": 2}}}}}

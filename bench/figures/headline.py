@@ -27,6 +27,7 @@ import ratesearch as rs
 C1_MIN = 1.2
 C2_MIN = 2.0
 K3_MAX = 1.5
+K3_MIN_BATCH = 8
 K4_DECODE_MAX = 1.3
 SLIP, MLX = "slipstream-tuned", "mlx_lm.server-tuned"
 GATHER = "slipstream-gather-tuned"
@@ -87,7 +88,7 @@ def uniform_b8_plus(name: str) -> bool:
     """'B8 T1024' and 'B32 T512' are uniform batches of 8 or more; ragged shapes ('B8
     1x4096+7x256') and batch 1 are not."""
     m = re.fullmatch(r"B(\d+) T\d+", name)
-    return bool(m) and int(m.group(1)) >= 8
+    return bool(m) and int(m.group(1)) >= K3_MIN_BATCH
 
 
 def k3_state(ratios: dict[str, dict], pool_dtype: str) -> tuple[str, str]:

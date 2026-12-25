@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bench" / "figures"))
-from check_readme_numbers import extract_numbers  # noqa: E402
+from numbers_in_text import extract_numbers  # noqa: E402
 
 TEMPLATE = ROOT / "demo" / "template.html"
 RECORDING = ROOT / "demo" / "recording.json"

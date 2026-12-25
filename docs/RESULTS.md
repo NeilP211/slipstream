@@ -236,7 +236,7 @@ Output tokens per second over the same engine without a draft, median of 3, best
 
 - Picking the best K per cell flatters speculation. F5 and the point files show every K.
 - With its best K, speculation helps the SmolLM2 pair from 2 to 8 sequences and the Qwen3 pair at 2 (at
-  temperature 0 also at 4). At 16 sequences every configuration loses.
+  temperature 0 also at 4). With 1 sequence the best is 1.01. At 16 sequences every configuration loses.
 - Part of the peak at 2 is a slow baseline. Without a draft, 2 sequences produce no more tokens per second
   in total than 1 (19.8 against 21.7 for SmolLM2-1.7B, 17.3 against 19.7 for Qwen3-1.7B, greedy).
 - Acceptance rates are equal in all 3 repetitions because prompts and seeds are fixed. They differ between

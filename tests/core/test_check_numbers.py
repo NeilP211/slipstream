@@ -1,44 +1,105 @@
-"""The README number check: every number in the prose must equal a value in the results files
-at the precision it is written with (units scale the value first)."""
+"""The README number check: every number is bound to one field of one result file, so a wrong number
+fails even when the same value stands somewhere else in the results."""
 
+import functools
+import json
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench" / "figures"))
 import check_readme_numbers as crn  # noqa: E402
+import claims  # noqa: E402
+from numbers_in_text import extract_numbers  # noqa: E402
 
-FIX = ROOT / "tests" / "core" / "fixtures" / "check_numbers"
-RESULTS = FIX / "results"
+QUIET = ROOT / "results" / "quiet"
+README, RESULTS = "README.md", "docs/RESULTS.md"
+
+
+@pytest.fixture(scope="module")
+def expected() -> dict[str, list[str]]:
+    return claims.claims(QUIET)
 
 
 def nums(text):
-    return [(n.text, n.unit) for n in crn.extract_numbers(text)]
+    return [(n.text, n.unit) for n in extract_numbers(text)]
 
 
-def test_correct_fixture_passes():
-    misses, checked = crn.check([FIX / "README_good.md"], RESULTS)
-    assert misses == []
-    assert checked >= 15  # the fixture has that many prose numbers; none may be skipped silently
+@pytest.mark.parametrize("doc", [README, RESULTS])
+def test_the_committed_documents_agree_with_the_results(doc, expected):
+    text = (ROOT / doc).read_text()
+    assert crn.problems(text, expected[doc]) == []
+    assert len(extract_numbers(text)) >= 50
 
 
-def test_planted_wrong_number_fails():
-    misses, _ = crn.check([FIX / "README_bad.md"], RESULTS)
-    assert [(m.num.text, m.num.unit, m.num.line) for m in misses] == [("425.2", "MiB", 5)]
+@functools.cache
+def values_in_results() -> set[str]:
+    """Every number of the quiet results, rounded to 0 to 3 digits, and in MiB."""
+    out: set[str] = set()
+
+    def walk(x):
+        if isinstance(x, dict):
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+        elif isinstance(x, int | float) and not isinstance(x, bool):
+            out.update((*(f"{x:.{n}f}" for n in range(4)), f"{x / 2**20:.0f}"))
+
+    for f in QUIET.rglob("*.json"):
+        walk(json.loads(f.read_text()))
+    return out
 
 
-def test_cli_exit_codes():
+@pytest.mark.parametrize(
+    ("doc", "right", "wrong"),
+    [
+        (README, "needs 2113 MiB", "needs 1000 MiB"),
+        (README, "a ratio of 1.75", "a ratio of 2.00"),
+        (README, "| | 8 | 128.8 |", "| | 8 | 149.6 |"),
+        (README, "0.386 requests", "0.420 requests"),
+        (README, "66.1 (over budget)", "66.1"),
+        (RESULTS, "| B8 T1024 | 1.53 | 1.99 |", "| B8 T1024 | 1.30 | 1.99 |"),
+        (RESULTS, "ratio 1.75", "ratio 1.54"),
+        (RESULTS, "25 of the\n  94 points", "24 of the\n  94 points"),
+        (RESULTS, "1.036 s against 4.281 s", "1.646 s against 4.281 s"),
+    ],
+)
+def test_another_value_from_the_results_in_the_wrong_place_fails(doc, right, wrong, expected):
+    text = (ROOT / doc).read_text()
+    assert right in text
+    changed = next((w for r, w in zip(nums(right), nums(wrong), strict=True) if r != w), None)
+    assert changed is None or changed[0] in values_in_results()  # the old check let these pass
+    assert crn.problems(text.replace(right, wrong, 1), expected[doc])
+
+
+def test_a_number_without_a_source_fails(expected):
+    text = (ROOT / README).read_text() + "\nIt is 2.5x faster.\n"
+    assert any("2.5 x has no source" in p for p in crn.problems(text, expected[README]))
+
+
+def test_a_template_may_not_contain_a_number():
+    assert claims.say("{a} MiB on `B8 T1024`", a=5) == "5 MiB on `B8 T1024`"
+    with pytest.raises(ValueError, match="typed"):
+        claims.say("2113 MiB of {a}", a=5)
+
+
+def test_expected_text_is_found_across_line_breaks_and_not_inside_a_longer_number():
+    assert crn.find("ratio 1.7 s", "a ratio\n  1.7 s.") == [(2, 15)]
+    assert crn.find("5 ms", "15 ms, 0.5 ms") == []
+    assert crn.find("ratio 1.7", "ratio 1.75") == []
+
+
+def test_cli_exit_codes(tmp_path):
     script = str(ROOT / "bench" / "figures" / "check_readme_numbers.py")
-    good = subprocess.run([sys.executable, script, "--results", str(RESULTS), "--docs",
-                           str(FIX / "README_good.md")], capture_output=True, text=True)
+    good = subprocess.run([sys.executable, script], capture_output=True, text=True)
     assert good.returncode == 0, good.stdout + good.stderr
-    bad = subprocess.run([sys.executable, script, "--results", str(RESULTS), "--docs",
-                          str(FIX / "README_bad.md")], capture_output=True, text=True)
-    assert bad.returncode == 1
-    assert "425.2" in bad.stdout
-    missing = subprocess.run([sys.executable, script, "--results", str(RESULTS), "--docs",
-                              str(FIX / "nope.md")], capture_output=True, text=True)
+    missing = subprocess.run([sys.executable, script, "--results", str(tmp_path)],
+                             capture_output=True, text=True)
     assert missing.returncode == 2
 
 
@@ -53,19 +114,3 @@ def test_extraction_reads_units_signs_and_separators():
     got = nums("a -9.4% b 1,052.0 MiB c (2.42x) d 37.65 ms e 2 s, f 3.1 req/s.")
     assert got == [("-9.4", "%"), ("1,052.0", "MiB"), ("2.42", "x"), ("37.65", "ms"),
                    ("2", "s"), ("3.1", "req/s")]
-    assert [n.value for n in crn.extract_numbers("-9.4% and 1,052.0")] == [-9.4, 1052.0]
-
-
-def test_match_uses_the_written_precision():
-    idx = crn.ValueIndex([435.2268, 0.0942, 1103085664])
-    ok = {t: idx.match(crn.extract_numbers(t)[0]) for t in
-          ["435.2", "435.23", "435", "435.25", "435.3", "9.4%", "9%", "9.5%", "1052.0 MiB",
-           "1.1 GB", "1.2 GB"]}
-    assert ok == {"435.2": True, "435.23": True, "435": True, "435.25": False, "435.3": False,
-                  "9.4%": True, "9%": True, "9.5%": False, "1052.0 MiB": True,
-                  "1.1 GB": True, "1.2 GB": False}
-
-
-def test_values_include_numeric_keys_and_skip_booleans(tmp_path):
-    (tmp_path / "a.json").write_text('{"batches": {"16": {"ok": true, "x": [1.5, null]}}}')
-    assert sorted(crn.collect_values(tmp_path)) == [1.5, 16.0]
