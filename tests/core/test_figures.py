@@ -312,7 +312,17 @@ def test_headline_prints_the_b1_table_with_its_caveats():
     out = "\n".join(hl.report(ROOT / "results" / "quiet"))
     assert "B1 uniform, output tokens per second by batch size, slipstream-kernel: 1: 48.1" in out
     assert "mixed, output tokens per second by batch size, mlx_lm (over the memory limit): " in out
-    assert "llama-server (HTTP, other prompts of the same lengths): 1: 62.8" in out
+    assert "llama-server (over HTTP, other prompts of the same lengths): 1: 62.8" in out
+
+
+def test_the_llama_server_note_goes_away_only_with_equal_prompt_hashes():
+    def pts(ours, theirs):
+        return {e: {"result": {"variant": "mixed", "batches": {"8": {"prompts_sha256": h}}}}
+                for e, h in (("us", ours), ("llama", theirs))}  # fmt: skip
+
+    assert fl.llama_note(pts("a", "a")) == "over HTTP"
+    for other in (pts("a", "b"), pts(None, None), {}):
+        assert "other prompts" in fl.llama_note(other)
 
 
 def test_t4_marks_every_bracket_with_its_state():

@@ -80,6 +80,17 @@ def invalid_rates(results: Path, bench: str, cfg: str) -> dict[float, str]:
     return rs.worst_invalid(r for name in names for r in load_rates(results, bench, name))
 
 
+def llama_note(b1: dict[str, dict]) -> str:
+    """How llama-server ran in B1. The committed runs gave it other windows of the text than the
+    in-process engines; later runs store a hash of the prompts, so equal prompts can be seen."""
+    sent: dict[tuple, set] = {}
+    for p in b1.values():
+        for b, row in p["result"]["batches"].items():
+            sent.setdefault((p["result"]["variant"], b), set()).add(row.get("prompts_sha256"))
+    same = bool(sent) and all(len(h) == 1 and None not in h for h in sent.values())
+    return "over HTTP" if same else "over HTTP, other prompts of the same lengths"
+
+
 def run_flags(points: dict[str, dict]) -> list[str]:
     """One line per configuration (repetitions, search and confirmation together) that has a
     point above its process memory limit or a point during which swap use grew."""

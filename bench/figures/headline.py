@@ -226,7 +226,7 @@ def report(results: Path) -> list[str]:
     for variant, engines in fig_throughput.data(results)[0].items():
         for e, series in sorted(engines.items()):
             flag = " (over the memory limit)" if variant == "mixed" and e in over else ""
-            other = " (HTTP, other prompts of the same lengths)" if e == "llama-server" else ""
+            other = f" ({fl.llama_note(b1)})" if e == "llama-server" else ""
             out.append(f"B1 {variant}, output tokens per second by batch size, {e}{other}{flag}: "
                        + ", ".join(f"{b}: {fl.fmt(x, 1)}" for b, x in series))
 

@@ -60,9 +60,7 @@ def small_print(results: Path, series: dict, sustained: dict, pts: dict[str, dic
     out = []
     for cfg in series:
         bad = fl.invalid_rates(results, "b3", cfg)
-        if bad:
-            out.append(f"Not drawn, {cfg}: "
-                       + "; ".join(f"{r:g} req/s, {why}" for r, why in sorted(bad.items())))
+        out += [f"Not drawn, {cfg}: {r:g} req/s, {why}" for r, why in sorted(bad.items())]
         state, why = rs.bracket_state((sustained.get(cfg) or {}).get(HEADLINE), bad)
         if state == "unconfirmed":
             out.append(f"{cfg} not confirmed: {why}")

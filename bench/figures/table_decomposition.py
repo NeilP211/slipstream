@@ -18,8 +18,7 @@ import run
 
 ROWS = [("mlx_lm.server-default", "mlx-lm default", None),
         ("mlx_lm.server-tuned", "mlx-lm {}", "mlx_lm"),
-        ("slipstream-gather-tuned", "slipstream, gather attention ({}, tuned with the kernel)",
-         None),
+        ("slipstream-gather-tuned", "slipstream, gather attention ({} with the kernel)", None),
         ("slipstream-tuned", "slipstream, block-table kernel ({})", "slipstream")]  # fmt: skip
 NOT_TUNED = "not tuned (first of the tuning grid)"
 LEVELS = ["1.0", "2.0", "4.0"]

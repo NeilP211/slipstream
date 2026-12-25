@@ -29,6 +29,7 @@ def data(results: Path) -> tuple[dict, list[dict]]:
 
 def make(results: Path, out: Path) -> list[Path]:
     d, pts = data(results)
+    note = fl.llama_note(fl.load_points(results, "b1"))
     fig, axes = fl.new_figure(ncols=2)
     for ax, variant in zip(axes[0], VARIANTS, strict=True):
         series = d.get(variant, {})
@@ -38,7 +39,10 @@ def make(results: Path, out: Path) -> list[Path]:
         for eng in ENGINES:
             if eng in series:
                 xs, ys = zip(*series[eng], strict=True)
-                ax.plot(xs, ys, marker="o", color=fl.COLORS[eng], label=fl.ENGINE_LABELS[eng])
+                label = fl.ENGINE_LABELS[eng]
+                if eng == "llama-server":
+                    label += "\n(" + note.replace(", ", ",\n") + ")"
+                ax.plot(xs, ys, marker="o", color=fl.COLORS[eng], label=label)
         ax.set_xscale("log", base=2)
         ax.set_xticks(sorted({b for s in series.values() for b, _ in s}))
         ax.get_xaxis().set_major_formatter("{x:g}")
