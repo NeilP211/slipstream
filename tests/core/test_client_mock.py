@@ -1,6 +1,6 @@
 """Oracle O12: the open-loop load client against the scripted mock server.
 
-Gates (section 6): measured TTFT within 5 ms of the injected value; send times within 5 ms of
+Gates: measured TTFT within 5 ms of the injected value; send times within 5 ms of
 the schedule while responses are slow (no coordinated omission), checked both at the client
 and at the server's arrival log; failed and timed-out requests stay in the denominator and
 count as SLO misses. The mock runs in a subprocess; both sides read `time.perf_counter`, a

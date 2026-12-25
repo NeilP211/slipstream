@@ -1,4 +1,4 @@
-r"""Benchmark runner: every benchmark of SPEC section 7 as resumable points.
+r"""Benchmark runner: every benchmark of docs/REPRODUCE.md as resumable points.
 
     uv run python bench/run.py --smoke --only tune,b1,b2,b3,b3i,b7,b7m --out results/provisional
     uv run python bench/run.py --status --out results/provisional
@@ -148,7 +148,7 @@ SIZES: dict[str, dict] = {
         "b4": {"model": "smol360", "traces": ["conversation", "toolagent"], "calls": 20,
                "scale": 16, "kv_blocks": 1024, "speed": 1.0, "warm_calls": 2,
                "policies": ["lru", "fifo"], "cache_blocks": [64, 256]},
-        # pair P1 only: P2 and P3 need more than 3 GB (SPEC M18)
+        # pair P1 only: P2 and P3 need more than 3 GB
         "b5": {"pairs": {"P1": ["smol135", "smol360"]}, "batches": [1, 4], "ks": [2, 4],
                "temps": [0.0, 0.8], "prompt": 128, "new": 32},
         "b6": {"reps": 1, "batch": [512] + [128] * 7, "new": 16, "requests": 10, "warm": 2,
@@ -158,7 +158,7 @@ SIZES: dict[str, dict] = {
     "full": {
         "model": "qwen3-0.6b",
         "reps": 3,
-        "memory_limit": 10 * 10**9,  # quiet-pass budget, SPEC section 5
+        "memory_limit": 10 * 10**9,  # quiet-pass budget for a 16 GB machine
         "b1": {"batches": [1, 2, 4, 8, 16, 32], "prompt": 256, "new": 128, "long": 2048,
                "engines": ["slipstream-kernel", "slipstream-gather", "mlx_lm", "llama-server"]},
         "b2": {"lens": [64, 256, 1024, 2048], "prefill_sweep": [64, 256, 1024], "load_seqs": 8,
@@ -1864,7 +1864,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="slipstream benchmark runner")
     size = ap.add_mutually_exclusive_group()
     size.add_argument("--smoke", action="store_true", help="small shapes, under 3 GB")
-    size.add_argument("--full", action="store_true", help="the sizes of SPEC section 7")
+    size.add_argument("--full", action="store_true", help="the sizes behind the reported numbers")
     ap.add_argument("--only", default=None, help="comma list of: " + ",".join(BENCHES))
     ap.add_argument("--pass", dest="pass_", choices=list(PASSES), default=None)
     ap.add_argument("--quiet", action="store_true",

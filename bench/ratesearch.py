@@ -1,6 +1,6 @@
 """Sustained-rate search for the open-loop benchmarks (B3 over HTTP, B3i in process).
 
-The search (SPEC section 7) runs a geometric grid of request rates from `start` upward in steps
+The search runs a geometric grid of request rates from `start` upward in steps
 of `factor` until every SLO level fails, then, per SLO level, bisects geometrically between the
 last grid rate that passed and the first that failed. With a 2x grid and 3 bisection steps the
 bracket is 2 ** (1 / 8), about 9% wide. A measurement at one rate serves every level, and a

@@ -48,7 +48,7 @@ def _br(b: dict | None) -> str:
 
 
 def headline_level(sustained: dict) -> tuple[float, str]:
-    """2 s unless no engine configuration has an r_pass at 2 s, then 4 s (section 1)."""
+    """2 s unless no engine configuration has an r_pass at 2 s, then 4 s."""
     if any((cfg.get(_lvl(2.0)) or {}).get("r_pass") is not None for cfg in sustained.values()):
         return 2.0, "p99 TTFT 2 s (the fixed headline level)"
     return 4.0, "p99 TTFT 4 s (no engine met 2 s at the lowest searched rate)"
@@ -107,7 +107,7 @@ def k3_state(ratios: dict[str, dict], pool_dtype: str) -> tuple[str, str]:
 
 def k4_state(checkpoint: dict | None) -> tuple[str, str]:
     if not checkpoint or "k4" not in checkpoint:
-        return "undetermined", "no checkpoint.json with a k4 block (the M11 early warning)"
+        return "undetermined", "no checkpoint.json with a k4 block (the early warning)"
     k = checkpoint["k4"]
     detail = (f"{k['decode_shape']} decode step ratio {fl.fmt(k['decode_ratio'])} (limit "
               f"{K4_DECODE_MAX}); {k['ttft_shape']} batch TTFT slipstream "

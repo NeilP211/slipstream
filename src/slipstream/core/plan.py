@@ -98,7 +98,7 @@ class Runner(Protocol):
     def execute(self, plan: StepPlan) -> StepResult: ...
 
 
-# speculation (spec.py drives these; section 4.8 of the design)
+# speculation (spec.py drives these; see docs/DESIGN.md)
 
 
 @dataclass(frozen=True, slots=True)

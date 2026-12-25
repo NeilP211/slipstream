@@ -7,7 +7,7 @@ streaming, greedy, no `seed`, EOS suppressed per engine. The server's physical f
 sampled at 5 Hz the whole time (bench/mem.py) and the server is stopped before the next one
 starts.
 
-Gates (SPEC section 6, O13):
+Gates (O13):
   batching   output tokens per second at concurrency 8 is at least 2x that at concurrency 1
   prompts    `usage.prompt_tokens` equal across engines within 1 token on every request
   lengths    output tokens equal `max_tokens` on at least 99% of requests per engine

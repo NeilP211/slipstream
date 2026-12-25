@@ -1,7 +1,7 @@
 """SpecController: the draft phase, the verify step and the acceptance rule of one iteration.
 
 The scheduler's `plan_spec` decides which sequences speculate and which chunks prefill; this
-module turns that `SpecPlan` into runner steps (section 4.8 of the design). For a sequence with
+module turns that `SpecPlan` into runner steps (see docs/DESIGN.md). For a sequence with
 pending token `x` at position `L`:
 
 1. Draft phase, `K` steps on the draft runner, batched over every speculating sequence. Step 1

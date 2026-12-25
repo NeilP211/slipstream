@@ -138,7 +138,7 @@ def percentile(xs: list[float], q: float) -> float | None:
 
 def bootstrap_ci(xs: list[float], q: float, n: int = 1000, seed: int = 0,
                  level: float = 0.95) -> tuple[float, float] | None:  # fmt: skip
-    """Percentile bootstrap interval of the nearest-rank q-th percentile (section 7: 1,000
+    """Percentile bootstrap interval of the nearest-rank q-th percentile (1,000
     resamples). Misses stay in as inf, so an interval end can be inf."""
     if not xs:
         return None

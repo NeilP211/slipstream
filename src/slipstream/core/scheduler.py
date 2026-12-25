@@ -26,7 +26,7 @@ their blocks. Blocks are only ever published at commit, after the runner has wri
 Liveness: the earliest admitted running sequence is never preempted unless it is alone, so it
 always advances, and every request finishes.
 
-Speculation (`spec_k = K >= 1`, section 4.8 of the design): every sequence has two KV spaces,
+Speculation (`spec_k = K >= 1`, see docs/DESIGN.md): every sequence has two KV spaces,
 target and draft, that share one block table (mirrored pools), so `SeqState` carries `len_t`
 and `len_d`. `plan_spec` replaces `plan`: each decoding sequence gets a `SpecRow` (its `K + 1`
 verify positions are made writable up front) and prefill chunks run in both spaces in the same

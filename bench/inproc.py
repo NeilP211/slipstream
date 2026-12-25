@@ -14,7 +14,7 @@ and the batch runs to completion. Per shape and engine it records:
                    probe, so mlx-lm's numbers can be compared with it)
   batch TTFT s     submission of the batch to the first token of its last request
   held KV bytes    slipstream: peak live blocks times bytes per block; mlx-lm: peak summed
-                   `nbytes` of its prompt and generation KV caches (section 7, item 2)
+                   `nbytes` of its prompt and generation KV caches
   MLX peak bytes   `mx.get_peak_memory()` over the shape
 
 Prompts are disjoint windows of the wikitext-2 raw test split, tokenized with the model's
@@ -66,7 +66,7 @@ CACHE_MB = 512
 ENGINES = ("mlx_lm", "slipstream")
 MEMORY_LIMIT_BYTES = 3 * 2**30
 
-# Review probe R1 (spec section 12.1): mlx-lm 0.32.2 BatchGenerator on Qwen3-0.6B bf16, two reps.
+# Earlier probe R1: mlx-lm 0.32.2 BatchGenerator on Qwen3-0.6B bf16, two reps.
 PROBE_R1 = {
     "decode_ms": {
         "B1 T128": (14.6, 15.5),
@@ -177,7 +177,7 @@ def probe_check(mlx_summary: dict, tol: float = PROBE_TOL) -> list[dict]:
 
 
 def k4_verdict(summary: dict) -> dict:
-    """K4 (spec section 1): decode step at B8 T1024 above 1.3x mlx-lm's, or batch TTFT on
+    """K4: decode step at B8 T1024 above 1.3x mlx-lm's, or batch TTFT on
     1x1024 + 7x128 not below mlx-lm default's, means C1 is unlikely."""
     s, m = summary["slipstream"], summary["mlx_lm"]
     ratio = s["decode_ms"][K4_DECODE_SHAPE] / m["decode_ms"][K4_DECODE_SHAPE]

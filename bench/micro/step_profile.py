@@ -16,7 +16,7 @@ breakdown (`Engine.last_timing`):
   step_ms    the whole `Engine.step` call
 
 Reported per component: median, mean, quartiles. `host_frac` is the median over steps of
-host_ms / step_ms (the host overhead of section M20, target at most 0.15 at batch 8);
+host_ms / step_ms (the host overhead, target at most 0.15 at batch 8);
 `build_frac` and `not_eval_frac` (host plus build, the time the device waits for the host in
 the synchronous loop) are printed beside it. With `--lookahead` the next step is built while
 the current one runs, so build_ms is no longer on the critical path.
