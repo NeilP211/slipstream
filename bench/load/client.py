@@ -76,6 +76,7 @@ def new_record(i: int, scheduled_s: float, req: dict) -> dict:
         "output_tokens_source": None,
         "prompt_tokens": None,
         "target_prompt_tokens": req.get("target_prompt_tokens"),
+        "expected_prompt_tokens": req.get("prompt_tokens"),
         "max_tokens": req["max_tokens"],
         "finish_reason": None,
         "tpot_s": None,
@@ -225,15 +226,19 @@ def _finite(x: float | None) -> float | None:
 
 def summarize(recs: list[dict]) -> dict:
     """Run summary. A failed or timed-out request has an infinite TTFT, so a percentile that
-    lands on one is reported as null and the SLO at that level fails."""
+    lands on one is reported as null and the SLO at that level fails. The clock starts at the
+    scheduled time of the first record, so warm-ups that were dropped before do not count."""
     n = len(recs)
     ok = [r for r in recs if r["ok"]]
     ttfts = [r["ttft_s"] if r["ok"] else math.inf for r in recs]
     tpots = [r["tpot_s"] for r in ok if r["tpot_s"] is not None]
     mean_tpot = sum(tpots) / len(tpots) if tpots else None
     lags = [r["send_lag_s"] for r in recs if r["send_lag_s"] is not None]
-    ends = [r["send_s"] + r["e2e_s"] for r in recs if r["e2e_s"] is not None]
-    span = max(ends) if ends else 0.0
+    ends = [r["end_s"] if r.get("end_s") is not None else r["send_s"] + r["e2e_s"]
+            for r in recs if r["e2e_s"] is not None]  # fmt: skip
+    start = min((r["scheduled_s"] for r in recs), default=0.0)
+    span = max(ends) - start if ends else 0.0
+    arrivals = recs[-1]["scheduled_s"] - start if recs else 0.0
     out_tokens = sum(r["output_tokens"] for r in ok)
     p = {q: percentile(ttfts, q) for q in (50, 90, 95, 99)}
     slos = []
@@ -256,7 +261,7 @@ def summarize(recs: list[dict]) -> dict:
         "successes": len(ok),
         "failures": n - len(ok),
         "errors": errors,
-        "offered_rate": (n - 1) / last if n > 1 and (last := recs[-1]["scheduled_s"]) else None,
+        "offered_rate": (n - 1) / arrivals if arrivals else None,
         "duration_s": span,
         "request_throughput": len(ok) / span if span else None,
         "output_token_throughput": out_tokens / span if span else None,
