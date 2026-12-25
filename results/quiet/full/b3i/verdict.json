@@ -197,6 +197,24 @@
     "prefix_cache": "off (slipstream evict none; mlx-lm BatchGenerator has none)"
    }
   },
+  "configs": {
+   "slipstream": {
+    "config": {
+     "prefill_tokens": 1024,
+     "max_prefill_segments": 4,
+     "attn_mode": "kernel"
+    },
+    "from": "tuned (tune/slipstream)"
+   },
+   "mlx_lm": {
+    "config": {
+     "prompt_concurrency": 1,
+     "decode_concurrency": 8,
+     "prefill_step_size": 2048
+    },
+    "from": "first of the tuning grid, not tuned (tune/mlx_lm.server had no valid run)"
+   }
+  },
   "footprint_ratio_mlx_lm_over_slipstream": 1.7458335085894385,
   "http_ratio": {
    "1.0": [
