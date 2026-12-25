@@ -1,4 +1,4 @@
-"""Diagnostic: is the prompt cache what kills mlx_lm.server under the B3 load?
+"""Diagnostic: does mlx_lm.server survive the B3 load without its prompt cache?
 
 In quiet pass 1 the generation thread of mlx_lm.server died with a Metal out-of-memory error in
 every run. This probe repeats the first tuning run (configuration 0, tuning seed, 0.25 requests
@@ -7,8 +7,9 @@ default prompt cache (10 entries), and `--prompt-cache-size 0`. A thread inside 
 process writes, once per second, MLX's active and cached Metal memory and the size the prompt
 cache reports for itself. mlx-lm's code is not changed.
 
-It was written after the pass, is not part of the registered plan, and answers one question
-(cause of the failure). It gives no timing result and feeds no headline number.
+It was written after the pass, is not part of the registered plan, and runs each arm once, in a
+fixed order. It can show that the failure happens with the cache and not without it. It cannot
+show where the memory is held. It gives no timing result and feeds no headline number.
 
     uv run python bench/baselines/probe_prompt_cache.py --out results/diagnostic/mlx_server_prompt_cache.json
 """  # noqa: E501
@@ -69,12 +70,16 @@ def peaks(rows: list[dict]) -> dict:
             for k in ("active_bytes", "entries", "prompt_cache_bytes")}  # fmt: skip
 
 
+PREVENTED = "without the prompt cache the failure did not happen (one run per arm)"
+
+
 def verdict(default: dict, no_cache: dict) -> str:
-    if not default["server_died"]:
+    """The failure to reproduce is a server that died of insufficient Metal memory."""
+    if not (default["server_died"] and default["metal_out_of_memory"]):
         return "failure not reproduced"
     if no_cache["server_died"]:
         return "not the prompt cache alone"
-    return "prompt cache" if no_cache["full_length_fraction"] >= 0.99 else "cause not determined"
+    return PREVENTED if no_cache["full_length_fraction"] >= 0.99 else "cause not determined"
 
 
 def run_arm(cache_size: int | None, reqs: list[dict], S: dict) -> dict:

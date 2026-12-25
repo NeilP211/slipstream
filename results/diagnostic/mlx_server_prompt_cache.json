@@ -2,7 +2,7 @@
  "diagnostic": true,
  "registered": false,
  "note": "cause of the mlx_lm.server failure in quiet pass 1; no timing claim",
- "verdict": "prompt cache",
+ "verdict": "without the prompt cache the failure did not happen (one run per arm)",
  "environment": {
   "git_sha": "d2f0a73",
   "git_dirty": false,
