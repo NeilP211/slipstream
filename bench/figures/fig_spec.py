@@ -69,7 +69,9 @@ def make(results: Path, out: Path) -> list[Path]:
             ax.get_xaxis().set_major_formatter("{x:g}")
             ax.set_xlabel("concurrent sequences")
             ax.grid(alpha=0.3)
-        ax_s.legend(fontsize=6)
+        lo, hi = ax_s.get_ylim()
+        ax_s.set_ylim(lo, hi + 0.35 * (hi - lo))  # room for the legend
+        ax_s.legend(fontsize=6, ncol=2)
     return fl.save_figure(fig, out, "F5_spec",
                           "F5 speculative decoding inside a continuous batch (B5)",
                           fl.provisional(pts))  # fmt: skip

@@ -38,6 +38,7 @@ def make(results: Path, out: Path) -> list[Path]:
         ax.set_ylabel(ylabel)
         ax.grid(axis="y", alpha=0.3)
         if traces:
+            ax.set_ylim(top=1.45 * ax.get_ylim()[1])  # room for the legend
             ax.legend(fontsize=7)
     for t, marker in zip(traces, ["o", "s", "^", "v"], strict=False):
         sweep = pts[t]["result"]["sweep"]
@@ -60,11 +61,13 @@ def make(results: Path, out: Path) -> list[Path]:
         ax_hit.legend(fontsize=7)
         r0 = pts[traces[0]]["result"]
         n = len(r0["on_off"]["cache_on"]["rows"])
-        fig.text(0.01, 0.005, f"Mooncake FAST25 traces, first {n} calls, lengths divided by "
-                 f"{r0['conversion']['scale']} (a 512-token hash block is "
-                 f"{r0['conversion']['block_tokens']} tokens); tokenizer {r0['tokenizer']}; "
-                 "on/off with arrival timing, sweep with one call in flight",
-                 fontsize=6)  # fmt: skip
+        fl.footer(fig, [f"Mooncake FAST25 traces, first {n} calls, lengths divided by "
+                        f"{r0['conversion']['scale']} (a 512-token hash block is "
+                        f"{r0['conversion']['block_tokens']} tokens); tokenizer "
+                        f"{r0['tokenizer']}. One run per arm.",
+                        "On and off replay the trace's arrival times, so their time to first token "
+                        "includes the wait in the queue; the sweep has one call in flight and no "
+                        "queue."])  # fmt: skip
     return fl.save_figure(fig, out, "F4_prefix", "F4 prefix cache on Mooncake traces (B4)",
                           fl.provisional(pts.values()))  # fmt: skip
 
