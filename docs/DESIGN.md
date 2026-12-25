@@ -98,7 +98,8 @@ safetensors, loaded with `mx.load` into a plain dict; a stored tied head is chec
 embedding and dropped. `generate` runs through the engine; `--reference`
 selects this batch-1 path (greedy only).
 
-Logits oracle (O1): `tools/make_oracle.py` runs mlx-lm in a subprocess on 8 wikitext-2 test prompts
+Logits oracle (O1): `tools/make_oracle.py` runs [mlx-lm](https://github.com/ml-explore/mlx-lm) in a
+subprocess on 8 [wikitext-2](https://huggingface.co/datasets/Salesforce/wikitext) test prompts
 (64 to 512 tokens) and caches its logits at every position, its greedy continuations, and its own
 noise floor (batch 1 against left-padded batch 4) under `~/.cache/slipstream/oracle/`.
 `tests/metal/test_logits_oracle.py` compares slipstream to that reference under teacher forcing and
@@ -383,7 +384,8 @@ curl -sN localhost:8080/v1/completions \
     -d '{"model":"smol135","prompt":"Hello","max_tokens":8,"stream":true}'
 ```
 
-`server.py` runs starlette on uvicorn in front of one engine. The model loads before the port
+`server.py` runs [starlette](https://github.com/Kludex/starlette) on
+[uvicorn](https://github.com/Kludex/uvicorn) in front of one engine. The model loads before the port
 opens, so `/health` answers 200 as soon as the server accepts connections. One engine thread
 owns every MLX object (weights, pools, engine) and steps the engine while it has work; HTTP
 handlers on the asyncio loop tokenize the request, check it against the scheduler limits,
@@ -405,7 +407,8 @@ Parameters: `model`, `prompt` (a string, a list of token ids, or a batch of one)
 cache.
 
 - Chat prompts are rendered with the model's own Jinja chat template, in the same sandboxed
-  environment and with the same options as `transformers.apply_chat_template`; a test checks
+  environment and with the same options as `apply_chat_template` of
+  [transformers](https://github.com/huggingface/transformers); a test checks
   that the rendered text and token ids equal transformers' for SmolLM2 and Qwen3 (Qwen3 also
   with `enable_thinking` false).
 - Text is streamed through an incremental detokenizer that holds back a partial UTF-8
@@ -432,7 +435,8 @@ cache.
 yet.
 
 Checks (`tests/metal/test_server.py`, O11): the server runs smol135 in a subprocess on a free
-port and is driven with httpx and with the `openai` Python client (pointed at localhost only).
+port and is driven with [httpx](https://github.com/encode/httpx) and with the
+[openai](https://github.com/openai/openai-python) Python client (pointed at localhost only).
 A greedy completion of "The capital of France is" returns the text of the mlx-lm reference
 token ids; streamed and non-streamed responses give the same text, for completions and chat;
 the second of two requests sharing a 172-token prompt reports 160 cached tokens (ten full

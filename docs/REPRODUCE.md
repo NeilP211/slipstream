@@ -1,6 +1,6 @@
 # Reproducing the results
 
-Needs a Mac with Apple silicon, macOS, [uv](https://github.com/astral-sh/uv) and, for the llama.cpp
+Needs a Mac with Apple silicon, [uv](https://github.com/astral-sh/uv) and, for the llama.cpp
 baseline, Homebrew. Xcode is not needed: the Metal kernels compile at run time. The core tests also run on
 Linux.
 
@@ -15,7 +15,8 @@ uv run pytest -q                      # 6 to 10 minutes on an M2
 `models.toml` pins every model and data file to a full revision with its size and sha256 (regenerate
 with `uv run python tools/pin_models.py`). `slipstream fetch` resumes partial files and refuses any file whose
 size or sha256 does not match; a second run only rehashes what is on disk. Set `SLIPSTREAM_CACHE` to
-use another folder.
+use another folder. On 2026-12-25 a fresh clone with an empty cache passed 713 tests in 7 min 41 s and
+skipped the 5 slow ones, which need `--runslow`.
 
 | Name | Source | Set | License |
 |---|---|---|---|
@@ -31,7 +32,7 @@ use another folder.
 Metal tests run only on a Mac, so hosted CI (`.github/workflows/ci.yml`) runs `tests/core`, the linter and the
 dash check. Two kinds of test measure time and can fail on a busy machine: the load client check in
 `tests/core/test_client_mock.py`, which also fails in some runs on an otherwise idle Mac, and the pool step-time
-ratio in `tests/metal/test_pool_inplace.py`. Tests marked slow need `--runslow`.
+ratio in `tests/metal/test_pool_inplace.py`.
 
 ## Recompute the reported numbers from the committed runs
 
@@ -263,7 +264,8 @@ uv run python bench/baselines/sanity.py --out results/provisional/baseline_sanit
 uv run python bench/mem.py --selftest
 ```
 
-Both baselines run the same Qwen3-0.6B snapshot slipstream loads. `convert_gguf.sh` runs
+Both baselines ([mlx-lm](https://github.com/ml-explore/mlx-lm) and
+[llama.cpp](https://github.com/ggml-org/llama.cpp)) run the same Qwen3-0.6B snapshot slipstream loads. `convert_gguf.sh` runs
 llama.cpp's `convert_hf_to_gguf.py` from the release tag that matches the installed
 `llama-server` (`b13368`, checked against the binary's commit) in a throwaway uv environment
 under `~/.cache/slipstream/gguf/` (torch included; safe to delete after the run), and writes

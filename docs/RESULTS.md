@@ -1,37 +1,39 @@
 # Results
 
 All numbers here come from the two quiet passes in `results/quiet` (2026-12-22 to 2026-12-24) on one
-machine: Apple M2, 16 GB of memory, macOS 26.5.1, MLX 0.32.5, mlx-lm 0.32.2. They say nothing about
+machine: Apple M2, 16 GB of memory, macOS 26.5.1, [MLX](https://github.com/ml-explore/mlx) 0.32.5,
+[mlx-lm](https://github.com/ml-explore/mlx-lm) 0.32.2. They say nothing about
 larger models or larger hardware. The protocol, the conditions during the passes and the commands are
 in [REPRODUCE.md](REPRODUCE.md); [table T3](figures/T3_environment.md) has versions, model revisions
 and checksums. `uv run python bench/figures/check_readme_numbers.py` checks that every number in this
 file and in the README is a value in `results/quiet`.
 
-Unless a section says otherwise, the model is Qwen3-0.6B, both MLX engines use its published bfloat16
-weights, llama-server uses an f16 conversion of the same file, and decoding is greedy.
+Unless a section says otherwise, the model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), both MLX engines use its published bfloat16
+weights, llama-server ([llama.cpp](https://github.com/ggml-org/llama.cpp)) uses an f16 conversion of the same file, and decoding is greedy.
 
 ## The three claims
 
-Three claims and their pass marks were fixed before anything was measured. None of the marks was met.
+Three claims were fixed before anything was measured. C1 and C2 have a target, and neither target was met.
+C3 is a cost with no target, only a line above which it had to be reported as high.
 
-| Claim | Mark | Measured | Verdict |
+| Claim | Target or line | Measured | Verdict |
 |---|---|---|---|
 | C1, request rate at p99 time to first token (TTFT) of 2 s, against the tuned mlx-lm server | at least 1.2x | no valid mlx-lm server run, and no engine's 2 s rate survived confirmation | not established |
 | C2, KV memory against mlx-lm | at least 2x less | 2113 MiB against 3689 MiB, ratio 1.75 | fails |
-| C3, attention time of the block-table kernel against dense attention, bfloat16 | above 1.5x on a uniform batch of 8 or more must be reported | 1.53x to 2.19x on uniform batches of 8 or more; 0.91x and 1.04x on the two mixed batches | above the mark |
+| C3, attention time of the block-table kernel against dense attention, bfloat16 | line at 1.5x on uniform batches of 8 or more | 1.53x to 2.19x on uniform batches of 8 or more; 0.91x and 1.04x on the two mixed batches | above the line |
 
 `uv run python bench/figures/headline.py --results results/quiet` prints these verdicts with the rule
 applied to each number.
 
 ### C1: request rate (B3, B3i)
 
-Open-loop load over HTTP with BurstGPT-shaped prompt and output lengths. A bracket `[a, b)` means that the
+Open-loop load over HTTP with [BurstGPT](https://github.com/HPMLL/BurstGPT)-shaped prompt and output lengths. A bracket `[a, b)` means that the
 rate search passed at a and failed at b, in requests per second. Every search starts at 0.25 req/s, so "none"
 means the engine missed the limit at the lowest rate tried.
 
 | Configuration | p99 TTFT 1 s | 2 s | 4 s | p99 TTFT when the 2 s pass rate was run again |
 |---|---|---|---|---|
-| slipstream, tuned | [none, 0.250) | [0.386, 0.420) | [0.500, 0.545) | 2.40 s |
+| slipstream, tuned (1024-token chunks) | [none, 0.250) | [0.386, 0.420) | [0.500, 0.545) | 2.40 s |
 | slipstream, default | [none, 0.250) | [0.273, 0.297) | [0.500, 0.545) | 2.37 s |
 | slipstream, gather attention, tuned | [none, 0.250) | [0.273, 0.297) | [0.273, 0.297) | 2.15 s |
 | llama-server, tuned | [none, 0.250) | [0.354, 0.386) | [0.595, invalid) | 2.67 s |
@@ -69,7 +71,9 @@ The same 0.25 req/s schedule in process, prefix cache off:
 
 The claim was fixed on the footprint row. slipstream's pool counts in full there: 746 blocks, which is 1.1
 times the peak need of a first run, with no preemption. The slipstream run also grew swap use by 448 MB.
-The gap widens with mixed lengths: at batch 32 with one 2048-token prompt and the rest at 128 (B1),
+mlx-lm runs here with a prompt
+concurrency of 1, a decode concurrency of 8 and a step of 2048, the first configuration of its tuning grid,
+because the tuning runs of its server gave no valid winner. The gap widens with mixed lengths: at batch 32 with one 2048-token prompt and the rest at 128 (B1),
 slipstream holds 1101 MiB and mlx-lm 8064 MiB.
 
 ![KV memory](figures/F6_memory.png)
@@ -113,7 +117,8 @@ Decode step inside the real model, ms, median of 3 runs, bf16:
 
 ## Throughput against batch size (B1, F1)
 
-Output tokens per second, closed loop, 128 new tokens per request, median of 3 runs.
+Output tokens per second, closed loop, 128 new tokens per request, median of 3 runs. Both MLX engines run with
+their default settings.
 
 Uniform prompts of 256 tokens:
 
@@ -163,7 +168,7 @@ padding and was not measured on these shapes, so this is not a comparison with a
 
 ## Prefix cache (B4, F4)
 
-First 200 calls of each Mooncake trace, lengths divided by 16, one run per arm:
+First 200 calls of each [Mooncake](https://github.com/kvcache-ai/Mooncake) trace, lengths divided by 16, one run per arm:
 
 | Trace | Cache | Hit ratio | Prompt tokens computed | TTFT p50 | TTFT p99 |
 |---|---|---|---|---|---|
@@ -244,7 +249,7 @@ described in [DESIGN.md](DESIGN.md#speculative-decoding-on-mlx).
 
 Failed or not established:
 
-- C1 is not established and C2 misses its mark (above).
+- C1 is not established and C2 misses its target (above).
 - **Memory limit.** The runner's limit is 10 GB (9.31 GiB) per process, a budget chosen before the pass for a
   16 GB machine. A point above it is flagged; nothing is stopped, dropped or rerun. 24 points crossed it, at
   10.59 to 12.18 GiB: every mlx_lm.server and llama-server point of the tuning and load runs, and mlx-lm in
@@ -261,7 +266,7 @@ Not run:
 - A replay of real BurstGPT arrival times. Arrivals are Poisson; only the lengths come from the trace.
 - mlx_lm.server in the time-to-first-token benchmark (B2 runs mlx-lm in process), and llama-server's own
   speculative mode.
-- vllm-metal. It appears in the README as related work only.
+- [vllm-metal](https://github.com/vllm-project/vllm-metal). It appears in the README as related work only.
 - Automatic choice of the draft length K. It was planned and not built.
 - Any repeat of B7 and B7m with the lid open.
 

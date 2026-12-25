@@ -2,14 +2,16 @@
 
 A small LLM inference engine for Apple silicon, written from scratch on
 [MLX](https://github.com/ml-explore/mlx). It has its own transformer forward pass over standard
-safetensors checkpoints (Qwen3 and SmolLM2), a paged KV cache read by Metal kernels that compile at run
-time, continuous batching, prefix caching, speculative decoding with a draft model, and an
-OpenAI-compatible streaming server. [mlx-lm](https://github.com/ml-explore/mlx-lm) and
+safetensors checkpoints ([Qwen3](https://huggingface.co/Qwen/Qwen3-0.6B) and
+[SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct)), a paged KV cache read by Metal
+kernels that compile at run time, continuous batching, prefix caching, speculative decoding with a
+draft model, and an OpenAI-compatible streaming server. [mlx-lm](https://github.com/ml-explore/mlx-lm) and
 [llama.cpp](https://github.com/ggml-org/llama.cpp) appear only as test references and baselines.
 
 ## Results
 
-Measured on one Apple M2 (10-core GPU, 16 GB, MacBook Air without a fan), serving Qwen3-0.6B from its published bfloat16 weights:
+Measured on one Apple M2 (MacBook Air, 10-core GPU, 16 GB, no fan), serving Qwen3-0.6B from its published
+bfloat16 weights:
 
 - **Memory.** On the same request schedule, slipstream needs 2113 MiB beyond the loaded model and mlx-lm needs
   3689 MiB, a ratio of 1.75. The target was 2.
@@ -35,8 +37,8 @@ slipstream is slower than mlx-lm at every uniform batch size and faster at every
 llama.cpp's server is the fastest of the three from batch 2 up. The mixed mlx-lm runs grew swap, so mlx-lm may
 do better there with more memory.
 
-The three targets were fixed before anything was measured, and none was met. [docs/RESULTS.md](docs/RESULTS.md)
-has every number, the verdicts, and the runs that failed.
+The targets for memory and request rate were fixed before anything was measured, and neither was met.
+[docs/RESULTS.md](docs/RESULTS.md) has every number, the verdicts, and the runs that failed.
 
 ## Reproduce
 
@@ -76,14 +78,16 @@ of them passed its confirmation runs. mlx_lm.server is missing because none of i
 
 **mlx-lm** (0.32.2, the version measured here) keeps one contiguous cache per batch, padded to the longest
 sequence. slipstream keeps KV in fixed-size blocks, packs the rows of all sequences into one flat array and
-pads nothing. Requests share cached prefixes block by block where mlx_lm.server copies a whole cache per request. mlx_lm.server turns
-batching off when a draft model is loaded; slipstream speculates inside the batch.
+pads nothing. Requests share cached prefixes block by block, where mlx_lm.server copies a whole cache per
+request. mlx_lm.server turns batching off when a draft model is loaded; slipstream speculates inside the
+batch.
 
 **[vllm-metal](https://github.com/vllm-project/vllm-metal)** already has a paged Metal attention kernel,
-vLLM's scheduler and prefix cache, several kinds of speculative decoding, and far more models. Paged attention on a Mac
-is not new here. What slipstream offers next to it is a much smaller code base, sampled
-requests that speculate too (vllm-metal's documentation, read on 2026-12-25, says it drafts only for greedy
-requests), and a measured cost for each design choice. The two were not benchmarked against each other.
+[vLLM](https://github.com/vllm-project/vllm)'s scheduler and prefix cache, several kinds of speculative
+decoding, and far more models. Paged attention on a Mac is not new here. What slipstream offers next to it is
+a much smaller code base, sampled requests that speculate too (vllm-metal's documentation, read on
+2026-12-25, says it drafts only for greedy requests), and the cost of paging measured against dense
+attention and against a gather. The two were not benchmarked against each other.
 
 To serve models on a Mac, use one of those projects or llama.cpp.
 
@@ -93,7 +97,8 @@ What failed, or was not run:
 
 - The request-rate comparison has no valid HTTP baseline. A separate diagnostic points to the prompt cache of
   mlx_lm.server as the cause of its crashes: with that cache off, the same run finished.
-- No engine, slipstream included, has a confirmed request rate at 2 s.
+- No engine, slipstream included, has a confirmed request rate at a p99 time to first token of 2 s.
+- The memory comparison uses an mlx-lm that could not be tuned, for the same reason.
 - The attention-cost runs were all made with the laptop lid closed. Indirect checks show no
   effect, but they cover only part of those runs.
 - The load client's own timing check misses its 5 ms gate in some test runs, so the HTTP latencies carry an
