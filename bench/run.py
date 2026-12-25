@@ -9,14 +9,18 @@ A benchmark is a fixed list of points. A point is one unit of work that writes o
 every point whose file exists and a killed run loses at most the point it was in. Rate searches
 also keep one file per measured rate under `<out>/<size>/<bench>/<point>/`, and a resumed
 search reads them back instead of measuring again (bench/ratesearch.py measures a rate once).
+Each of those files records its origin (quiet or not, git revision, engine configuration,
+workload), and a resumed run refuses one whose origin differs from its own.
 `--status` compares the files on disk with the plan of each size (`<out>/<size>/plan.json`,
 written when a run starts) and prints `complete` when every planned point is there and every
 file carries the environment block.
 
 Benchmarks (sizes and engines per size in `SIZES`):
   tune  per engine: coarse rate grid of the default configuration with the tuning seed, then at
-        most 8 configurations at that rate; the winner has the lowest p99 TTFT among
-        configurations whose mean time per output token meets the limit
+        most 8 configurations at the last rate that passed (at the lowest rate if none did);
+        the winner has the lowest p99 TTFT among the valid runs whose mean time per output
+        token meets the limit. Without one there is no winner, and the first configuration of
+        the grid is used and labelled as not tuned
   b1    closed-loop throughput against batch size, uniform and mixed prompt lengths:
         slipstream (kernel and gather) and mlx-lm in process, llama-server over HTTP
   b2    time to first token against prompt length, idle and under 8 decoding sequences
@@ -55,6 +59,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import math
 import os
@@ -263,6 +268,7 @@ class Store:
     def __init__(self, out: Path, size: str):
         self.out, self.size = Path(out), size
         self.root = self.out / size
+        self.quiet: dict | None = None  # what the quiet gate of the current point returned
 
     def path(self, p: Point) -> Path:
         return self.root / p.bench / f"{p.pid}.json"
@@ -307,17 +313,55 @@ class Store:
         self.write_json(f, cur)
 
 
-def cached_measure(path_fn, measure):
-    """Wrap `measure(rate) -> doc` so a rate whose file exists is read back, not measured.
+class StaleMeasurement(RuntimeError):
+    pass
+
+
+def origin(store: Store, **what) -> dict:
+    """What has to be equal for a measurement to be reused: whether the point passed the quiet
+    gate, the size, the code revision, and `what` (engine configuration and workload)."""
+    st = benv.static_info()
+    return {"quiet": store.quiet is not None, "size": store.size, "git_sha": st["git_sha"],
+            "git_dirty": st["git_dirty"], **what}  # fmt: skip
+
+
+def workload_id(reqs: list[dict], seed: int, warm: int, L: dict) -> dict:
+    sent = [[r["prompt"], r["max_tokens"]] for r in reqs]
+    return {"seed": seed, "requests": len(reqs), "warm": warm, "timeout": L["timeout"],
+            "prompts_sha256": prompts_sha256(sent)}  # fmt: skip
+
+
+def prompts_sha256(prompts: list) -> str:
+    return hashlib.sha256(json.dumps(prompts).encode()).hexdigest()
+
+
+def cached_doc(f: Path, origin: dict, measure, gate: dict | None = None) -> dict:
+    """The measurement stored in `f` if there is one from the same origin, else `measure()`,
+    stored with its origin and gate reading. One from another origin is an error: reusing it
+    would mix conditions, and overwriting it would lose a measurement."""
+    want = json.loads(json.dumps(origin))
+    if f.is_file():
+        doc = json.loads(f.read_text())
+        have = doc.get("origin") or {}
+        diff = [f"{k} {have.get(k)!r}, now {v!r}" for k, v in want.items() if have.get(k) != v]
+        if diff or "origin" not in doc:
+            raise StaleMeasurement(f"{f} was measured under other conditions "
+                                   f"({'; '.join(diff) or 'no origin recorded'}); write to a new "
+                                   f"--out folder, or run without --resume")  # fmt: skip
+        return doc
+    load = os.getloadavg()[0]
+    Store.write_json(f, {**measure(), "origin": want, "quiet_gate": gate,
+                         "load_at_start": round(load, 2)})  # fmt: skip
+    return json.loads(f.read_text())
+
+
+def cached_measure(d: Path, measure, origin: dict, gate: dict | None = None):
+    """Wrap `measure(rate) -> doc` so a rate whose file exists in `d` is read back, not measured.
     The doc must hold `verdict`; the wrapped function returns that verdict."""
 
     def m(rate: float) -> dict:
-        f = path_fn(rate)
-        if f.is_file():
-            return json.loads(f.read_text())["verdict"]
-        doc = measure(rate)
-        Store.write_json(f, doc)
-        return doc["verdict"]
+        f = rate_file(d, rate)
+        return cached_doc(f, {**origin, "rate": rate}, lambda: measure(rate), gate)["verdict"]
 
     return m
 
@@ -388,7 +432,8 @@ def point_doc(p: Point, size: str, quiet: dict | None, env_start: dict, result: 
     return {
         "schema": "slipstream.bench.point/v1",
         "bench": p.bench, "point": p.pid, "size": size, "params": p.params,
-        "provisional": quiet is None, "quiet_gate": quiet,
+        "provisional": quiet is None or bool(meta.get("provisional_inputs")),
+        "quiet_gate": quiet,
         "date": date.today().isoformat(),
         "command": "uv run python bench/run.py " + " ".join(sys.argv[1:]),
         "environment": {"static": benv.static_info(), "start": env_start, "end": env_end,
@@ -417,8 +462,9 @@ def load_requests(model: str, n: int, seed: int, L: dict) -> tuple[list[dict], d
 
 
 def compact(r: dict) -> dict:
-    keys = ("i", "ok", "error", "scheduled_s", "send_lag_s", "prompt_tokens", "output_tokens",
-            "max_tokens", "finish_reason", "ttft_s", "e2e_s", "tpot_s")
+    keys = ("i", "ok", "error", "scheduled_s", "send_lag_s", "prompt_tokens",
+            "expected_prompt_tokens", "output_tokens", "max_tokens", "finish_reason", "ttft_s",
+            "e2e_s", "tpot_s")
     return {k: r.get(k) for k in keys}  # fmt: skip
 
 
@@ -427,13 +473,10 @@ def rate_doc(rate: float, seed: int, recs: list[dict], warm: int, levels, extra:
     import client
 
     timed = recs[warm:]
-    ok = [r for r in timed if r["ok"]]
-    full = sum(1 for r in ok if r["output_tokens"] == r["max_tokens"])
     return {
         "rate": rate, "seed": seed, "warmup_requests": warm, "requests": len(timed),
         "verdict": rs.slo_verdict(timed, levels), "summary": client.summarize(timed),
-        "full_length_fraction": full / len(timed) if timed else 0.0,
-        "valid": bool(timed) and full / len(timed) >= 0.99,
+        **rs.validity(timed),
         "records": [compact(r) for r in timed], **extra,
     }  # fmt: skip
 
@@ -500,7 +543,8 @@ def serve(engine: str, cfg: dict, model: str, L: dict, logname: str):
         rss = mem.Sampler(proc.pid, read=mem.resident_size).start()
         launch = {"cmd": [c.replace(str(ROOT), ".") for c in cmd],
                   "request_extra": eng_cfg["extra"],
-                  "mlx_cache_mb": MLX_CACHE_MB if engine != "llama-server" else None}
+                  "mlx_cache_mb": MLX_CACHE_MB if engine != "llama-server" else None,
+                  "gguf": gguf_meta(model) if engine == "llama-server" else None}
         srv = Server(engine, f"http://127.0.0.1:{port}", eng_cfg["model_field"],
                      eng_cfg["extra"], fp, rss, launch)  # fmt: skip
         try:
@@ -515,6 +559,15 @@ def serve(engine: str, cfg: dict, model: str, L: dict, logname: str):
             fp.stop()
             rss.stop()
             sanity._stop(proc)
+
+
+def gguf_meta(model: str) -> dict | None:
+    """Type, size and sha256 of the converted weights, as convert_gguf.sh recorded them."""
+    from slipstream import fetch
+
+    f = fetch.cache_root() / "gguf" / f"{model}-f16.gguf.json"
+    doc = json.loads(f.read_text()) if f.is_file() else None
+    return doc and {k: doc.get(k) for k in ("outtype", "bytes", "sha256")}
 
 
 def _model_dir(model: str) -> Path:
@@ -550,7 +603,7 @@ def resolve_cfg(store: Store, name: str) -> tuple[str, dict]:
     tuned = store.read_id("tune", engine)
     if tuned is None:
         raise RuntimeError(f"{name} needs tune/{engine}: run --only tune first")
-    cfg = dict(tuned["result"]["winner"]["config"])
+    cfg, _ = rs.tuned_config(tuned["result"])
     if kind == "gather-tuned":
         cfg["attn_mode"] = "gather"
     return engine, cfg
@@ -576,11 +629,14 @@ def pt_tune(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
                                  bisect_steps=0, max_rate=L["search"].max_rate,
                                  levels=(level,))  # fmt: skip
     default = DEFAULTS[engine]
+    work = workload_id(reqs, TUNING_SEED, L["warm"], L)
     mems = []
     with serve(engine, default, model, L, f"tune-{engine}-coarse") as srv:
-        m = cached_measure(lambda r: rate_file(d / "coarse", r),
+        m = cached_measure(d / "coarse",
                            lambda r: http_rate(srv, reqs, r, TUNING_SEED, L["warm"], (level,),
-                                               L["timeout"]))  # fmt: skip
+                                               L["timeout"]),
+                           origin(store, engine=engine, config=default, workload=work),
+                           store.quiet)  # fmt: skip
         coarse = rs.search(m, coarse_cfg)
         mems.append(srv.memory())
     r_tune = rs.coarse_pass(coarse, level)
@@ -589,21 +645,19 @@ def pt_tune(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
     results = []
 
     def run_cfg(k: int, cfg: dict) -> dict:
-        f = d / f"cfg{k}.json"
-        if f.is_file():
-            return json.loads(f.read_text())
-        with serve(engine, cfg, model, L, f"tune-{engine}-cfg{k}") as srv:
-            doc = http_rate(srv, reqs, rate, TUNING_SEED, L["warm"], (level,), L["timeout"])
-            doc["config"] = cfg
-            doc["memory"] = srv.memory()
-            doc["launch"] = srv.launch
-        Store.write_json(f, doc)
-        return doc
+        def measure() -> dict:
+            with serve(engine, cfg, model, L, f"tune-{engine}-cfg{k}") as srv:
+                doc = http_rate(srv, reqs, rate, TUNING_SEED, L["warm"], (level,), L["timeout"])
+                return {**doc, "config": cfg, "memory": srv.memory(), "launch": srv.launch}
+
+        return cached_doc(d / f"cfg{k}.json",
+                          origin(store, engine=engine, config=cfg, workload=work, rate=rate),
+                          measure, store.quiet)  # fmt: skip
 
     for k, cfg in enumerate(grid):
         results.append(run_cfg(k, cfg))
     if engine == "mlx_lm.server" and S["tune"]["mlx_lm.server_stage2"]:
-        best = pick_winner(results)["config"]
+        best = (pick_winner(results) or results[0])["config"]
         for step in S["tune"]["mlx_lm.server_stage2"]:
             cfg = {**best, "prefill_step_size": step}
             if cfg not in [r["config"] for r in results]:
@@ -619,23 +673,25 @@ def pt_tune(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
         "configs": [{"config": r["config"], "p99_ttft_s": r["verdict"]["p99_ttft_s"],
                      "mean_tpot_s": r["verdict"]["mean_tpot_s"], "valid": r["valid"],
                      "memory": r["memory"]} for r in results],
-        "winner": winner, "workload": wmeta,
+        "winner": winner,
+        "winner_note": None if winner else "no valid run met the limits, so nothing was tuned; "
+        "runs that ask for the tuned configuration get the first of the grid",
+        "workload": wmeta,
     }  # fmt: skip
     return result, {"model": model_meta(model), "engine_config": {"grid": grid},
-                    "seed": TUNING_SEED, "memory": memory_block(top), "weight_dtype": "bfloat16",
+                    "seed": TUNING_SEED, "memory": memory_block(top),
+                    "weight_dtype": _wdtype(engine),
                     "pool_dtype": None}  # fmt: skip
 
 
-def pick_winner(results: list[dict]) -> dict:
-    """Lowest p99 TTFT among configurations whose mean time per output token meets the limit;
-    a configuration with failures (p99 None) ranks last. Ties keep grid order."""
-    def key(r):
-        v = r["verdict"]
-        tpot_ok = v["mean_tpot_s"] is not None and v["mean_tpot_s"] <= rs.TPOT_LIMIT_S
-        p99 = v["p99_ttft_s"] if v["p99_ttft_s"] is not None else math.inf
-        return (not tpot_ok, p99)
-
-    best = min(results, key=key)
+def pick_winner(results: list[dict]) -> dict | None:
+    """Lowest p99 TTFT among the valid runs whose mean time per output token meets the limit, or
+    None if there is no such run. Ties keep grid order."""
+    fit = [r for r in results if r["valid"] and r["verdict"]["p99_ttft_s"] is not None
+           and (r["verdict"]["mean_tpot_s"] or math.inf) <= rs.TPOT_LIMIT_S]  # fmt: skip
+    if not fit:
+        return None
+    best = min(fit, key=lambda r: r["verdict"]["p99_ttft_s"])
     return {"config": best["config"], "p99_ttft_s": best["verdict"]["p99_ttft_s"],
             "mean_tpot_s": best["verdict"]["mean_tpot_s"]}  # fmt: skip
 
@@ -646,9 +702,11 @@ def pt_b3_search(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
     reqs, wmeta = load_requests(model, L["requests"] + L["warm"], REPORTING_SEED, L)
     d = store.subdir(p)
     with serve(engine, cfg, model, L, f"b3-{p.pid}") as srv:
-        m = cached_measure(lambda r: rate_file(d, r),
-                           lambda r: http_rate(srv, reqs, r, REPORTING_SEED, L["warm"],
-                                               L["search"].levels, L["timeout"]))  # fmt: skip
+        m = cached_measure(d, lambda r: http_rate(srv, reqs, r, REPORTING_SEED, L["warm"],
+                                                  L["search"].levels, L["timeout"]),
+                           origin(store, engine=engine, config=cfg,
+                                  workload=workload_id(reqs, REPORTING_SEED, L["warm"], L)),
+                           store.quiet)  # fmt: skip
         res = rs.search(m, L["search"])
         mem_ = srv.memory()
     res.update(workload=wmeta, launch=srv.launch)
@@ -690,12 +748,13 @@ def pt_b3_confirm(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
     runs = {}
     d = store.subdir(p)
     with serve(engine, cfg, model, L, f"b3-{p.pid}") as srv:
+        m = cached_measure(d, lambda r: http_rate(srv, reqs, r, seed, L["warm"],
+                                                  L["search"].levels, L["timeout"]),
+                           origin(store, engine=engine, config=cfg,
+                                  workload=workload_id(reqs, seed, L["warm"], L)),
+                           store.quiet)  # fmt: skip
         for r in rates:
-            f = rate_file(d, r)
-            if not f.is_file():
-                Store.write_json(f, http_rate(srv, reqs, r, seed, L["warm"],
-                                              L["search"].levels, L["timeout"]))  # fmt: skip
-            runs[str(r)] = json.loads(f.read_text())["verdict"]
+            runs[str(r)] = m(r)
         mem_ = srv.memory()
     return {"cfg": name, "rep": rep, "rates": rates, "verdicts": runs, "workload": wmeta,
             "launch": srv.launch}, {
@@ -754,7 +813,13 @@ def pt_b3_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
                                                              "search")),
             "ratio_rule": "ratios: both brackets valid and confirmed; search_ratios: both "
                           "brackets valid, not confirmed, not a result"}, {
-        "engine_config": {"configs": cfgs}}  # fmt: skip
+        "engine_config": {"configs": cfgs}, "provisional_inputs": provisional_inputs(store, p)}
+
+
+def provisional_inputs(store: Store, verdict: Point) -> bool:
+    """Whether any run a verdict is computed from is provisional; then so is the verdict."""
+    docs = (store.read(q) for q in plan(verdict.bench, store.size) if q.pid != verdict.pid)
+    return any(d["provisional"] for d in docs if d)
 
 
 def ratio_table(sus: dict, mine: list[str], theirs: list[str], states: tuple[str, ...]) -> dict:
@@ -787,7 +852,9 @@ def inproc_cfg(store: Store, engine: str) -> tuple[dict, str]:
     t = store.read_id("tune", server)
     if t is None:
         return dict(DEFAULTS[server]), "default (no tune result)"
-    return dict(t["result"]["winner"]["config"]), f"tuned (tune/{server})"
+    cfg, tuned = rs.tuned_config(t["result"])
+    return cfg, (f"tuned (tune/{server})" if tuned else
+                 f"first of the tuning grid, not tuned (tune/{server} had no valid run)")
 
 
 def token_requests(model: str, reqs: list[dict]) -> list[tuple[list[int], int]]:
@@ -815,7 +882,8 @@ class OpenLoop:
             rec = {"i": i, "ok": ok, "error": None if ok else f"{n} of {mt} tokens",
                    "scheduled_s": schedule[i], "send_s": submit.get(i),
                    "send_lag_s": submit[i] - schedule[i] if i in submit else None,
-                   "prompt_tokens": len(ids), "output_tokens": n, "max_tokens": mt,
+                   "prompt_tokens": len(ids), "expected_prompt_tokens": len(ids),
+                   "output_tokens": n, "max_tokens": mt, "end_s": last.get(i),
                    "finish_reason": "length" if ok else None,
                    "ttft_s": first[i] - schedule[i] if i in first else None,
                    "e2e_s": last[i] - schedule[i] if i in last else None,
@@ -964,9 +1032,11 @@ def pt_b3i_search(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
     reqs = token_requests(model, text)
     ip = InProc(engine, model, cfg)
     d = store.subdir(p)
-    m = cached_measure(lambda r: rate_file(d, r),
-                       lambda r: b3i_rate(ip, reqs, r, REPORTING_SEED, L["warm"],
-                                          L["search"].levels, L["kv_blocks"]))  # fmt: skip
+    m = cached_measure(d, lambda r: b3i_rate(ip, reqs, r, REPORTING_SEED, L["warm"],
+                                             L["search"].levels, L["kv_blocks"]),
+                       origin(store, engine=engine, config=cfg, kv_blocks=L["kv_blocks"],
+                              workload=workload_id(text, REPORTING_SEED, L["warm"], L)),
+                       store.quiet)  # fmt: skip
     res = rs.search(m, L["search"])
     res.update(workload=wmeta, config_from=cfg_from)
     pk = process_peak()
@@ -1069,6 +1139,8 @@ def pt_b3i_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
     fd = {e: m["footprint_delta_bytes"] for e, m in mems.items()}
     out = {"brackets": br, "search_ratio_slipstream_over_mlx_lm": ratio,
            "ratio_confirmed": False, "memory": mems,
+           "configs": {e: dict(zip(("config", "from"), inproc_cfg(store, e), strict=True))
+                       for e in S["b3i"]},
            "footprint_ratio_mlx_lm_over_slipstream":
                fd["mlx_lm"] / fd["slipstream"] if fd["slipstream"] else None}  # fmt: skip
     http = store.read_id("b3", "verdict")
@@ -1076,7 +1148,8 @@ def pt_b3i_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
         hr = http["result"]["ratios"]["slipstream-tuned / mlx_lm.server-tuned"]
         out["http_ratio"] = hr
         out["overlap"] = {lvl: rs.overlap(ratio[lvl], hr[lvl]) for lvl in ratio}
-    return out, {"engine_config": {"engines": S["b3i"]}}
+    return out, {"engine_config": {"engines": S["b3i"]},
+                 "provisional_inputs": provisional_inputs(store, p)}  # fmt: skip
 
 
 # closed-loop benchmarks
@@ -1100,6 +1173,23 @@ def b1_lens(B: int, variant: str, S: dict) -> list[int]:
     return [c["long"]] + [128] * (B - 1)
 
 
+def b1_prompts(ids: list[int], lens: list[int]) -> list[list[int]]:
+    """The prompts of one B1 batch, as tokens: consecutive windows of the text, the same for
+    every engine."""
+    import inproc
+
+    return inproc.prompt_windows(ids, lens, max(max(lens), inproc.STRIDE))
+
+
+def b1_text(tok, prompts: list[list[int]], new: int) -> list[dict]:
+    """The same prompts as text requests, for a server that takes text."""
+    texts = [tok.decode(p) for p in prompts]
+    if [list(tok.encode(t, add_special_tokens=False)) for t in texts] != prompts:
+        raise ValueError("a prompt does not survive the way through text and back")
+    return [{"prompt": t, "prompt_tokens": len(p), "max_tokens": new}
+            for t, p in zip(texts, prompts, strict=True)]  # fmt: skip
+
+
 def pt_b1(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
     engine, variant, model, c = p.params["engine"], p.params["variant"], S["model"], S["b1"]
     if engine == "llama-server":
@@ -1110,10 +1200,11 @@ def pt_b1(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
     rows = {}
     for B in c["batches"]:
         lens = b1_lens(B, variant, S)
-        stride = max(max(lens), inproc.STRIDE)
-        raw = bench.run(inproc.prompt_windows(ids, lens, stride), c["new"])
+        prompts = b1_prompts(ids, lens)
+        raw = bench.run(prompts, c["new"])
         out_tok = sum(raw["output_tokens"])
-        rows[str(B)] = {"lens": lens, "output_tokens": out_tok, "wall_s": raw["wall_s"],
+        rows[str(B)] = {"lens": lens, "prompts_sha256": prompts_sha256(prompts),
+                        "output_tokens": out_tok, "wall_s": raw["wall_s"],
                         "output_tokens_per_s": out_tok / raw["wall_s"],
                         "decode": inproc.decode_step_ms(raw["stamps"]),
                         "full_length": all(n == c["new"] for n in raw["output_tokens"]),
@@ -1145,8 +1236,8 @@ def b1_llama(p: Point, S: dict) -> tuple[dict, dict]:
     with serve("llama-server", {"np": np_}, model, L, f"b1-{p.pid}") as srv:
         for B in c["batches"]:
             lens = b1_lens(B, variant, S)
-            sampled = [workloads.Sampled(-1, n, c["new"]) for n in lens]
-            reqs = workloads.text_requests(sampled, ids, tok, seed=B)
+            prompts = b1_prompts(ids, lens)
+            reqs = b1_text(tok, prompts, c["new"])
             bodies = [{"model": srv.model_field, "prompt": r["prompt"], "max_tokens": c["new"],
                        "temperature": 0.0, "stream": True,
                        "stream_options": {"include_usage": True}, **srv.extra} for r in reqs]
@@ -1155,18 +1246,21 @@ def b1_llama(p: Point, S: dict) -> tuple[dict, dict]:
             out_tok = sum(r["output_tokens"] for r in ok)
             gaps = [b - a for r in ok for a, b in zip(r["token_times_s"], r["token_times_s"][1:],
                                                        strict=False)]  # fmt: skip
-            rows[str(B)] = {"lens": lens, "prompt_tokens": [r["prompt_tokens"] for r in recs],
+            rows[str(B)] = {"lens": lens, "prompts_sha256": prompts_sha256(prompts),
+                            "prompt_tokens": [r["prompt_tokens"] for r in recs],
                             "output_tokens": out_tok, "wall_s": wall,
                             "output_tokens_per_s": out_tok / wall,
                             "median_token_gap_ms": 1e3 * sorted(gaps)[len(gaps) // 2]
                             if gaps else None,
                             "full_length": len(ok) == B and all(r["output_tokens"] == c["new"]
                                                                 for r in ok),
+                            "same_prompt_lengths": [r["prompt_tokens"] for r in recs] == lens,
                             "errors": [r["error"] for r in recs if not r["ok"]]}  # fmt: skip
         mem_ = srv.memory()
     return {"engine": "llama-server", "variant": variant, "new_tokens": c["new"],
             "batches": rows, "client": "closed loop over HTTP, B concurrent requests",
-            "step_time": "median gap between streamed tokens (no engine step stamps)"}, {
+            "step_time": "median gap between streamed tokens (no engine step stamps)",
+            "launch": srv.launch}, {
         "model": model_meta(model), "engine_config": {"np": np_, "ctx": L["llama_ctx"],
                                                       "kv_unified": True},
         "seed": None, "weight_dtype": _wdtype("llama-server"),
@@ -1758,6 +1852,7 @@ def point_func(p: Point):
 def execute_point(p: Point, store: Store, size: str, quiet: dict | None, fresh: bool) -> None:
     """Run one point and write its JSON. `fresh` (a run without --resume) first deletes the
     point's per-rate files, so only --resume reuses measurements of an earlier run."""
+    store.quiet = quiet
     if fresh and store.subdir(p).is_dir():
         shutil.rmtree(store.subdir(p))
     env_start = benv.snapshot()

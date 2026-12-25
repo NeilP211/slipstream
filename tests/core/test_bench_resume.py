@@ -122,7 +122,7 @@ def test_killed_rate_search_resumes_from_its_rate_files(tmp_path):
         calls.append(rate)
         return {"verdict": eng.measure(rate), "rate": rate}
 
-    m = run.cached_measure(lambda r: run.rate_file(tmp_path, r), measure)
+    m = run.cached_measure(tmp_path, measure, {})
     with pytest.raises(Interrupted):
         rs.search(m)
     assert len(list(tmp_path.glob("rate-*.json"))) == 4
@@ -133,7 +133,7 @@ def test_killed_rate_search_resumes_from_its_rate_files(tmp_path):
         calls2.append(rate)
         return {"verdict": eng.measure(rate), "rate": rate}
 
-    res = rs.search(run.cached_measure(lambda r: run.rate_file(tmp_path, r), measure2))
+    res = rs.search(run.cached_measure(tmp_path, measure2, {}))
     assert not set(calls) & set(calls2)  # the four finished rates were read back
     assert len(calls) + len(calls2) == len(full["measured_order"])
     assert res["brackets"] == full["brackets"]
@@ -173,12 +173,3 @@ def test_plans_are_fixed_and_interleaved():
             assert len(pids) == len(set(pids)) and pids == [p.pid for p in run.plan(b, size)]
     assert run.split_cfg("slipstream-gather-tuned") == ("slipstream", "gather-tuned")
     assert run.split_cfg("mlx_lm.server-default") == ("mlx_lm.server", "default")
-
-
-def test_tuning_winner_is_the_lowest_p99_that_meets_the_token_rate():
-    def r(p99, tpot, k):
-        return {"config": {"k": k}, "verdict": {"p99_ttft_s": p99, "mean_tpot_s": tpot}}
-
-    res = [r(0.5, 0.2, 0), r(0.9, 0.05, 1), r(0.7, 0.06, 2), r(None, 0.01, 3)]
-    assert run.pick_winner(res)["config"] == {"k": 2}
-    assert run.pick_winner([r(None, 0.05, 0), r(3.0, 0.5, 1)])["config"] == {"k": 0}

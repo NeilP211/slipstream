@@ -30,6 +30,7 @@ from dataclasses import asdict, dataclass
 
 LEVELS_S = (1.0, 2.0, 4.0)
 MIN_VALID = 0.99  # share of the requests of a run that must come back as asked
+PROMPT_TOL = 1  # tokens by which a server's prompt count may differ from the prompt sent
 TPOT_LIMIT_S = 0.1
 HEADLINE_LEVEL_S = 2.0
 
@@ -148,6 +149,15 @@ def coarse_pass(result: Mapping, level: float) -> float | None:
     return lo
 
 
+def tuned_config(result: Mapping) -> tuple[dict, bool]:
+    """(configuration, tuned) of a finished tuning point. Without a winner among the valid runs
+    the first configuration of the grid stands in, and `tuned` is False."""
+    w = result.get("winner")
+    if w and any(c["valid"] and c["config"] == w["config"] for c in result["configs"]):
+        return dict(w["config"]), True
+    return dict(result["configs"][0]["config"]), False
+
+
 def majority(reps: int) -> int:
     """Repetitions that must pass alone: two thirds, rounded up (2 of 3, 1 of 1)."""
     return math.ceil(2 * reps / 3)
@@ -183,12 +193,29 @@ def sustained(bracket: Mapping, at_pass: Mapping | None, at_fail: Mapping | None
     }
 
 
+def validity(records: Sequence[Mapping]) -> dict:
+    """Whether a run counts: at least 99% of its requests returned every token asked for, and
+    at least 99% of the answers report the length of the prompt that was sent (an answer
+    without a count is no evidence, so it does not match)."""
+    ok = [r for r in records if r["ok"]]
+    full = sum(r["output_tokens"] == r["max_tokens"] for r in ok)
+    same = sum(None not in (r["prompt_tokens"], r["expected_prompt_tokens"])
+               and abs(r["prompt_tokens"] - r["expected_prompt_tokens"]) <= PROMPT_TOL
+               for r in ok)  # fmt: skip
+    out = {"full_length_fraction": full / len(records) if records else 0.0,
+           "prompt_match_fraction": same / len(ok) if ok else 0.0}  # fmt: skip
+    return {**out, "valid": all(f >= MIN_VALID for f in out.values())}
+
+
 def invalid_reason(doc: Mapping) -> tuple[float, str] | None:
     """(share of good requests, what was wrong) of a measured rate that is not valid."""
     if doc.get("valid") is not False:
         return None
     full = doc["full_length_fraction"]
-    return full, f"only {100 * full:.0f}% of requests came back full length"
+    if full < MIN_VALID:
+        return full, f"only {100 * full:.0f}% of requests came back full length"
+    same = doc["prompt_match_fraction"]
+    return same, f"only {100 * same:.0f}% of answers report the prompt length that was sent"
 
 
 def worst_invalid(docs: Iterable[Mapping]) -> dict[float, str]:
