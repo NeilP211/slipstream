@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>slipstream demo</title>
+<link rel="icon" href="{{favicon}}">
+<style>
+:root {
+  --ink: #14242e; --mute: #566a76; --paper: #eff4f6; --panel: #ffffff; --line: #d3dee3;
+  --accent: #0072b2; --accent-soft: #cfe5f2; --other: #a9b8c0; --free: #edf2f4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+.wrap { max-width: 1144px; margin: 0 auto; padding: 22px 20px 28px; }
+header { display: grid; grid-template-columns: 300px 1fr; gap: 34px; align-items: center; margin: 2px 4px 20px; }
+header svg { width: 100%; height: auto; display: block; }
+h1 { margin: 0; line-height: 0; }
+.hook { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 500; text-wrap: balance; }
+.hook b { color: var(--accent); font-weight: 600; }
+.grid { display: grid; grid-template-columns: 450px 1fr; gap: 14px; }
+section { background: var(--panel); border-radius: 3px; padding: 16px 18px; min-width: 0; }
+h2 { font-size: 17px; line-height: 1.3; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.sub { color: var(--mute); font-size: 14.5px; }
+.n { font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 2px 10px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.tabs button { font-size: 14px; padding: 0 0 8px; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border: 1px solid var(--other); border-radius: 1px; }
+.tabs button[data-state="writing"]::before { background: var(--accent); border-color: var(--accent); }
+.tabs button[data-state="done"]::before { background: var(--other); }
+.tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+.log { height: 262px; overflow-y: auto; scrollbar-width: thin; font-size: 15px; }
+.ask { background: var(--accent-soft); border-radius: 3px; padding: 8px 11px; margin-left: 48px; white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.reuse { color: var(--mute); font-size: 13.5px; text-align: right; margin: 3px 0 9px; }
+.answer { margin-bottom: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer.live::after { content: ""; display: inline-block; width: 8px; height: 15px; margin-left: 2px; background: var(--accent); vertical-align: -2px; }
+
+.poolhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.pool { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin: 12px 0 10px; }
+.pool i { aspect-ratio: 1; border-radius: 2px; background: var(--free); position: relative; cursor: default; }
+.pool .kept { background: none; box-shadow: inset 0 0 0 2px var(--line); }
+.pool .other, .pool .mine { cursor: pointer; }
+.pool .other { background: var(--other); }
+.pool .mine { background: var(--accent); }
+.pool .shared::after { content: ""; position: absolute; inset: 34%; background: var(--panel); border-radius: 1px; }
+.pool .written { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); z-index: 1; }
+.pool .other.written { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--other); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--mute); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; background: var(--c, none); }
+.legend .kept::before { box-shadow: inset 0 0 0 2px var(--line); }
+.legend .shared::before { background: linear-gradient(var(--panel), var(--panel)) center / 4px 4px no-repeat var(--accent); }
+.event { margin: 10px 0 8px; min-height: 23px; font-size: 15.5px; font-weight: 500; }
+.play { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.play button, .again { color: var(--accent); font-weight: 600; font-size: 14.5px; min-width: 46px; text-align: left; }
+.play input { flex: 1; accent-color: var(--accent); min-width: 0; }
+.play output { color: var(--mute); min-width: 112px; text-align: right; }
+
+.bar { height: 22px; background: var(--other); border-radius: 2px; }
+.bar.us { background: var(--accent); }
+.mem { display: grid; gap: 4px; margin: 12px 0 11px; font-size: 15px; }
+.mem div:nth-child(odd) { display: flex; justify-content: space-between; }
+.mem div:nth-child(3) { margin-top: 7px; }
+.racehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 2px; }
+.racehead h2 { flex: 1; white-space: nowrap; }
+.pick { display: flex; gap: 11px; font-size: 14.5px; color: var(--mute); }
+.pick button[aria-pressed="true"] { color: var(--accent); font-weight: 600; box-shadow: 0 2px 0 var(--accent); }
+.lanes { display: grid; grid-template-columns: max-content 1fr max-content max-content; gap: 7px 12px; align-items: center; margin: 11px 0; font-size: 15px; }
+.track { background: var(--free); border-radius: 2px; }
+.lanes .r { text-align: right; min-width: 88px; }
+.lanes .t { text-align: right; min-width: 52px; color: var(--mute); }
+.lanes .us { font-weight: 600; }
+footer { margin: 16px 4px 0; color: var(--mute); font-size: 14px; display: grid; gap: 5px; max-width: 92ch; }
+code { font: 13px ui-monospace, Menlo, monospace; }
+@media (max-width: 960px) {
+  header { grid-template-columns: 1fr; gap: 14px; }
+  header svg { max-width: 300px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .log { height: auto; max-height: 320px; min-height: 150px; }
+}
+@media (max-width: 520px) {
+  .hook { font-size: 18px; }
+  .pool { gap: 2px; }
+  .lanes { grid-template-columns: 1fr max-content max-content; grid-auto-flow: row dense; }
+  .lanes .track { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>{{wordmark}}</h1>
+  <p class="hook">{{hook}}</p>
+</header>
+<div class="grid">
+  <section aria-label="Chats">
+    <div class="tabs" id="tabs"></div>
+    <div class="log" id="log" tabindex="0"></div>
+  </section>
+  <section aria-label="Memory pool">
+    <div class="poolhead">
+      <h2>Chat memory, in blocks of {{block_tokens}} tokens</h2>
+      <p class="sub n" id="counts"></p>
+    </div>
+    <div class="pool" id="pool"></div>
+    <div class="legend">
+      <span style="--c: var(--accent)" id="mine"></span>
+      <span class="shared">shared with other chats</span>
+      <span style="--c: var(--other)">other chats</span>
+      <span class="kept">kept for reuse</span>
+      <span style="--c: var(--free)">free</span>
+    </div>
+    <p class="event" id="event" aria-live="off"></p>
+    <div class="play">
+      <button id="play">Pause</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="Engine step">
+      <output class="n" id="step"></output>
+    </div>
+  </section>
+  <section aria-label="Memory against mlx-lm">
+    <h2>Working memory for the same {{mem_requests}} requests</h2>
+    <div class="mem">
+      <div><span>slipstream</span><b class="n">{{mem_slipstream}} MiB</b></div>
+      <div class="bar us" style="width: {{mem_width}}%"></div>
+      <div><span>mlx-lm</span><span class="n">{{mem_mlx}} MiB</span></div>
+      <div class="bar"></div>
+    </div>
+    <p class="sub">Peak process memory beyond the loaded model. mlx-lm could not be tuned here. The goal was half of its memory, and slipstream missed it.</p>
+  </section>
+  <section aria-label="Race">
+    <div class="racehead">
+      <h2>Race</h2>
+      <div class="pick" id="shape" role="group" aria-label="Prompt lengths"></div>
+      <div class="pick n" id="batch" role="group" aria-label="Requests at once"></div>
+      <button class="again" id="again">Run again</button>
+    </div>
+    <p class="sub n" id="setup"></p>
+    <div class="lanes" id="lanes"></div>
+    <p class="sub" id="verdict"></p>
+  </section>
+</div>
+<footer>
+  <p>The race replays benchmark runs of {{model}} on an {{chip}} with {{ram}} GB. Each bar is the median of {{reps}} runs and moves at that run's average speed, in real time.</p>
+  <p>The chats replay one recorded slipstream run of the same model. Block and token counts are exact, the answers are unedited, and the playback speed is not a measurement.</p>
+  <p>Every result, including the runs that failed, is in <code>docs/RESULTS.md</code>.</p>
+</footer>
+</div>
+<script id="data" type="application/json">{{data}}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const REC = DATA.recording, RACES = DATA.races;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const num = (v, d = 0) => v.toFixed(d);
+const STEPS_PER_S = 15, HOLD_S = 3, CAPTION_STEPS = 22;
+
+// Recorded run: rebuild the pool after every step from the recorded changes.
+const N = REC.steps.length, reqs = REC.requests;
+const frames = [], captions = [];
+const at = reqs.map(() => ({ text: [""], arrived: N, finished: N }));
+{
+  let pool = Array(REC.pool_blocks).fill(0), caption = "", since = 0;
+  const seen = new Set();
+  REC.steps.forEach((s, n) => {
+    pool = pool.slice();
+    for (const [b, v] of Object.entries(s.blocks || {})) pool[b] = v;
+    frames.push(pool);
+    const say = (t) => { caption = t; since = n; };
+    if (s.evicted) say("The pool is full, so the least recently used kept block makes room.");
+    for (const r of s.finished || []) { at[r].finished = n; say(`${reqs[r].chat} is done. Its full blocks stay for reuse.`); }
+    for (const r of s.arrived || []) at[r].arrived = n;
+    for (const [r, cached] of s.admitted || []) {
+      const again = seen.has(reqs[r].chat), blocks = cached / REC.block_size;
+      seen.add(reqs[r].chat);
+      say(blocks ? `${reqs[r].chat} ${again ? "asks again" : "joins"}. ${num(blocks)} blocks of its prompt are already in the pool.`
+                 : `${reqs[r].chat} joins. Its prompt takes ${num(Math.ceil(reqs[r].prompt_tokens / REC.block_size))} blocks.`);
+    }
+    captions.push(n - since < CAPTION_STEPS ? caption : "");
+    for (const a of at) a.text.push(a.text[n]);
+    for (const [r, t] of s.tokens || []) at[r].text[n + 1] += t;
+  });
+}
+const chats = [...new Set(reqs.map((r) => r.chat))];
+const chatOf = (r) => reqs[r].chat;
+const turns = (c) => reqs.map((r, i) => i).filter((i) => chatOf(i) === c);
+let follow = chats[0], step = -1;
+
+const tabs = chats.map((c) => {
+  const b = el("button", "", c);
+  b.onclick = () => { follow = c; drawStep(); };
+  return $("tabs").appendChild(b);
+});
+const cells = frames[0].map((_, b) => {
+  const c = $("pool").appendChild(el("i"));
+  c.onclick = () => { const v = frames[step][b]; if (v.length) { follow = chatOf(v[v.length - 1]); drawStep(); } };
+  return c;
+});
+$("seek").max = N - 1;
+
+function drawStep() {
+  const pool = frames[step], written = new Set(REC.steps[step].written || []);
+  let live = 0, kept = 0;
+  pool.forEach((v, b) => {
+    let cls = "";
+    if (v.length) {
+      live++;
+      const mine = v.some((r) => chatOf(r) === follow);
+      cls = mine ? "mine" : "other";
+      if (v.length > 1) cls += " shared";
+      if (written.has(b)) cls += " written";
+      cells[b].title = "Used by " + [...new Set(v.map(chatOf))].join(", ");
+    } else {
+      if (v) { kept++; cls = "kept"; }
+      cells[b].title = v ? "Kept for reuse" : "Free";
+    }
+    if (cells[b].className !== cls) cells[b].className = cls;
+  });
+  $("counts").textContent = `${num(live)} blocks in use, ${num(kept)} kept, ${num(pool.length - live - kept)} free`;
+  $("mine").textContent = follow;
+  $("event").textContent = captions[step];
+  $("seek").value = step;
+  $("step").textContent = `step ${num(step + 1)} of ${num(N)}`;
+  chats.forEach((c, i) => {
+    const t = turns(c).filter((r) => at[r].arrived <= step);
+    const state = !t.length ? "waiting" : t.some((r) => at[r].finished > step) ? "writing" : "done";
+    tabs[i].dataset.state = state;
+    tabs[i].title = state;
+    tabs[i].setAttribute("aria-pressed", c === follow);
+  });
+  const log = $("log"), stick = log.scrollTop + log.clientHeight > log.scrollHeight - 40 || log.dataset.chat !== follow;
+  log.dataset.chat = follow;
+  log.textContent = "";
+  for (const r of turns(follow)) {
+    if (at[r].arrived > step) continue;
+    log.append(el("p", "ask", reqs[r].user),
+      el("p", "reuse n", `${num(reqs[r].cached_tokens)} of ${num(reqs[r].prompt_tokens)} prompt tokens reused`),
+      el("p", at[r].finished > step ? "answer live" : "answer", at[r].text[step + 1]));
+  }
+  if (!log.childNodes.length) log.append(el("p", "sub", "This chat has not started yet."));
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+
+// Race: every lane moves at the average speed of its run.
+let shape = RACES[0].shape, batch = DATA.start_batch;
+const shapes = [...new Set(RACES.map((r) => r.shape))];
+const batches = [...new Set(RACES.map((r) => r.batch))];
+let race, fills;
+const pick = (box, values, get, set, label) => values.map((v) => {
+  const b = $(box).appendChild(el("button", "", label(v)));
+  b.onclick = () => { set(v); setRace(); };
+  return () => b.setAttribute("aria-pressed", get() === v);
+});
+const marks = [
+  ...pick("shape", shapes, () => shape, (v) => { shape = v; }, (v) => DATA.shape_labels[v]),
+  ...pick("batch", batches, () => batch, (v) => { batch = v; }, (v) => num(v)),
+];
+function setRace() {
+  race = RACES.find((r) => r.shape === shape && r.batch === batch);
+  marks.forEach((m) => m());
+  const { longest, shortest } = race;
+  $("setup").textContent = (batch < 2 ? `One prompt of ${num(longest)} tokens. `
+    : longest === shortest ? `${num(batch)} prompts at once, ${num(longest)} tokens each. `
+    : `${num(batch)} prompts at once: one of ${num(longest)} tokens, the rest ${num(shortest)}. `)
+    + `Each engine writes ${num(race.output_tokens)} tokens.`;
+  $("verdict").textContent = DATA.verdicts[shape];
+  $("lanes").textContent = "";
+  fills = race.lanes.map((l) => {
+    const us = l.engine === DATA.us ? " us" : "", track = el("div", "track"), fill = el("div", "bar" + us);
+    track.append(fill);
+    const time = el("span", "t n");
+    $("lanes").append(el("span", us, l.label), track, el("span", "r n" + us, `${num(l.tok_s, 1)} tok/s`), time);
+    return { l, fill, time };
+  });
+  raceClock.t = 0;
+  drawRace();
+}
+function drawRace() {
+  for (const { l, fill, time } of fills) {
+    const t = Math.min(raceClock.t, l.wall_s);
+    fill.style.width = t / l.wall_s * 100 + "%";
+    time.textContent = `${num(t, 1)} s`;
+  }
+}
+
+const raceClock = { t: 0 }, runClock = { t: 0 };
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let playing = true, last = null;
+const raceEnd = () => Math.max(...race.lanes.map((l) => l.wall_s));
+function draw() {
+  const s = Math.min(N - 1, Math.floor(runClock.t * STEPS_PER_S));
+  if (s !== step) { step = s; drawStep(); }
+  drawRace();
+}
+function tick(now) {
+  const dt = last === null ? 0 : Math.min((now - last) / 1000, HOLD_S);
+  last = now;
+  if (playing) {
+    runClock.t += dt;
+    if (runClock.t > N / STEPS_PER_S + HOLD_S) runClock.t = 0;
+  }
+  if (racing) raceClock.t += dt;
+  draw();
+  requestAnimationFrame(tick);
+}
+let racing = true;
+const setPlaying = (p) => { playing = p; $("play").textContent = p ? "Pause" : "Play"; };
+$("play").onclick = () => {
+  if (!playing && step === N - 1) runClock.t = 0;
+  setPlaying(!playing);
+};
+$("seek").oninput = (e) => { setPlaying(false); runClock.t = (Number(e.target.value) + 0.5) / STEPS_PER_S; draw(); };
+$("again").onclick = () => { racing = true; raceClock.t = 0; };
+// For the capture script: stop both clocks and show the page as it is at time t.
+window.demo = {
+  duration: N / STEPS_PER_S, raceEnd,
+  show(t) { setPlaying(false); racing = false; runClock.t = raceClock.t = t; draw(); },
+};
+setRace();
+draw();
+if (still) { demo.show(demo.duration / 2); raceClock.t = raceEnd(); draw(); }
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

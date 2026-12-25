@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>slipstream demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2294.2%22%20height%3D%2294.2%22%20viewBox%3D%220%200%2094.2%2094.2%22%20role%3D%22img%22%20aria-label%3D%22slipstream%22%3E%3Ctitle%3Eslipstream%3C/title%3E%3Cpath%20fill%3D%22%230072B2%22%20opacity%3D%220.25%22%20d%3D%22M12%2018h10.2v10.2h-10.2zM0%2042h10.2v10.2h-10.2zM12%2066h10.2v10.2h-10.2z%22/%3E%3Cpath%20fill%3D%22%230072B2%22%20opacity%3D%220.55%22%20d%3D%22M36%2018h10.2v10.2h-10.2zM24%2042h10.2v10.2h-10.2zM24%2066h10.2v10.2h-10.2z%22/%3E%3Cpath%20fill%3D%22%230072B2%22%20d%3D%22M60%2018h10.2v10.2h-10.2zM72%2018h10.2v10.2h-10.2zM84%2018h10.2v10.2h-10.2zM48%2030h10.2v10.2h-10.2zM60%2042h10.2v10.2h-10.2zM72%2042h10.2v10.2h-10.2zM84%2054h10.2v10.2h-10.2zM48%2066h10.2v10.2h-10.2zM60%2066h10.2v10.2h-10.2zM72%2066h10.2v10.2h-10.2z%22/%3E%3C/svg%3E%0A">
+<style>
+:root {
+  --ink: #14242e; --mute: #566a76; --paper: #eff4f6; --panel: #ffffff; --line: #d3dee3;
+  --accent: #0072b2; --accent-soft: #cfe5f2; --other: #a9b8c0; --free: #edf2f4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+.wrap { max-width: 1144px; margin: 0 auto; padding: 22px 20px 28px; }
+header { display: grid; grid-template-columns: 300px 1fr; gap: 34px; align-items: center; margin: 2px 4px 20px; }
+header svg { width: 100%; height: auto; display: block; }
+h1 { margin: 0; line-height: 0; }
+.hook { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 500; text-wrap: balance; }
+.hook b { color: var(--accent); font-weight: 600; }
+.grid { display: grid; grid-template-columns: 450px 1fr; gap: 14px; }
+section { background: var(--panel); border-radius: 3px; padding: 16px 18px; min-width: 0; }
+h2 { font-size: 17px; line-height: 1.3; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.sub { color: var(--mute); font-size: 14.5px; }
+.n { font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 2px 10px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.tabs button { font-size: 14px; padding: 0 0 8px; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border: 1px solid var(--other); border-radius: 1px; }
+.tabs button[data-state="writing"]::before { background: var(--accent); border-color: var(--accent); }
+.tabs button[data-state="done"]::before { background: var(--other); }
+.tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+.log { height: 262px; overflow-y: auto; scrollbar-width: thin; font-size: 15px; }
+.ask { background: var(--accent-soft); border-radius: 3px; padding: 8px 11px; margin-left: 48px; white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.reuse { color: var(--mute); font-size: 13.5px; text-align: right; margin: 3px 0 9px; }
+.answer { margin-bottom: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer.live::after { content: ""; display: inline-block; width: 8px; height: 15px; margin-left: 2px; background: var(--accent); vertical-align: -2px; }
+
+.poolhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.pool { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin: 12px 0 10px; }
+.pool i { aspect-ratio: 1; border-radius: 2px; background: var(--free); position: relative; cursor: default; }
+.pool .kept { background: none; box-shadow: inset 0 0 0 2px var(--line); }
+.pool .other, .pool .mine { cursor: pointer; }
+.pool .other { background: var(--other); }
+.pool .mine { background: var(--accent); }
+.pool .shared::after { content: ""; position: absolute; inset: 34%; background: var(--panel); border-radius: 1px; }
+.pool .written { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); z-index: 1; }
+.pool .other.written { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--other); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--mute); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; background: var(--c, none); }
+.legend .kept::before { box-shadow: inset 0 0 0 2px var(--line); }
+.legend .shared::before { background: linear-gradient(var(--panel), var(--panel)) center / 4px 4px no-repeat var(--accent); }
+.event { margin: 10px 0 8px; min-height: 23px; font-size: 15.5px; font-weight: 500; }
+.play { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.play button, .again { color: var(--accent); font-weight: 600; font-size: 14.5px; min-width: 46px; text-align: left; }
+.play input { flex: 1; accent-color: var(--accent); min-width: 0; }
+.play output { color: var(--mute); min-width: 112px; text-align: right; }
+
+.bar { height: 22px; background: var(--other); border-radius: 2px; }
+.bar.us { background: var(--accent); }
+.mem { display: grid; gap: 4px; margin: 12px 0 11px; font-size: 15px; }
+.mem div:nth-child(odd) { display: flex; justify-content: space-between; }
+.mem div:nth-child(3) { margin-top: 7px; }
+.racehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 2px; }
+.racehead h2 { flex: 1; white-space: nowrap; }
+.pick { display: flex; gap: 11px; font-size: 14.5px; color: var(--mute); }
+.pick button[aria-pressed="true"] { color: var(--accent); font-weight: 600; box-shadow: 0 2px 0 var(--accent); }
+.lanes { display: grid; grid-template-columns: max-content 1fr max-content max-content; gap: 7px 12px; align-items: center; margin: 11px 0; font-size: 15px; }
+.track { background: var(--free); border-radius: 2px; }
+.lanes .r { text-align: right; min-width: 88px; }
+.lanes .t { text-align: right; min-width: 52px; color: var(--mute); }
+.lanes .us { font-weight: 600; }
+footer { margin: 16px 4px 0; color: var(--mute); font-size: 14px; display: grid; gap: 5px; max-width: 92ch; }
+code { font: 13px ui-monospace, Menlo, monospace; }
+@media (max-width: 960px) {
+  header { grid-template-columns: 1fr; gap: 14px; }
+  header svg { max-width: 300px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .log { height: auto; max-height: 320px; min-height: 150px; }
+}
+@media (max-width: 520px) {
+  .hook { font-size: 18px; }
+  .pool { gap: 2px; }
+  .lanes { grid-template-columns: 1fr max-content max-content; grid-auto-flow: row dense; }
+  .lanes .track { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><svg xmlns="http://www.w3.org/2000/svg" width="406.8" height="70.8" viewBox="0 0 406.8 70.8" role="img" aria-label="slipstream"><title>slipstream</title><path fill="#0072B2" opacity="0.15" d="M8 32h6.8v6.8h-6.8z"/><path fill="#0072B2" opacity="0.18" d="M24 48h6.8v6.8h-6.8z"/><path fill="#0072B2" opacity="0.3" d="M40 16h6.8v6.8h-6.8zM40 48h6.8v6.8h-6.8z"/><path fill="#0072B2" opacity="0.35" d="M32 32h6.8v6.8h-6.8z"/><path fill="#0072B2" opacity="0.55" d="M56 16h6.8v6.8h-6.8zM48 32h6.8v6.8h-6.8zM56 48h6.8v6.8h-6.8z"/><path fill="#0072B2" d="M80 16h6.8v6.8h-6.8zM88 16h6.8v6.8h-6.8zM96 16h6.8v6.8h-6.8zM72 24h6.8v6.8h-6.8zM80 32h6.8v6.8h-6.8zM88 32h6.8v6.8h-6.8zM96 40h6.8v6.8h-6.8zM72 48h6.8v6.8h-6.8zM80 48h6.8v6.8h-6.8zM88 48h6.8v6.8h-6.8zM112 0h6.8v6.8h-6.8zM112 8h6.8v6.8h-6.8zM112 16h6.8v6.8h-6.8zM112 24h6.8v6.8h-6.8zM112 32h6.8v6.8h-6.8zM112 40h6.8v6.8h-6.8zM112 48h6.8v6.8h-6.8zM128 0h6.8v6.8h-6.8zM128 16h6.8v6.8h-6.8zM128 24h6.8v6.8h-6.8zM128 32h6.8v6.8h-6.8zM128 40h6.8v6.8h-6.8zM128 48h6.8v6.8h-6.8zM144 16h6.8v6.8h-6.8zM152 16h6.8v6.8h-6.8zM160 16h6.8v6.8h-6.8zM144 24h6.8v6.8h-6.8zM168 24h6.8v6.8h-6.8zM144 32h6.8v6.8h-6.8zM168 32h6.8v6.8h-6.8zM144 40h6.8v6.8h-6.8zM168 40h6.8v6.8h-6.8zM144 48h6.8v6.8h-6.8zM152 48h6.8v6.8h-6.8zM160 48h6.8v6.8h-6.8zM144 56h6.8v6.8h-6.8zM144 64h6.8v6.8h-6.8zM192 16h6.8v6.8h-6.8zM200 16h6.8v6.8h-6.8zM208 16h6.8v6.8h-6.8zM184 24h6.8v6.8h-6.8zM192 32h6.8v6.8h-6.8zM200 32h6.8v6.8h-6.8zM208 40h6.8v6.8h-6.8zM184 48h6.8v6.8h-6.8zM192 48h6.8v6.8h-6.8zM200 48h6.8v6.8h-6.8zM232 8h6.8v6.8h-6.8zM224 16h6.8v6.8h-6.8zM232 16h6.8v6.8h-6.8zM240 16h6.8v6.8h-6.8zM232 24h6.8v6.8h-6.8zM232 32h6.8v6.8h-6.8zM232 40h6.8v6.8h-6.8zM232 48h6.8v6.8h-6.8zM240 48h6.8v6.8h-6.8zM256 16h6.8v6.8h-6.8zM272 16h6.8v6.8h-6.8zM256 24h6.8v6.8h-6.8zM264 24h6.8v6.8h-6.8zM256 32h6.8v6.8h-6.8zM256 40h6.8v6.8h-6.8zM256 48h6.8v6.8h-6.8zM296 16h6.8v6.8h-6.8zM304 16h6.8v6.8h-6.8zM288 24h6.8v6.8h-6.8zM312 24h6.8v6.8h-6.8zM288 32h6.8v6.8h-6.8zM296 32h6.8v6.8h-6.8zM304 32h6.8v6.8h-6.8zM312 32h6.8v6.8h-6.8zM288 40h6.8v6.8h-6.8zM296 48h6.8v6.8h-6.8zM304 48h6.8v6.8h-6.8zM312 48h6.8v6.8h-6.8zM336 16h6.8v6.8h-6.8zM344 16h6.8v6.8h-6.8zM352 24h6.8v6.8h-6.8zM336 32h6.8v6.8h-6.8zM344 32h6.8v6.8h-6.8zM352 32h6.8v6.8h-6.8zM328 40h6.8v6.8h-6.8zM352 40h6.8v6.8h-6.8zM336 48h6.8v6.8h-6.8zM344 48h6.8v6.8h-6.8zM352 48h6.8v6.8h-6.8zM368 16h6.8v6.8h-6.8zM376 16h6.8v6.8h-6.8zM384 16h6.8v6.8h-6.8zM392 16h6.8v6.8h-6.8zM368 24h6.8v6.8h-6.8zM384 24h6.8v6.8h-6.8zM400 24h6.8v6.8h-6.8zM368 32h6.8v6.8h-6.8zM384 32h6.8v6.8h-6.8zM400 32h6.8v6.8h-6.8zM368 40h6.8v6.8h-6.8zM384 40h6.8v6.8h-6.8zM400 40h6.8v6.8h-6.8zM368 48h6.8v6.8h-6.8zM384 48h6.8v6.8h-6.8zM400 48h6.8v6.8h-6.8z"/></svg></h1>
+  <p class="hook">An LLM inference engine written from scratch for the Mac. It served the same requests in <b><span data-src="results/quiet/full/b3i/verdict.json#result.memory.slipstream.footprint_delta_bytes" data-fmt="mib">2113</span></b> MiB of working memory where mlx-lm needed <b><span data-src="results/quiet/full/b3i/verdict.json#result.memory.mlx_lm.footprint_delta_bytes" data-fmt="mib">3689</span></b> MiB.</p>
+</header>
+<div class="grid">
+  <section aria-label="Chats">
+    <div class="tabs" id="tabs"></div>
+    <div class="log" id="log" tabindex="0"></div>
+  </section>
+  <section aria-label="Memory pool">
+    <div class="poolhead">
+      <h2>Chat memory, in blocks of <span data-src="demo/recording.json#block_size" data-fmt="int">16</span> tokens</h2>
+      <p class="sub n" id="counts"></p>
+    </div>
+    <div class="pool" id="pool"></div>
+    <div class="legend">
+      <span style="--c: var(--accent)" id="mine"></span>
+      <span class="shared">shared with other chats</span>
+      <span style="--c: var(--other)">other chats</span>
+      <span class="kept">kept for reuse</span>
+      <span style="--c: var(--free)">free</span>
+    </div>
+    <p class="event" id="event" aria-live="off"></p>
+    <div class="play">
+      <button id="play">Pause</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="Engine step">
+      <output class="n" id="step"></output>
+    </div>
+  </section>
+  <section aria-label="Memory against mlx-lm">
+    <h2>Working memory for the same <span data-src="results/quiet/full/b3i/memory-mlx_lm.json#result.run.verdict.requests" data-fmt="int">300</span> requests</h2>
+    <div class="mem">
+      <div><span>slipstream</span><b class="n"><span data-src="results/quiet/full/b3i/verdict.json#result.memory.slipstream.footprint_delta_bytes" data-fmt="mib">2113</span> MiB</b></div>
+      <div class="bar us" style="width: 57.28%"></div>
+      <div><span>mlx-lm</span><span class="n"><span data-src="results/quiet/full/b3i/verdict.json#result.memory.mlx_lm.footprint_delta_bytes" data-fmt="mib">3689</span> MiB</span></div>
+      <div class="bar"></div>
+    </div>
+    <p class="sub">Peak process memory beyond the loaded model. mlx-lm could not be tuned here. The goal was half of its memory, and slipstream missed it.</p>
+  </section>
+  <section aria-label="Race">
+    <div class="racehead">
+      <h2>Race</h2>
+      <div class="pick" id="shape" role="group" aria-label="Prompt lengths"></div>
+      <div class="pick n" id="batch" role="group" aria-label="Requests at once"></div>
+      <button class="again" id="again">Run again</button>
+    </div>
+    <p class="sub n" id="setup"></p>
+    <div class="lanes" id="lanes"></div>
+    <p class="sub" id="verdict"></p>
+  </section>
+</div>
+<footer>
+  <p>The race replays benchmark runs of <span data-src="results/quiet/full/b1/slipstream-kernel-mixed-rep0.json#model.repo" data-fmt="name">Qwen3-0.6B</span> on an <span data-src="results/quiet/full/b1/slipstream-kernel-mixed-rep0.json#environment.static.chip" data-fmt="text">Apple M2</span> with <span data-src="results/quiet/full/b1/slipstream-kernel-mixed-rep0.json#environment.static.ram_bytes" data-fmt="gib">16</span> GB. Each bar is the median of <span data-src="results/quiet/full/b1" data-fmt="reps">3</span> runs and moves at that run's average speed, in real time.</p>
+  <p>The chats replay one recorded slipstream run of the same model. Block and token counts are exact, the answers are unedited, and the playback speed is not a measurement.</p>
+  <p>Every result, including the runs that failed, is in <code>docs/RESULTS.md</code>.</p>
+</footer>
+</div>
+<script id="data" type="application/json">{"us":"slipstream-kernel","start_batch":8,"shape_labels":{"mixed":"Mixed lengths","uniform":"Equal lengths"},"verdicts":{"mixed":"With mixed lengths slipstream beats mlx-lm as soon as requests share a batch, and trails llama.cpp. mlx-lm grew swap in these runs, so it may do better with more memory.","uniform":"With equal lengths slipstream comes last at every batch size."},"races":[{"shape":"mixed","batch":1,"longest":2048,"shortest":2048,"output_tokens":128,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-mixed-rep1.json","tok_s":29.93407400453627,"wall_s":4.276063458004501},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-mixed-rep1.json","tok_s":35.86001161594793,"wall_s":3.5694355420419015},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-mixed-rep0.json","tok_s":38.985401371855005,"wall_s":3.2832802920020185}]},{"shape":"mixed","batch":2,"longest":2048,"shortest":128,"output_tokens":256,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-mixed-rep1.json","tok_s":41.465506822941485,"wall_s":6.173806125007104},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-mixed-rep0.json","tok_s":36.76938597390726,"wall_s":6.962313707976136},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-mixed-rep2.json","tok_s":72.4177485724601,"wall_s":3.535044999967795}]},{"shape":"mixed","batch":4,"longest":2048,"shortest":128,"output_tokens":512,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-mixed-rep1.json","tok_s":74.6832026353626,"wall_s":6.855624584015459},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-mixed-rep1.json","tok_s":51.54020140736108,"wall_s":9.933993000013288},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-mixed-rep2.json","tok_s":133.93945733848855,"wall_s":3.822622624982614}]},{"shape":"mixed","batch":8,"longest":2048,"shortest":128,"output_tokens":1024,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-mixed-rep0.json","tok_s":128.8430259583452,"wall_s":7.947655625001062},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-mixed-rep1.json","tok_s":66.14011766285526,"wall_s":15.482282708049752},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-mixed-rep0.json","tok_s":227.9811478249688,"wall_s":4.491599457978737}]},{"shape":"mixed","batch":16,"longest":2048,"shortest":128,"output_tokens":2048,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-mixed-rep2.json","tok_s":214.15296850714932,"wall_s":9.563257583009545},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-mixed-rep0.json","tok_s":119.61705895228222,"wall_s":17.12130374996923},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-mixed-rep2.json","tok_s":340.810655205968,"wall_s":6.009201792010572}]},{"shape":"mixed","batch":32,"longest":2048,"shortest":128,"output_tokens":4096,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-mixed-rep1.json","tok_s":318.30077946398075,"wall_s":12.86833166697761},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-mixed-rep0.json","tok_s":191.1720324310248,"wall_s":21.42572816699976},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-mixed-rep2.json","tok_s":448.624069379021,"wall_s":9.130138749955222}]},{"shape":"uniform","batch":1,"longest":256,"shortest":256,"output_tokens":128,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-uniform-rep2.json","tok_s":48.14004164432746,"wall_s":2.6589092079666443},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-uniform-rep2.json","tok_s":62.834348224493,"wall_s":2.037102375004906},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-uniform-rep1.json","tok_s":62.76164859413072,"wall_s":2.0394620419829153}]},{"shape":"uniform","batch":2,"longest":256,"shortest":256,"output_tokens":256,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-uniform-rep2.json","tok_s":50.65336701722431,"wall_s":5.053958208009135},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-uniform-rep2.json","tok_s":60.78738420640742,"wall_s":4.211400167027023},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-uniform-rep2.json","tok_s":109.10572129311784,"wall_s":2.3463480829959735}]},{"shape":"uniform","batch":4,"longest":256,"shortest":256,"output_tokens":512,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-uniform-rep2.json","tok_s":90.0954800927575,"wall_s":5.682860000000801},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-uniform-rep1.json","tok_s":109.41630018199153,"wall_s":4.679375917010475},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-uniform-rep0.json","tok_s":187.62087025763336,"wall_s":2.728907499986235}]},{"shape":"uniform","batch":8,"longest":256,"shortest":256,"output_tokens":1024,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-uniform-rep0.json","tok_s":149.56204901203725,"wall_s":6.846656667010393},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-uniform-rep0.json","tok_s":189.85491678168694,"wall_s":5.39359220903134},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-uniform-rep1.json","tok_s":281.78216072163406,"wall_s":3.634012874972541}]},{"shape":"uniform","batch":16,"longest":256,"shortest":256,"output_tokens":2048,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-uniform-rep0.json","tok_s":221.72546513234855,"wall_s":9.236647665966302},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-uniform-rep0.json","tok_s":290.59847766643105,"wall_s":7.0475248750299215},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-uniform-rep1.json","tok_s":362.9308544705082,"wall_s":5.642948167049326}]},{"shape":"uniform","batch":32,"longest":256,"shortest":256,"output_tokens":4096,"lanes":[{"engine":"slipstream-kernel","label":"slipstream","src":"results/quiet/full/b1/slipstream-kernel-uniform-rep2.json","tok_s":291.7701825098554,"wall_s":14.038446165970527},{"engine":"mlx_lm","label":"mlx-lm","src":"results/quiet/full/b1/mlx_lm-uniform-rep0.json","tok_s":377.77087698242474,"wall_s":10.842551000008825},{"engine":"llama-server","label":"llama.cpp (f16)","src":"results/quiet/full/b1/llama-server-uniform-rep0.json","tok_s":417.52351778002446,"wall_s":9.810225832974538}]}],"recording":{"schema":"slipstream.demo.recording/v1","pool_blocks":80,"block_size":16,"requests":[{"req_id":0,"prompt_tokens":99,"cached_tokens":0,"output_tokens":87,"finish_reason":"stop","preemptions":0,"chat":"Fox story","user":"Write a very short story about a fox who finds a lost umbrella."},{"req_id":1,"prompt_tokens":95,"cached_tokens":64,"output_tokens":92,"finish_reason":"stop","preemptions":0,"chat":"Harbour","user":"Describe a rainy morning in a small harbour town."},{"req_id":2,"prompt_tokens":523,"cached_tokens":64,"output_tokens":200,"finish_reason":"length","preemptions":0,"chat":"Long page","user":"Explain the page below to a new colleague in three sentences.\n\n## Blocks and the prefix index\n\nThe pool holds a fixed number of blocks of 16 token slots (`--block-size`). Block `b` owns slots `b * BS` to\n`(b + 1) * BS - 1`, and position `t` of a sequence lives in slot `table[t // BS] * BS + t % BS`, where\n`table` is the sequence's list of block ids.\n\nPrefix reuse works on full blocks. The hash of a block commits to every token before it: `h_i =\nblake2b(h_{i-1} | tokens of block i)`, starting from a root that covers the salt, the model fingerprint, the\ndtype and the block size. A lookup walks the chain from the root and stops at the first miss. At least one\nprompt token is always computed, because its logits are needed. A block is published at commit, after the\nrunner has written all of its rows, so two requests that overlap in time with the same new prefix both\ncompute it.\n\nBlocks with no users that are still published stay cached until they are needed. `lru` orders them by last\nrelease, `fifo` by first publish, and `none` never publishes. A finished sequence releases its blocks tail\nfirst, so a parent outlives its children in the eviction order.\n\nInvariants, checked by `BlockAllocator.check()` after every operation in the property tests:\n\n- every block is exactly one of free, cached (no users, published) or live;\n- a block's reference count equals its number of occurrences in the tables of live sequences;\n- the index maps a hash to a block if and only if that block is published;\n- only a block with no users is ever evicted or handed out, and its hash entry goes first;\n- no slot of a published or shared block is ever written.\n\nA write to a shared or published block copies it first. With full-block sharing the serving path never needs\nthat; it happens only through `Scheduler.fork`, which the tests use."},{"req_id":3,"prompt_tokens":106,"cached_tokens":64,"output_tokens":50,"finish_reason":"stop","preemptions":0,"chat":"Bike note","user":"Write a note to my neighbour Ana. She lent me her bike for a week and I loved it."},{"req_id":4,"prompt_tokens":201,"cached_tokens":80,"output_tokens":81,"finish_reason":"stop","preemptions":0,"chat":"Fox story","user":"Give the fox a name."},{"req_id":5,"prompt_tokens":100,"cached_tokens":64,"output_tokens":106,"finish_reason":"stop","preemptions":0,"chat":"Tailwind","user":"Describe what it feels like to ride a bike with the wind behind you."},{"req_id":6,"prompt_tokens":169,"cached_tokens":96,"output_tokens":33,"finish_reason":"stop","preemptions":0,"chat":"Bike note","user":"Make it shorter."}],"steps":[{"blocks":{"0":[0],"1":[0],"2":[0],"3":[0],"4":[0],"5":[0],"6":[0]},"written":[0,1,2,3,4,5,6],"tokens":[[0,"A"]],"arrived":[0],"admitted":[[0,0]]},{"written":[6],"tokens":[[0," fox"]]},{"written":[6],"tokens":[[0,","]]},{"written":[6],"tokens":[[0," lost"]]},{"written":[6],"tokens":[[0," in"]]},{"written":[6],"tokens":[[0," the"]]},{"written":[6],"tokens":[[0," forest"]]},{"written":[6],"tokens":[[0,","]]},{"written":[6],"tokens":[[0," stumbled"]]},{"written":[6],"tokens":[[0," upon"]]},{"blocks":{"0":[0,1],"1":[0,1],"2":[0,1],"3":[0,1],"7":[1],"8":[1]},"written":[6,7,8],"tokens":[[0," a"],[1,"A"]],"arrived":[1],"admitted":[[1,64]]},{"written":[6,8],"tokens":[[0," weather"],[1," rainy"]]},{"blocks":{"9":[1]},"written":[6,9],"tokens":[[0,"ed"],[1," morning"]]},{"written":[6,9],"tokens":[[0," umbrella"],[1," in"]]},{"blocks":{"10":[0]},"written":[9,10],"tokens":[[0," that"],[1," a"]]},{"written":[9,10],"tokens":[[0," had"],[1," small"]]},{"written":[9,10],"tokens":[[0," been"],[1," harbour"]]},{"written":[9,10],"tokens":[[0," hidden"],[1," town"]]},{"written":[9,10],"tokens":[[0," for"],[1," paints"]]},{"written":[9,10],"tokens":[[0," years"],[1," the"]]},{"written":[9,10],"tokens":[[0,"."],[1," sky"]]},{"written":[9,10],"tokens":[[0," As"],[1," in"]]},{"written":[9,10],"tokens":[[0," it"],[1," shades"]]},{"written":[9,10],"tokens":[[0," looked"],[1," of"]]},{"blocks":{"0":[0,1,2],"1":[0,1,2],"2":[0,1,2],"3":[0,1,2],"11":[2],"12":[2],"13":[2],"14":[2],"15":[2],"16":[2],"17":[2],"18":[2],"19":[2],"20":[2],"21":[2],"22":[2],"23":[2],"24":[2],"25":[2],"26":[2]},"written":[9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"tokens":[[0,","],[1," gray"]],"arrived":[2],"admitted":[[2,64]]},{"blocks":{"27":[2],"28":[2],"29":[2],"30":[2],"31":[2],"32":[2],"33":[2],"34":[2],"35":[2],"36":[2],"37":[2],"38":[2],"39":[2]},"written":[9,10,27,28,29,30,31,32,33,34,35,36,37,38,39],"tokens":[[0," the"],[1," and"],[2,"The"]]},{"written":[9,10,39],"tokens":[[0," umbrella"],[1," blue"],[2," pool"]]},{"written":[9,10,39],"tokens":[[0," was"],[1,","],[2," contains"]]},{"blocks":{"40":[1]},"written":[10,39,40],"tokens":[[0," full"],[1," with"],[2," fixed"]]},{"written":[10,39,40],"tokens":[[0," of"],[1," the"],[2," slots"]]},{"blocks":{"41":[0]},"written":[39,40,41],"tokens":[[0," rain"],[1," soft"],[2," for"]]},{"blocks":{"42":[2]},"written":[40,41,42],"tokens":[[0,","],[1," sound"],[2," blocks"]]},{"written":[40,41,42],"tokens":[[0," and"],[1," of"],[2,","]]},{"written":[40,41,42],"tokens":[[0," the"],[1," rain"],[2," each"]]},{"written":[40,41,42],"tokens":[[0," leaves"],[1," tapping"],[2," occupying"]]},{"written":[40,41,42],"tokens":[[0," were"],[1," gently"],[2," "]]},{"written":[40,41,42],"tokens":[[0," still"],[1," against"],[2,"1"]]},{"written":[40,41,42],"tokens":[[0," green"],[1," the"],[2,"6"]]},{"written":[40,41,42],"tokens":[[0,"."],[1," windows"],[2," token"]]},{"written":[40,41,42],"tokens":[[0," The"],[1,"."],[2," positions"]]},{"blocks":{"0":[0,1,2,3],"1":[0,1,2,3],"2":[0,1,2,3],"3":[0,1,2,3],"43":[3],"44":[3],"45":[3]},"written":[40,41,42,43,44,45],"tokens":[[0," fox"],[1," The"],[2,"."],[3,"I"]],"arrived":[3],"admitted":[[3,64]]},{"written":[40,41,42,45],"tokens":[[0," felt"],[1," streets"],[2," A"],[3," just"]]},{"written":[40,41,42,45],"tokens":[[0," a"],[1," hum"],[2," block"],[3," wanted"]]},{"written":[40,41,42,45],"tokens":[[0," sense"],[1," with"],[2," `"],[3," to"]]},{"blocks":{"46":[1]},"written":[41,42,45,46],"tokens":[[0," of"],[1," the"],[2,"b"],[3," say"]]},{"written":[41,42,45,46],"tokens":[[0," wonder"],[1," quiet"],[2,"`"],[3," how"]]},{"blocks":{"47":[0]},"written":[42,45,46,47],"tokens":[[0," and"],[1," life"],[2," holds"],[3," much"]]},{"blocks":{"48":[2],"49":[3]},"written":[46,47,48,49],"tokens":[[0," relief"],[1," of"],[2," tokens"],[3," I"]]},{"written":[46,47,48,49],"tokens":[[0,","],[1," a"],[2," from"],[3," love"]]},{"written":[46,47,48,49],"tokens":[[0," knowing"],[1," town"],[2," `"],[3," your"]]},{"written":[46,47,48,49],"tokens":[[0," that"],[1," where"],[2,"b"],[3," bike"]]},{"written":[46,47,48,49],"tokens":[[0," the"],[1," people"],[2," *"],[3,"!"]]},{"written":[46,47,48,49],"tokens":[[0," umbrella"],[1," gather"],[2," BS"],[3," It"]]},{"written":[46,47,48,49],"tokens":[[0," had"],[1," to"],[2,"`"],[3," was"]]},{"written":[46,47,48,49],"tokens":[[0," been"],[1," enjoy"],[2," to"],[3," a"]]},{"written":[46,47,48,49],"tokens":[[0," found"],[1," the"],[2," `("],[3," great"]]},{"written":[46,47,48,49],"tokens":[[0,"."],[1," weather"],[2,"b"],[3," week"]]},{"written":[46,47,48,49],"tokens":[[0," It"],[1,","],[2," +"],[3," with"]]},{"written":[46,47,48,49],"tokens":[[0," returned"],[1," and"],[2," "],[3," it"]]},{"written":[46,47,48,49],"tokens":[[0," to"],[1," the"],[2,"1"],[3,","]]},{"blocks":{"50":[1]},"written":[47,48,49,50],"tokens":[[0," its"],[1," harbor"],[2,")"],[3," and"]]},{"written":[47,48,49,50],"tokens":[[0," home"],[1," is"],[2," *"],[3," I"]]},{"blocks":{"51":[0]},"written":[48,49,50,51],"tokens":[[0,","],[1," a"],[2," BS"],[3," really"]]},{"blocks":{"52":[2],"53":[3]},"written":[50,51,52,53],"tokens":[[0," carrying"],[1," place"],[2," -"],[3," appreciate"]]},{"blocks":{"0":[0,1,2,3,5],"1":[0,1,2,3,5],"2":[0,1,2,3,5],"3":[0,1,2,3,5],"54":[5],"55":[5],"56":[5]},"written":[50,51,52,53,54,55,56],"tokens":[[0," the"],[1," of"],[2," "],[3," the"],[5,"R"]],"arrived":[5],"admitted":[[5,64]]},{"written":[50,51,52,53,56],"tokens":[[0," umbrella"],[1," both"],[2,"1"],[3," time"],[5,"iding"]]},{"written":[50,51,52,53,56],"tokens":[[0," with"],[1," safety"],[2,"`,"],[3," you"],[5," a"]]},{"written":[50,51,52,53,56],"tokens":[[0," it"],[1," and"],[2," where"],[3," gave"],[5," bike"]]},{"written":[50,51,52,53,56],"tokens":[[0,","],[1," beauty"],[2," `"],[3," it"],[5," with"]]},{"written":[50,51,52,53,56],"tokens":[[0," and"],[1,"."],[2,"BS"],[3," to"],[5," the"]]},{"written":[50,51,52,53,56],"tokens":[[0," the"],[1," The"],[2,"`"],[3," me"],[5," wind"]]},{"written":[50,51,52,53,56],"tokens":[[0," forest"],[1," rain"],[2," is"],[3,"."],[5," behind"]]},{"written":[50,51,52,53,56],"tokens":[[0," was"],[1," adds"],[2," the"],[3," I"],[5," you"]]},{"written":[50,51,52,53,56],"tokens":[[0," filled"],[1," a"],[2," block"],[3," hope"],[5," feels"]]},{"written":[50,51,52,53,56],"tokens":[[0," with"],[1," touch"],[2," size"],[3," you"],[5," like"]]},{"written":[50,51,52,53,56],"tokens":[[0," the"],[1," of"],[2,"."],[3,"'re"],[5," a"]]},{"blocks":{"57":[1]},"written":[51,52,53,56,57],"tokens":[[0," sound"],[1," mystery"],[2," A"],[3," doing"],[5," thrilling"]]},{"blocks":{"58":[5]},"written":[51,52,53,57,58],"tokens":[[0," of"],[1," to"],[2," sequence"],[3," well"],[5," experience"]]},{"blocks":{"59":[0]},"written":[52,53,57,58,59],"tokens":[[0," rain"],[1," the"],[2,"'s"],[3," and"],[5,"."]]},{"blocks":{"60":[2],"61":[3]},"written":[57,58,59,60,61],"tokens":[[0," and"],[1," town"],[2," token"],[3," feel"],[5," The"]]},{"written":[57,58,59,60,61],"tokens":[[0," the"],[1,","],[2," position"],[3," free"],[5," wind"]]},{"written":[57,58,59,60,61],"tokens":[[0," warmth"],[1," making"],[2," is"],[3," to"],[5," adds"]]},{"written":[57,58,59,60,61],"tokens":[[0," of"],[1," it"],[2," determined"],[3," reach"],[5," a"]]},{"written":[57,58,59,60,61],"tokens":[[0," the"],[1," feel"],[2," by"],[3," out"],[5," sense"]]},{"written":[57,58,59,60,61],"tokens":[[0," umbrella"],[1," like"],[2," a"],[3," if"],[5," of"]]},{"written":[57,58,59,60,61],"tokens":[[0,"."],[1," a"],[2," formula"],[3," you"],[5," movement"]]},{"blocks":{"0":[1,2,3,5],"1":[1,2,3,5],"2":[1,2,3,5],"3":[1,2,3,5],"4":1,"5":1,"6":1,"10":1,"41":1,"47":1,"51":1,"59":0},"written":[57,58,59,60,61],"tokens":[[0,""],[1," place"],[2," involving"],[3," need"],[5," and"]],"finished":[0]},{"written":[57,58,60,61],"tokens":[[1," where"],[2," the"],[3," anything"],[5," excitement"]]},{"written":[57,58,60,61],"tokens":[[1," time"],[2," block"],[3,"."],[5,","]]},{"blocks":{"0":[1,2,5],"1":[1,2,5],"2":[1,2,5],"3":[1,2,5],"43":1,"44":1,"45":1,"49":1,"53":1,"61":0},"written":[57,58,60,61],"tokens":[[1," slows"],[2," ID"],[3,""],[5," making"]],"finished":[3]},{"written":[57,58,60],"tokens":[[1," down"],[2," and"],[5," every"]]},{"written":[57,58,60],"tokens":[[1," and"],[2," its"],[5," turn"]]},{"blocks":{"61":[1]},"written":[58,60,61],"tokens":[[1," the"],[2," position"],[5," and"]]},{"blocks":{"59":[5]},"written":[59,60,61],"tokens":[[1," world"],[2," within"],[5," ride"]]},{"written":[59,60,61],"tokens":[[1," around"],[2," the"],[5," feel"]]},{"blocks":{"0":[1,2,5,4],"1":[1,2,5,4],"2":[1,2,5,4],"3":[1,2,5,4],"4":[4],"62":[2],"63":[4],"64":[4],"65":[4],"66":[4],"67":[4],"68":[4],"69":[4],"70":[4]},"written":[59,61,62,63,64,65,66,67,68,69,70],"tokens":[[1," it"],[2," block"],[5," more"],[4,"A"]],"arrived":[4],"admitted":[[4,80]]},{"written":[59,61,62,70],"tokens":[[1," is"],[2,"."],[5," dynamic"],[4," fox"]]},{"written":[59,61,62,70],"tokens":[[1," quiet"],[2," Prefix"],[5,"."],[4," named"]]},{"blocks":{"0":[1,2,5,4,6],"1":[1,2,5,4,6],"2":[1,2,5,4,6],"3":[1,2,5,4,6],"43":[6],"44":[6],"71":[6],"72":[6],"73":[6],"74":[6],"75":[6]},"written":[59,61,62,70,71,72,73,74,75],"tokens":[[1," and"],[2," reuse"],[5," It"],[4," L"],[6,"I"]],"arrived":[6],"admitted":[[6,96]]},{"written":[59,61,62,70,75],"tokens":[[1," peaceful"],[2," works"],[5,"'s"],[4,"ila"],[6," just"]]},{"written":[59,61,62,70,75],"tokens":[[1,"."],[2," on"],[5," a"],[4," found"],[6," wanted"]]},{"blocks":{"0":[2,5,4,6],"1":[2,5,4,6],"2":[2,5,4,6],"3":[2,5,4,6],"7":1,"8":1,"9":1,"40":1,"46":1,"50":1,"57":1,"61":0},"written":[59,61,62,70,75],"tokens":[[1,""],[2," full"],[5," mix"],[4," a"],[6," to"]],"finished":[1]},{"written":[59,62,70,75],"tokens":[[2," blocks"],[5," of"],[4," lost"],[6," say"]]},{"blocks":{"61":[4]},"written":[59,61,62,75],"tokens":[[2,","],[5," anticipation"],[4," umbrella"],[6," how"]]},{"written":[59,61,62,75],"tokens":[[2," where"],[5," and"],[4," in"],[6," much"]]},{"written":[59,61,62,75],"tokens":[[2," the"],[5," freedom"],[4," the"],[6," I"]]},{"blocks":{"76":[6]},"written":[59,61,62,76],"tokens":[[2," hash"],[5,","],[4," forest"],[6," love"]]},{"written":[59,61,62,76],"tokens":[[2," of"],[5," as"],[4,","],[6," your"]]},{"written":[59,61,62,76],"tokens":[[2," a"],[5," the"],[4," which"],[6," bike"]]},{"blocks":{"77":[5]},"written":[61,62,76,77],"tokens":[[2," block"],[5," breeze"],[4," had"],[6,"!"]]},{"written":[61,62,76,77],"tokens":[[2," includes"],[5," carries"],[4," been"],[6," It"]]},{"blocks":{"78":[2]},"written":[61,76,77,78],"tokens":[[2," all"],[5," the"],[4," hidden"],[6," was"]]},{"written":[61,76,77,78],"tokens":[[2," tokens"],[5," sound"],[4," for"],[6," a"]]},{"written":[61,76,77,78],"tokens":[[2," before"],[5," of"],[4," years"],[6," great"]]},{"written":[61,76,77,78],"tokens":[[2," it"],[5," the"],[4,"."],[6," week"]]},{"written":[61,76,77,78],"tokens":[[2,"."],[5," road"],[4," The"],[6," with"]]},{"written":[61,76,77,78],"tokens":[[2," A"],[5," and"],[4," umbrella"],[6," it"]]},{"written":[61,76,77,78],"tokens":[[2," lookup"],[5," the"],[4," was"],[6,","]]},{"written":[61,76,77,78],"tokens":[[2," starts"],[5," rhythm"],[4," full"],[6," and"]]},{"blocks":{"79":[4]},"written":[76,77,78,79],"tokens":[[2," from"],[5," of"],[4," of"],[6," I"]]},{"written":[76,77,78,79],"tokens":[[2," the"],[5," your"],[4," rain"],[6," really"]]},{"written":[76,77,78,79],"tokens":[[2," root"],[5," ped"],[4," and"],[6," appreciate"]]},{"blocks":{"51":[6]},"written":[51,77,78,79],"tokens":[[2," and"],[5,"aling"],[4," the"],[6," the"]],"evicted":1},{"written":[51,77,78,79],"tokens":[[2," stops"],[5,"."],[4," leaves"],[6," time"]]},{"written":[51,77,78,79],"tokens":[[2," at"],[5," The"],[4," were"],[6," you"]]},{"blocks":{"47":[5]},"written":[47,51,78,79],"tokens":[[2," the"],[5," wind"],[4," still"],[6," gave"]],"evicted":1},{"written":[47,51,78,79],"tokens":[[2," first"],[5," can"],[4," green"],[6," it"]]},{"blocks":{"41":[2]},"written":[41,47,51,79],"tokens":[[2," miss"],[5," be"],[4,"."],[6," to"]],"evicted":1},{"written":[41,47,51,79],"tokens":[[2,","],[5," calm"],[4," L"],[6," me"]]},{"written":[41,47,51,79],"tokens":[[2," using"],[5," or"],[4,"ila"],[6,"."]]},{"blocks":{"0":[2,5,4],"1":[2,5,4],"2":[2,5,4],"3":[2,5,4],"43":1,"44":1,"51":0,"71":1,"72":1,"73":1,"74":1,"75":1,"76":1},"written":[41,47,51,79],"tokens":[[2," at"],[5," strong"],[4," felt"],[6,""]],"finished":[6]},{"written":[41,47,79],"tokens":[[2," least"],[5,","],[4," a"]]},{"written":[41,47,79],"tokens":[[2," one"],[5," depending"],[4," sense"]]},{"written":[41,47,79],"tokens":[[2," prompt"],[5," on"],[4," of"]]},{"written":[41,47,79],"tokens":[[2," token"],[5," the"],[4," wonder"]]},{"blocks":{"51":[4]},"written":[41,47,51],"tokens":[[2,"."],[5," weather"],[4," and"]]},{"written":[41,47,51],"tokens":[[2," Blocks"],[5,","],[4," relief"]]},{"written":[41,47,51],"tokens":[[2," are"],[5," and"],[4,","]]},{"written":[41,47,51],"tokens":[[2," published"],[5," it"],[4," knowing"]]},{"written":[41,47,51],"tokens":[[2," after"],[5," enhances"],[4," that"]]},{"written":[41,47,51],"tokens":[[2," the"],[5," the"],[4," the"]]},{"blocks":{"10":[5]},"written":[10,41,51],"tokens":[[2," runner"],[5," overall"],[4," umbrella"]],"evicted":1},{"written":[10,41,51],"tokens":[[2," completes"],[5," feeling"],[4," had"]]},{"blocks":{"6":[2]},"written":[6,10,51],"tokens":[[2," its"],[5," of"],[4," been"]],"evicted":1},{"written":[6,10,51],"tokens":[[2," rows"],[5," being"],[4," found"]]},{"written":[6,10,51],"tokens":[[2,","],[5," on"],[4,"."]]},{"written":[6,10,51],"tokens":[[2," so"],[5," the"],[4," She"]]},{"written":[6,10,51],"tokens":[[2," overlapping"],[5," bike"],[4," returned"]]},{"written":[6,10,51],"tokens":[[2," requests"],[5,"."],[4," to"]]},{"written":[6,10,51],"tokens":[[2," compute"],[5," It"],[4," her"]]},{"written":[6,10,51],"tokens":[[2," the"],[5,"'s"],[4," home"]]},{"blocks":{"5":[4]},"written":[5,6,10],"tokens":[[2," same"],[5," a"],[4,","]],"evicted":1},{"written":[5,6,10],"tokens":[[2," prefix"],[5," perfect"],[4," carrying"]]},{"written":[5,6,10],"tokens":[[2,"."],[5," blend"],[4," the"]]},{"written":[5,6,10],"tokens":[[2," Published"],[5," of"],[4," umbrella"]]},{"written":[5,6,10],"tokens":[[2," blocks"],[5," adventure"],[4," with"]]},{"written":[5,6,10],"tokens":[[2," are"],[5," and"],[4," her"]]},{"blocks":{"53":[5]},"written":[5,6,53],"tokens":[[2," cached"],[5," control"],[4,","]],"evicted":1},{"written":[5,6,53],"tokens":[[2," with"],[5,","],[4," and"]]},{"blocks":{"49":[2]},"written":[5,49,53],"tokens":[[2," an"],[5," making"],[4," the"]],"evicted":1},{"written":[5,49,53],"tokens":[[2," L"],[5," each"],[4," forest"]]},{"written":[5,49,53],"tokens":[[2,"RU"],[5," ride"],[4," was"]]},{"written":[5,49,53],"tokens":[[2," order"],[5," feel"],[4," filled"]]},{"written":[5,49,53],"tokens":[[2,","],[5," like"],[4," with"]]},{"written":[5,49,53],"tokens":[[2," FIFO"],[5," a"],[4," the"]]},{"written":[5,49,53],"tokens":[[2," order"],[5," journey"],[4," sound"]]},{"written":[5,49,53],"tokens":[[2,","],[5," in"],[4," of"]]},{"blocks":{"45":[4]},"written":[45,49,53],"tokens":[[2," or"],[5," motion"],[4," rain"]],"evicted":1},{"written":[45,49,53],"tokens":[[2," none"],[5,"."],[4," and"]]},{"blocks":{"0":[2,4],"1":[2,4],"2":[2,4],"3":[2,4],"10":1,"47":1,"53":0,"54":1,"55":1,"56":1,"58":1,"59":1,"77":1},"written":[45,49,53],"tokens":[[2,","],[5,""],[4," the"]],"finished":[5]},{"written":[45,49],"tokens":[[2," depending"],[4," warmth"]]},{"written":[45,49],"tokens":[[2," on"],[4," of"]]},{"written":[45,49],"tokens":[[2," their"],[4," the"]]},{"written":[45,49],"tokens":[[2," release"],[4," umbrella"]]},{"written":[45,49],"tokens":[[2," time"],[4,"."]]},{"blocks":{"0":[2],"1":[2],"2":[2],"3":[2],"4":1,"5":1,"45":0,"51":1,"53":[2],"61":1,"63":1,"64":1,"65":1,"66":1,"67":1,"68":1,"69":1,"70":1,"79":1},"written":[45,53],"tokens":[[2,"."],[4,""]],"finished":[4]},{"written":[53],"tokens":[[2," A"]]},{"written":[53],"tokens":[[2," finished"]]},{"written":[53],"tokens":[[2," sequence"]]},{"written":[53],"tokens":[[2," releases"]]},{"written":[53],"tokens":[[2," its"]]},{"written":[53],"tokens":[[2," blocks"]]},{"written":[53],"tokens":[[2," first"]]},{"written":[53],"tokens":[[2,","]]},{"written":[53],"tokens":[[2," so"]]},{"written":[53],"tokens":[[2," a"]]},{"written":[53],"tokens":[[2," parent"]]},{"written":[53],"tokens":[[2," out"]]},{"written":[53],"tokens":[[2,"l"]]},{"written":[53],"tokens":[[2,"ives"]]},{"written":[53],"tokens":[[2," its"]]},{"blocks":{"45":[2]},"written":[45],"tokens":[[2," children"]]},{"written":[45],"tokens":[[2," in"]]},{"written":[45],"tokens":[[2," the"]]},{"written":[45],"tokens":[[2," eviction"]]},{"written":[45],"tokens":[[2," order"]]},{"written":[45],"tokens":[[2,"."]]},{"written":[45],"tokens":[[2," The"]]},{"written":[45],"tokens":[[2," in"]]},{"written":[45],"tokens":[[2,"variants"]]},{"written":[45],"tokens":[[2," ensure"]]},{"written":[45],"tokens":[[2," that"]]},{"written":[45],"tokens":[[2," each"]]},{"written":[45],"tokens":[[2," block"]]},{"written":[45],"tokens":[[2," is"]]},{"written":[45],"tokens":[[2," either"]]},{"written":[45],"tokens":[[2," free"]]},{"blocks":{"57":[2]},"written":[57],"tokens":[[2,","]],"evicted":1},{"written":[57],"tokens":[[2," cached"]]},{"written":[57],"tokens":[[2,","]]},{"written":[57],"tokens":[[2," or"]]},{"written":[57],"tokens":[[2," live"]]},{"written":[57],"tokens":[[2,","]]},{"written":[57],"tokens":[[2," and"]]},{"written":[57],"tokens":[[2," that"]]},{"written":[57],"tokens":[[2," the"]]},{"written":[57],"tokens":[[2," hash"]]},{"written":[57],"tokens":[[2," maps"]]},{"written":[57],"tokens":[[2," to"]]},{"written":[57],"tokens":[[2," a"]]},{"written":[57],"tokens":[[2," block"]]},{"written":[57],"tokens":[[2," if"]]},{"written":[57],"tokens":[[2," it"]]},{"blocks":{"50":[2]},"written":[50],"tokens":[[2,"'s"]],"evicted":1},{"blocks":{"0":1,"1":1,"2":1,"3":1,"6":1,"11":1,"12":1,"13":1,"14":1,"15":1,"16":1,"17":1,"18":1,"19":1,"20":1,"21":1,"22":1,"23":1,"24":1,"25":1,"26":1,"27":1,"28":1,"29":1,"30":1,"31":1,"32":1,"33":1,"34":1,"35":1,"36":1,"37":1,"38":1,"39":1,"41":1,"42":1,"45":1,"48":1,"49":1,"50":0,"52":1,"53":1,"57":1,"60":1,"62":1,"78":1},"written":[50],"tokens":[[2," published"]],"finished":[2]}],"model":"qwen3-0.6b","git_sha":"6baea69","system":"You are a friendly writing assistant. People ask you for short pieces of writing. Write in plain, warm English. Keep every answer to one short paragraph of about four sentences. Do not use headings, lists, emojis or bold text. Write only the piece itself, with no introduction and no closing remark, and stop when it is done."}}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const REC = DATA.recording, RACES = DATA.races;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const num = (v, d = 0) => v.toFixed(d);
+const STEPS_PER_S = 15, HOLD_S = 3, CAPTION_STEPS = 22;
+
+// Recorded run: rebuild the pool after every step from the recorded changes.
+const N = REC.steps.length, reqs = REC.requests;
+const frames = [], captions = [];
+const at = reqs.map(() => ({ text: [""], arrived: N, finished: N }));
+{
+  let pool = Array(REC.pool_blocks).fill(0), caption = "", since = 0;
+  const seen = new Set();
+  REC.steps.forEach((s, n) => {
+    pool = pool.slice();
+    for (const [b, v] of Object.entries(s.blocks || {})) pool[b] = v;
+    frames.push(pool);
+    const say = (t) => { caption = t; since = n; };
+    if (s.evicted) say("The pool is full, so the least recently used kept block makes room.");
+    for (const r of s.finished || []) { at[r].finished = n; say(`${reqs[r].chat} is done. Its full blocks stay for reuse.`); }
+    for (const r of s.arrived || []) at[r].arrived = n;
+    for (const [r, cached] of s.admitted || []) {
+      const again = seen.has(reqs[r].chat), blocks = cached / REC.block_size;
+      seen.add(reqs[r].chat);
+      say(blocks ? `${reqs[r].chat} ${again ? "asks again" : "joins"}. ${num(blocks)} blocks of its prompt are already in the pool.`
+                 : `${reqs[r].chat} joins. Its prompt takes ${num(Math.ceil(reqs[r].prompt_tokens / REC.block_size))} blocks.`);
+    }
+    captions.push(n - since < CAPTION_STEPS ? caption : "");
+    for (const a of at) a.text.push(a.text[n]);
+    for (const [r, t] of s.tokens || []) at[r].text[n + 1] += t;
+  });
+}
+const chats = [...new Set(reqs.map((r) => r.chat))];
+const chatOf = (r) => reqs[r].chat;
+const turns = (c) => reqs.map((r, i) => i).filter((i) => chatOf(i) === c);
+let follow = chats[0], step = -1;
+
+const tabs = chats.map((c) => {
+  const b = el("button", "", c);
+  b.onclick = () => { follow = c; drawStep(); };
+  return $("tabs").appendChild(b);
+});
+const cells = frames[0].map((_, b) => {
+  const c = $("pool").appendChild(el("i"));
+  c.onclick = () => { const v = frames[step][b]; if (v.length) { follow = chatOf(v[v.length - 1]); drawStep(); } };
+  return c;
+});
+$("seek").max = N - 1;
+
+function drawStep() {
+  const pool = frames[step], written = new Set(REC.steps[step].written || []);
+  let live = 0, kept = 0;
+  pool.forEach((v, b) => {
+    let cls = "";
+    if (v.length) {
+      live++;
+      const mine = v.some((r) => chatOf(r) === follow);
+      cls = mine ? "mine" : "other";
+      if (v.length > 1) cls += " shared";
+      if (written.has(b)) cls += " written";
+      cells[b].title = "Used by " + [...new Set(v.map(chatOf))].join(", ");
+    } else {
+      if (v) { kept++; cls = "kept"; }
+      cells[b].title = v ? "Kept for reuse" : "Free";
+    }
+    if (cells[b].className !== cls) cells[b].className = cls;
+  });
+  $("counts").textContent = `${num(live)} blocks in use, ${num(kept)} kept, ${num(pool.length - live - kept)} free`;
+  $("mine").textContent = follow;
+  $("event").textContent = captions[step];
+  $("seek").value = step;
+  $("step").textContent = `step ${num(step + 1)} of ${num(N)}`;
+  chats.forEach((c, i) => {
+    const t = turns(c).filter((r) => at[r].arrived <= step);
+    const state = !t.length ? "waiting" : t.some((r) => at[r].finished > step) ? "writing" : "done";
+    tabs[i].dataset.state = state;
+    tabs[i].title = state;
+    tabs[i].setAttribute("aria-pressed", c === follow);
+  });
+  const log = $("log"), stick = log.scrollTop + log.clientHeight > log.scrollHeight - 40 || log.dataset.chat !== follow;
+  log.dataset.chat = follow;
+  log.textContent = "";
+  for (const r of turns(follow)) {
+    if (at[r].arrived > step) continue;
+    log.append(el("p", "ask", reqs[r].user),
+      el("p", "reuse n", `${num(reqs[r].cached_tokens)} of ${num(reqs[r].prompt_tokens)} prompt tokens reused`),
+      el("p", at[r].finished > step ? "answer live" : "answer", at[r].text[step + 1]));
+  }
+  if (!log.childNodes.length) log.append(el("p", "sub", "This chat has not started yet."));
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+
+// Race: every lane moves at the average speed of its run.
+let shape = RACES[0].shape, batch = DATA.start_batch;
+const shapes = [...new Set(RACES.map((r) => r.shape))];
+const batches = [...new Set(RACES.map((r) => r.batch))];
+let race, fills;
+const pick = (box, values, get, set, label) => values.map((v) => {
+  const b = $(box).appendChild(el("button", "", label(v)));
+  b.onclick = () => { set(v); setRace(); };
+  return () => b.setAttribute("aria-pressed", get() === v);
+});
+const marks = [
+  ...pick("shape", shapes, () => shape, (v) => { shape = v; }, (v) => DATA.shape_labels[v]),
+  ...pick("batch", batches, () => batch, (v) => { batch = v; }, (v) => num(v)),
+];
+function setRace() {
+  race = RACES.find((r) => r.shape === shape && r.batch === batch);
+  marks.forEach((m) => m());
+  const { longest, shortest } = race;
+  $("setup").textContent = (batch < 2 ? `One prompt of ${num(longest)} tokens. `
+    : longest === shortest ? `${num(batch)} prompts at once, ${num(longest)} tokens each. `
+    : `${num(batch)} prompts at once: one of ${num(longest)} tokens, the rest ${num(shortest)}. `)
+    + `Each engine writes ${num(race.output_tokens)} tokens.`;
+  $("verdict").textContent = DATA.verdicts[shape];
+  $("lanes").textContent = "";
+  fills = race.lanes.map((l) => {
+    const us = l.engine === DATA.us ? " us" : "", track = el("div", "track"), fill = el("div", "bar" + us);
+    track.append(fill);
+    const time = el("span", "t n");
+    $("lanes").append(el("span", us, l.label), track, el("span", "r n" + us, `${num(l.tok_s, 1)} tok/s`), time);
+    return { l, fill, time };
+  });
+  raceClock.t = 0;
+  drawRace();
+}
+function drawRace() {
+  for (const { l, fill, time } of fills) {
+    const t = Math.min(raceClock.t, l.wall_s);
+    fill.style.width = t / l.wall_s * 100 + "%";
+    time.textContent = `${num(t, 1)} s`;
+  }
+}
+
+const raceClock = { t: 0 }, runClock = { t: 0 };
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let playing = true, last = null;
+const raceEnd = () => Math.max(...race.lanes.map((l) => l.wall_s));
+function draw() {
+  const s = Math.min(N - 1, Math.floor(runClock.t * STEPS_PER_S));
+  if (s !== step) { step = s; drawStep(); }
+  drawRace();
+}
+function tick(now) {
+  const dt = last === null ? 0 : Math.min((now - last) / 1000, HOLD_S);
+  last = now;
+  if (playing) {
+    runClock.t += dt;
+    if (runClock.t > N / STEPS_PER_S + HOLD_S) runClock.t = 0;
+  }
+  if (racing) raceClock.t += dt;
+  draw();
+  requestAnimationFrame(tick);
+}
+let racing = true;
+const setPlaying = (p) => { playing = p; $("play").textContent = p ? "Pause" : "Play"; };
+$("play").onclick = () => {
+  if (!playing && step === N - 1) runClock.t = 0;
+  setPlaying(!playing);
+};
+$("seek").oninput = (e) => { setPlaying(false); runClock.t = (Number(e.target.value) + 0.5) / STEPS_PER_S; draw(); };
+$("again").onclick = () => { racing = true; raceClock.t = 0; };
+// For the capture script: stop both clocks and show the page as it is at time t.
+window.demo = {
+  duration: N / STEPS_PER_S, raceEnd,
+  show(t) { setPlaying(false); racing = false; runClock.t = raceClock.t = t; draw(); },
+};
+setRace();
+draw();
+if (still) { demo.show(demo.duration / 2); raceClock.t = raceEnd(); draw(); }
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
