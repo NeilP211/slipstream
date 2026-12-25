@@ -1,0 +1,2696 @@
+{
+ "http_timing": {
+  "valid_runs": 78,
+  "requests": 28000,
+  "send_lag_ms": {
+   "p50": 2.12,
+   "p99": 3.88,
+   "max": 903.24,
+   "over_5ms": 127
+  },
+  "verdicts_changed_from_schedule": [],
+  "confirmation_from_schedule": {
+   "slipstream-default": {
+    "rate": 0.2726,
+    "p99_ttft_s": 2.37019191600848,
+    "p99_ttft_from_schedule_s": 2.3706083923027563,
+    "pass_from_schedule": false
+   },
+   "slipstream-tuned": {
+    "rate": 0.3856,
+    "p99_ttft_s": 2.4008692080387846,
+    "p99_ttft_from_schedule_s": 2.403036353047696,
+    "pass_from_schedule": false
+   },
+   "slipstream-gather-tuned": {
+    "rate": 0.2726,
+    "p99_ttft_s": 2.1514375830302015,
+    "p99_ttft_from_schedule_s": 2.1537069937071465,
+    "pass_from_schedule": false
+   },
+   "llama-server-default": {
+    "rate": 0.3536,
+    "p99_ttft_s": 2.3717292079818435,
+    "p99_ttft_from_schedule_s": 2.373446938918164,
+    "pass_from_schedule": false
+   },
+   "llama-server-tuned": {
+    "rate": 0.3536,
+    "p99_ttft_s": 2.674443958036136,
+    "p99_ttft_from_schedule_s": 2.676423396128598,
+    "pass_from_schedule": false
+   }
+  }
+ },
+ "prompt_counts": {
+  "compared": 2000,
+  "answers_without_a_count": 0,
+  "largest_difference": 0
+ },
+ "corrections": {
+  "tune/llama-server": {
+   "weight_dtype": "f16 (GGUF converted from the bf16 snapshot)"
+  },
+  "tune/mlx_lm.server": {
+   "result.winner": null
+  },
+  "b3i/search-mlx_lm": {
+   "result.config_from": "first of the tuning grid, not tuned (tune/mlx_lm.server had no valid run)"
+  },
+  "b3i/memory-mlx_lm": {
+   "result.config_from": "first of the tuning grid, not tuned (tune/mlx_lm.server had no valid run)"
+  }
+ },
+ "rates": {
+  "tune/llama-server/cfg0": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 7.254953042021953,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 417.6376128880208,
+   "offered_rate": 0.4890074874058442,
+   "request_throughput": 0.478884070371375,
+   "output_token_throughput": 80.01673931835305,
+   "send_lag_ms": {
+    "p50": 2.09,
+    "p99": 3.08,
+    "max": 6.67,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 7.257094966481532,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/llama-server/cfg1": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 2.546157124976162,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 414.363374887979,
+   "offered_rate": 0.4890074874058442,
+   "request_throughput": 0.482668141348325,
+   "output_token_throughput": 80.64901973789162,
+   "send_lag_ms": {
+    "p50": 2.08,
+    "p99": 3.34,
+    "max": 4.61,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.548232388678116,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/llama-server/cfg2": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 4.6585941669764,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 414.42788018002346,
+   "offered_rate": 0.4890074874058442,
+   "request_throughput": 0.48259301452673004,
+   "output_token_throughput": 80.63646679727132,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 3.74,
+    "max": 5.92,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 4.660719542715697,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/llama-server/cfg3": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 2.494341916986741,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 414.31011809602086,
+   "offered_rate": 0.4890074874058442,
+   "request_throughput": 0.48273018510652893,
+   "output_token_throughput": 80.65938662944991,
+   "send_lag_ms": {
+    "p50": 2.09,
+    "p99": 3.73,
+    "max": 5.06,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.496453197480463,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/llama-server/coarse/rate-0.25": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 1.3398699579993263,
+   "pass": {
+    "2.0": true
+   },
+   "duration_s": 819.6675507340382,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.24400136350511092,
+   "output_token_throughput": 40.770187828068984,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 4.24,
+    "max": 7.46,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 1.3419386934165232,
+   "pass_from_schedule": {
+    "2.0": true
+   }
+  },
+  "tune/llama-server/coarse/rate-0.5": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 1.8186709580477327,
+   "pass": {
+    "2.0": true
+   },
+   "duration_s": 413.4237841790443,
+   "offered_rate": 0.4890074874058442,
+   "request_throughput": 0.48376510412227425,
+   "output_token_throughput": 80.83231124779081,
+   "send_lag_ms": {
+    "p50": 2.09,
+    "p99": 5.41,
+    "max": 10.39,
+    "over_5ms": 3
+   },
+   "p99_ttft_from_schedule_s": 1.8204676864667988,
+   "pass_from_schedule": {
+    "2.0": true
+   }
+  },
+  "tune/llama-server/coarse/rate-1": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 54.3362112090108,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 265.92894340301365,
+   "offered_rate": 0.9780149748116884,
+   "request_throughput": 0.7520806025875162,
+   "output_token_throughput": 125.66514788634808,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 3.33,
+    "max": 3.44,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 54.338340988786285,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/cfg0": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.2568527340457,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.20747203015370536,
+   "output_token_throughput": 33.13762565338717,
+   "send_lag_ms": {
+    "p50": 2.38,
+    "p99": 3.83,
+    "max": 6.42,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/cfg1": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.1519999010173,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.20757704497444648,
+   "output_token_throughput": 33.15439871824415,
+   "send_lag_ms": {
+    "p50": 2.34,
+    "p99": 3.96,
+    "max": 4.85,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/cfg2": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.4401736920384,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.20728868104322432,
+   "output_token_throughput": 33.10834096290383,
+   "send_lag_ms": {
+    "p50": 2.37,
+    "p99": 3.26,
+    "max": 10.16,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/cfg3": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.61838040101912,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.20711075732767315,
+   "output_token_throughput": 33.07992282154556,
+   "send_lag_ms": {
+    "p50": 2.37,
+    "p99": 3.13,
+    "max": 4.02,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/cfg4": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.57466923506337,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.21197191430989668,
+   "output_token_throughput": 34.32017994417509,
+   "send_lag_ms": {
+    "p50": 2.39,
+    "p99": 4.11,
+    "max": 8.12,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/cfg5": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.41284073402977,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.21213729991009672,
+   "output_token_throughput": 34.34695737635293,
+   "send_lag_ms": {
+    "p50": 2.42,
+    "p99": 3.14,
+    "max": 4.39,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/cfg6": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.66356060901063,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.20706569739002254,
+   "output_token_throughput": 33.07272580638779,
+   "send_lag_ms": {
+    "p50": 2.37,
+    "p99": 3.67,
+    "max": 4.3,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/mlx_lm.server/coarse/rate-0.25": {
+   "valid": false,
+   "requests": 200,
+   "p99_ttft_s": null,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 207.6147914009901,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.2022977251118906,
+   "output_token_throughput": 31.847441867614776,
+   "send_lag_ms": {
+    "p50": 2.36,
+    "p99": 4.27,
+    "max": 5.57,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/slipstream/cfg0": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 4.210891292023007,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 828.8744404010043,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.24129106925198615,
+   "output_token_throughput": 40.31732476131437,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.41,
+    "max": 2.49,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 4.211845133639372,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/slipstream/cfg1": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 4.063941958011128,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 828.4414979419938,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.24141716765376678,
+   "output_token_throughput": 40.33839454326789,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 3.01,
+    "max": 5.25,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 4.066226780814134,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/slipstream/cfg2": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 2.1585548750008456,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 827.5009126090712,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.2416915763505438,
+   "output_token_throughput": 40.38424549241236,
+   "send_lag_ms": {
+    "p50": 2.07,
+    "p99": 2.45,
+    "max": 9.72,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.160881001308951,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/slipstream/cfg3": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 2.0388195409905165,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 827.4786396930261,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.2416980818673398,
+   "output_token_throughput": 40.3853324992138,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.48,
+    "max": 2.93,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.0410704765955643,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "tune/slipstream/cfg4": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 1.427004290977493,
+   "pass": {
+    "2.0": true
+   },
+   "duration_s": 825.8183910260244,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.24218399853206624,
+   "output_token_throughput": 40.466524314722946,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.46,
+    "max": 2.52,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.4291295175927416,
+   "pass_from_schedule": {
+    "2.0": true
+   }
+  },
+  "tune/slipstream/cfg5": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 1.4064985000295565,
+   "pass": {
+    "2.0": true
+   },
+   "duration_s": 825.7255083180183,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.2422112408848733,
+   "output_token_throughput": 40.47107623945348,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 2.48,
+    "max": 2.77,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.408716851626309,
+   "pass_from_schedule": {
+    "2.0": true
+   }
+  },
+  "tune/slipstream/coarse/rate-0.25": {
+   "valid": true,
+   "requests": 200,
+   "p99_ttft_s": 2.028976791014429,
+   "pass": {
+    "2.0": false
+   },
+   "duration_s": 827.4891678590478,
+   "offered_rate": 0.2445037437029221,
+   "request_throughput": 0.24169500673641137,
+   "output_token_throughput": 40.38481867558698,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.53,
+    "max": 8.4,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 2.031273809624622,
+   "pass_from_schedule": {
+    "2.0": false
+   }
+  },
+  "b3/confirm-llama-server-default-rep0/rate-0.3536": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 1.562973291031085,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1283.4121671314858,
+   "offered_rate": 0.3901025716652427,
+   "request_throughput": 0.3895864577297364,
+   "output_token_throughput": 70.45982757208466,
+   "send_lag_ms": {
+    "p50": 2.09,
+    "p99": 3.67,
+    "max": 5.32,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 1.5643689303620931,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-default-rep0/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 7.6215371250291355,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 1180.0992153504922,
+   "offered_rate": 0.4254059718159432,
+   "request_throughput": 0.42369318909469733,
+   "output_token_throughput": 76.62830279328877,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 7.27,
+    "max": 25.4,
+    "over_5ms": 13
+   },
+   "p99_ttft_from_schedule_s": 7.623669731785981,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-llama-server-default-rep1/rate-0.3536": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 3.0067052909871563,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1406.5156204231018,
+   "offered_rate": 0.356265521531425,
+   "request_throughput": 0.3554884089019873,
+   "output_token_throughput": 63.04231443467843,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 4.03,
+    "max": 5.92,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 3.008871347958575,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-default-rep1/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 4.071476917015389,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 1288.9252071084816,
+   "offered_rate": 0.38850674519942696,
+   "request_throughput": 0.38792010369762114,
+   "output_token_throughput": 68.79375118973614,
+   "send_lag_ms": {
+    "p50": 1.22,
+    "p99": 27.6,
+    "max": 903.24,
+    "over_5ms": 16
+   },
+   "p99_ttft_from_schedule_s": 4.072553796112629,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-llama-server-default-rep2/rate-0.3536": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 1.3583287919755094,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1382.7085830072822,
+   "offered_rate": 0.36223070642374555,
+   "request_throughput": 0.36160909547009495,
+   "output_token_throughput": 62.16349638407308,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 3.63,
+    "max": 5.6,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 1.3598470223268464,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-default-rep2/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 4.474528582999483,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 1275.8997678950645,
+   "offered_rate": 0.3950117658286091,
+   "request_throughput": 0.3918803126870089,
+   "output_token_throughput": 67.36736079339833,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 4.92,
+    "max": 12.47,
+    "over_5ms": 4
+   },
+   "p99_ttft_from_schedule_s": 4.476799433237602,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-llama-server-tuned-rep0/rate-0.3536": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 3.070720874995459,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1284.4524372984813,
+   "offered_rate": 0.3901025716652427,
+   "request_throughput": 0.389270934042231,
+   "output_token_throughput": 70.40276258900982,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 3.42,
+    "max": 63.68,
+    "over_5ms": 3
+   },
+   "p99_ttft_from_schedule_s": 3.0728004229938506,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-tuned-rep0/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.9189892080030404,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1178.3269396004907,
+   "offered_rate": 0.4254059718159432,
+   "request_throughput": 0.4243304495520776,
+   "output_token_throughput": 76.74355644508965,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 4.08,
+    "max": 4.95,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.921050816708288,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-tuned-rep1/rate-0.3536": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.796381999971345,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1406.0160417561121,
+   "offered_rate": 0.356265521531425,
+   "request_throughput": 0.3556147192854931,
+   "output_token_throughput": 63.06471431808935,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 3.62,
+    "max": 40.26,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 2.798456591773629,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-tuned-rep1/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.375335916003678,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1288.8142659834598,
+   "offered_rate": 0.38850674519942696,
+   "request_throughput": 0.3879534958580423,
+   "output_token_throughput": 68.79967295546523,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 6.11,
+    "max": 17.84,
+    "over_5ms": 8
+   },
+   "p99_ttft_from_schedule_s": 2.3760682259060104,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-tuned-rep2/rate-0.3536": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.2079787079710513,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1382.3983822153598,
+   "offered_rate": 0.36223070642374555,
+   "request_throughput": 0.36169023809093725,
+   "output_token_throughput": 62.177445449736844,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 3.13,
+    "max": 6.83,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.2101170453505574,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-llama-server-tuned-rep2/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.648704582999926,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1273.8919467281185,
+   "offered_rate": 0.3950117658286091,
+   "request_throughput": 0.39249796757425687,
+   "output_token_throughput": 67.47354060975535,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 5.22,
+    "max": 32.42,
+    "over_5ms": 6
+   },
+   "p99_ttft_from_schedule_s": 2.652016463553622,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-mlx_lm.server-default-rep0/rate-0.25": {
+   "valid": false,
+   "requests": 500,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 168.77023597056296,
+   "offered_rate": 0.2758078136773491,
+   "request_throughput": 0.25478426188549086,
+   "output_token_throughput": 46.75587466368391,
+   "send_lag_ms": {
+    "p50": 2.38,
+    "p99": 3.89,
+    "max": 7.01,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-mlx_lm.server-default-rep1/rate-0.25": {
+   "valid": false,
+   "requests": 500,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 794.5238178008997,
+   "offered_rate": 0.25188455990626785,
+   "request_throughput": 0.24668863992333556,
+   "output_token_throughput": 43.066046899269246,
+   "send_lag_ms": {
+    "p50": 1.47,
+    "p99": 5.31,
+    "max": 22.9,
+    "over_5ms": 7
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-mlx_lm.server-default-rep2/rate-0.25": {
+   "valid": false,
+   "requests": 500,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 47.41423723648134,
+   "offered_rate": 0.2561020266004986,
+   "request_throughput": 0.18981640377576808,
+   "output_token_throughput": 30.918983103919555,
+   "send_lag_ms": {
+    "p50": 1.39,
+    "p99": 3.86,
+    "max": 6.88,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-mlx_lm.server-tuned-rep0/rate-0.25": {
+   "valid": false,
+   "requests": 500,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 168.29770688753825,
+   "offered_rate": 0.2758078136773491,
+   "request_throughput": 0.2614414706755462,
+   "output_token_throughput": 48.40826503621988,
+   "send_lag_ms": {
+    "p50": 2.37,
+    "p99": 3.79,
+    "max": 20.7,
+    "over_5ms": 4
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-mlx_lm.server-tuned-rep1/rate-0.25": {
+   "valid": false,
+   "requests": 500,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 793.3222865498221,
+   "offered_rate": 0.25188455990626785,
+   "request_throughput": 0.24958330725978567,
+   "output_token_throughput": 44.03380642679845,
+   "send_lag_ms": {
+    "p50": 1.46,
+    "p99": 5.38,
+    "max": 19.91,
+    "over_5ms": 6
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-mlx_lm.server-tuned-rep2/rate-0.25": {
+   "valid": false,
+   "requests": 500,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 48.010815862559895,
+   "offered_rate": 0.2561020266004986,
+   "request_throughput": 0.24994368007309614,
+   "output_token_throughput": 41.532308172146145,
+   "send_lag_ms": {
+    "p50": 2.32,
+    "p99": 4.18,
+    "max": 15.82,
+    "over_5ms": 5
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-slipstream-default-rep0/rate-0.2726": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.4245934579521418,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1669.5811407707422,
+   "offered_rate": 0.30074084003378115,
+   "request_throughput": 0.29947631042908224,
+   "output_token_throughput": 54.16268655158295,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 2.45,
+    "max": 3.02,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.4267600227585717,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-default-rep0/rate-0.2973": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.837977542018052,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1532.24847190718,
+   "offered_rate": 0.32799065202510314,
+   "request_throughput": 0.32631783236673956,
+   "output_token_throughput": 59.01719052618378,
+   "send_lag_ms": {
+    "p50": 2.1,
+    "p99": 2.4,
+    "max": 3.38,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.8384082579752317,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-default-rep1/rate-0.2726": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.553165417048149,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1826.825601556383,
+   "offered_rate": 0.2746549241217941,
+   "request_throughput": 0.27369881370943117,
+   "output_token_throughput": 48.53774762323052,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.48,
+    "max": 3.98,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.555309680562459,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-default-rep1/rate-0.2973": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.7109304580371827,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1676.2880911423736,
+   "offered_rate": 0.2995411186405332,
+   "request_throughput": 0.2982780839654209,
+   "output_token_throughput": 52.89663541042774,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 2.47,
+    "max": 2.98,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.7132779166979617,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-default-rep2/rate-0.2726": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.145610250008758,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1796.9841662424599,
+   "offered_rate": 0.27925364980518336,
+   "request_throughput": 0.2782439653018829,
+   "output_token_throughput": 47.832363587116085,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 2.44,
+    "max": 2.5,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.1478529878637573,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-default-rep2/rate-0.2973": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.1435899170464836,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1650.0125683708281,
+   "offered_rate": 0.3045565300333132,
+   "request_throughput": 0.30302799480714543,
+   "output_token_throughput": 52.092936531306755,
+   "send_lag_ms": {
+    "p50": 2.16,
+    "p99": 2.45,
+    "max": 4.48,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.144910785167326,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-gather-tuned-rep0/rate-0.2726": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.3080413339775987,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1676.7174122286867,
+   "offered_rate": 0.30074084003378115,
+   "request_throughput": 0.29820171029022824,
+   "output_token_throughput": 53.93216491967009,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.44,
+    "max": 13.33,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.3101722211092124,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-gather-tuned-rep0/rate-0.2973": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.8713104170165025,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 1543.2942129491857,
+   "offered_rate": 0.32799065202510314,
+   "request_throughput": 0.3239822943705051,
+   "output_token_throughput": 58.5947897952608,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.41,
+    "max": 2.66,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.8734528237083623,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-slipstream-gather-tuned-rep1/rate-0.2726": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 1.714981249999255,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1829.499941472358,
+   "offered_rate": 0.2746549241217941,
+   "request_throughput": 0.27329872423915275,
+   "output_token_throughput": 48.466795756571344,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.45,
+    "max": 12.14,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 1.7162994492302914,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-gather-tuned-rep1/rate-0.2973": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.3770936660002917,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1680.6894671843647,
+   "offered_rate": 0.2995411186405332,
+   "request_throughput": 0.2974969557211797,
+   "output_token_throughput": 52.758110127594,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.49,
+    "max": 8.14,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.3795950273026847,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-gather-tuned-rep2/rate-0.2726": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 1.8313895420287736,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1801.782437868403,
+   "offered_rate": 0.27925364980518336,
+   "request_throughput": 0.27750298231984355,
+   "output_token_throughput": 47.70498268463966,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.45,
+    "max": 4.09,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.8336865023997007,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-gather-tuned-rep2/rate-0.2973": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.056652416998986,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1654.9697949538056,
+   "offered_rate": 0.3045565300333132,
+   "request_throughput": 0.3021203175577934,
+   "output_token_throughput": 51.93689955072515,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.46,
+    "max": 2.56,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.0589525403614743,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-tuned-rep0/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.4453996249940246,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1188.2442249764863,
+   "offered_rate": 0.4254059718159432,
+   "request_throughput": 0.420788916529255,
+   "output_token_throughput": 76.103041865648,
+   "send_lag_ms": {
+    "p50": 2.08,
+    "p99": 2.38,
+    "max": 2.44,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.4477410427434734,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-tuned-rep0/rate-0.4205": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.670441624999512,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 1092.2823895199745,
+   "offered_rate": 0.46390874260530174,
+   "request_throughput": 0.45775708259815034,
+   "output_token_throughput": 82.78903044453628,
+   "send_lag_ms": {
+    "p50": 2.1,
+    "p99": 2.35,
+    "max": 3.15,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.6726347850501213,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/confirm-slipstream-tuned-rep1/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.711246291990392,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1296.4790649004176,
+   "offered_rate": 0.38850674519942696,
+   "request_throughput": 0.3856599103961659,
+   "output_token_throughput": 68.39292850965606,
+   "send_lag_ms": {
+    "p50": 2.08,
+    "p99": 2.39,
+    "max": 4.35,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.713361324250627,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-tuned-rep1/rate-0.4205": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 2.7317088749841787,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1190.2124697246813,
+   "offered_rate": 0.4236698297623422,
+   "request_throughput": 0.4200930612965763,
+   "output_token_throughput": 74.49930349033484,
+   "send_lag_ms": {
+    "p50": 2.09,
+    "p99": 2.4,
+    "max": 4.84,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.7338286803209257,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-tuned-rep2/rate-0.3856": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 1.9425704589812085,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1277.915595478039,
+   "offered_rate": 0.3950117658286091,
+   "request_throughput": 0.3912621473352952,
+   "output_token_throughput": 67.26109322411592,
+   "send_lag_ms": {
+    "p50": 2.09,
+    "p99": 2.39,
+    "max": 11.03,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 1.944678591795082,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/confirm-slipstream-tuned-rep2/rate-0.4205": {
+   "valid": true,
+   "requests": 500,
+   "p99_ttft_s": 1.9625033750198781,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1173.7270102970697,
+   "offered_rate": 0.4307636087420388,
+   "request_throughput": 0.42599343425985425,
+   "output_token_throughput": 73.23167929674302,
+   "send_lag_ms": {
+    "p50": 2.1,
+    "p99": 2.38,
+    "max": 2.64,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.9645560777329365,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-default/rate-0.25": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.4037777080084197,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1089.4807997616056,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.27536052041086395,
+   "output_token_throughput": 47.13529601553033,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 4.83,
+    "max": 10.04,
+    "over_5ms": 3
+   },
+   "p99_ttft_from_schedule_s": 1.4051284361768808,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-default/rate-0.3536": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.9171747919754125,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 770.4362841735052,
+   "offered_rate": 0.3882155203384183,
+   "request_throughput": 0.38938976027307515,
+   "output_token_throughput": 66.65444119767743,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 4.41,
+    "max": 14.36,
+    "over_5ms": 3
+   },
+   "p99_ttft_from_schedule_s": 1.9196801836158102,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-default/rate-0.3856": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.3659867090173066,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 706.4853618505002,
+   "offered_rate": 0.4233481466133882,
+   "request_throughput": 0.42463724827108756,
+   "output_token_throughput": 72.68798870155054,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 5.04,
+    "max": 6.01,
+    "over_5ms": 4
+   },
+   "p99_ttft_from_schedule_s": 2.366832895232619,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-default/rate-0.4205": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 4.190027207951061,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 647.9361179369208,
+   "offered_rate": 0.46166466714452753,
+   "request_throughput": 0.463008607939967,
+   "output_token_throughput": 79.25627014513708,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 7.2,
+    "max": 9.96,
+    "over_5ms": 7
+   },
+   "p99_ttft_from_schedule_s": 4.191524706693031,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-llama-server-default/rate-0.5": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 5.259667375008576,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 546.9936419023167,
+   "offered_rate": 0.548947285546406,
+   "request_throughput": 0.5484524444501215,
+   "output_token_throughput": 93.88226126615697,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 4.0,
+    "max": 17.34,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 5.263674952377869,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.25": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.3470900409738533,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1089.484738220582,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.2753595249897486,
+   "output_token_throughput": 47.13512562266186,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 3.76,
+    "max": 17.05,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 1.349527901479405,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.3536": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.9493215410038829,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 770.3289657144265,
+   "offered_rate": 0.3882155203384183,
+   "request_throughput": 0.3894440081475722,
+   "output_token_throughput": 66.66372716800758,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 4.12,
+    "max": 5.35,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 1.9514991652597473,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.3856": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.5479688339983113,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 706.5224076015,
+   "offered_rate": 0.4233481466133882,
+   "request_throughput": 0.42461498286860994,
+   "output_token_throughput": 72.68417738417243,
+   "send_lag_ms": {
+    "p50": 2.15,
+    "p99": 5.21,
+    "max": 9.58,
+    "over_5ms": 4
+   },
+   "p99_ttft_from_schedule_s": 2.5487393255713187,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.4205": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.082272042054683,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 647.9701758949724,
+   "offered_rate": 0.46166466714452753,
+   "request_throughput": 0.46298427174621404,
+   "output_token_throughput": 79.2521043566111,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 4.42,
+    "max": 5.9,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.0843542281486407,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.5": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.807119709032122,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 547.1682773193194,
+   "offered_rate": 0.548947285546406,
+   "request_throughput": 0.5482773991755454,
+   "output_token_throughput": 93.85229759953928,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 3.45,
+    "max": 4.14,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.8100320149995355,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.5946": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 3.149243541993201,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 468.0472285995856,
+   "offered_rate": 0.652808111971786,
+   "request_throughput": 0.6409609579307006,
+   "output_token_throughput": 109.7175602420509,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 4.42,
+    "max": 6.66,
+    "over_5ms": 3
+   },
+   "p99_ttft_from_schedule_s": 3.1513822237430418,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.6484": {
+   "valid": false,
+   "requests": 300,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 430.31846314838907,
+   "offered_rate": 0.7118748398965794,
+   "request_throughput": 0.6227945648420484,
+   "output_token_throughput": 101.6712127104644,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 5.15,
+    "max": 5.63,
+    "over_5ms": 4
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-llama-server-tuned/rate-0.7071": {
+   "valid": false,
+   "requests": 300,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 408.51844986922134,
+   "offered_rate": 0.7763212512197267,
+   "request_throughput": 0.6560291220281351,
+   "output_token_throughput": 107.43456021154037,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 7.82,
+    "max": 10.53,
+    "over_5ms": 13
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-llama-server-tuned/rate-1": {
+   "valid": false,
+   "requests": 300,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 370.25739930519313,
+   "offered_rate": 1.097894571092812,
+   "request_throughput": 0.5644721763621717,
+   "output_token_throughput": 84.79236352579129,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 3.31,
+    "max": 21.1,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-mlx_lm.server-default/rate-0.25": {
+   "valid": false,
+   "requests": 300,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 123.43130772060731,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.25925351185967777,
+   "output_token_throughput": 48.8368802965668,
+   "send_lag_ms": {
+    "p50": 2.36,
+    "p99": 3.7,
+    "max": 6.11,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-mlx_lm.server-tuned/rate-0.25": {
+   "valid": false,
+   "requests": 300,
+   "p99_ttft_s": null,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 123.73396292853185,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.25861937371619664,
+   "output_token_throughput": 48.717424523788544,
+   "send_lag_ms": {
+    "p50": 2.39,
+    "p99": 4.09,
+    "max": 5.56,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": null,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-default/rate-0.25": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.6674186660093255,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1089.5239681375726,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.27534961026402993,
+   "output_token_throughput": 47.133428452962434,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 2.44,
+    "max": 5.53,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 1.6696394846610474,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-default/rate-0.2726": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.7248713750159368,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 999.2051785216806,
+   "offered_rate": 0.29928606007990033,
+   "request_throughput": 0.3002386361166068,
+   "output_token_throughput": 51.39384893498703,
+   "send_lag_ms": {
+    "p50": 2.16,
+    "p99": 2.46,
+    "max": 4.16,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.7272259518351802,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-default/rate-0.2973": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.149694041989278,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 917.1028512401534,
+   "offered_rate": 0.326404055985893,
+   "request_throughput": 0.3271170726318478,
+   "output_token_throughput": 55.99481010287761,
+   "send_lag_ms": {
+    "p50": 2.12,
+    "p99": 2.52,
+    "max": 8.56,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.1506080311065716,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-default/rate-0.3536": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.4578903330257162,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 774.9367615485022,
+   "offered_rate": 0.3882155203384183,
+   "request_throughput": 0.38712836309446835,
+   "output_token_throughput": 66.26734276663412,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.53,
+    "max": 3.94,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.4602020413060472,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-default/rate-0.5": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 3.174073500034865,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 558.9421105273383,
+   "offered_rate": 0.548947285546406,
+   "request_throughput": 0.536728212724861,
+   "output_token_throughput": 91.87534636019929,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 2.45,
+    "max": 2.59,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 3.176286160274799,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-default/rate-0.5453": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 3.857387124968227,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 518.8131782240692,
+   "offered_rate": 0.5986819096169108,
+   "request_throughput": 0.5782428291951242,
+   "output_token_throughput": 98.98168002552404,
+   "send_lag_ms": {
+    "p50": 2.21,
+    "p99": 2.41,
+    "max": 3.29,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 3.8589241361019333,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-default/rate-0.5946": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 4.589325667009689,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 485.1995255156434,
+   "offered_rate": 0.652808111971786,
+   "request_throughput": 0.6183023358919745,
+   "output_token_throughput": 105.83893285020189,
+   "send_lag_ms": {
+    "p50": 2.2,
+    "p99": 2.43,
+    "max": 4.45,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 4.5914942739442495,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-default/rate-0.7071": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 23.952730000019073,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 429.61076091117485,
+   "offered_rate": 0.7763212512197267,
+   "request_throughput": 0.6983065306923892,
+   "output_token_throughput": 119.53378423548754,
+   "send_lag_ms": {
+    "p50": 2.26,
+    "p99": 2.46,
+    "max": 2.55,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 23.954929108593547,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-default/rate-1": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 103.81982691597659,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 398.25704268012606,
+   "offered_rate": 1.097894571092812,
+   "request_throughput": 0.753282347453565,
+   "output_token_throughput": 128.94436129594308,
+   "send_lag_ms": {
+    "p50": 2.28,
+    "p99": 2.52,
+    "max": 7.37,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 103.8219784953634,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-gather-tuned/rate-0.25": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.559231124992948,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1090.7661950955564,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.2750360263720114,
+   "output_token_throughput": 47.07975020760634,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.45,
+    "max": 2.57,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.5613916926620277,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-gather-tuned/rate-0.2726": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.7342212909716181,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1005.4706108127045,
+   "offered_rate": 0.29928606007990033,
+   "request_throughput": 0.2983677461815768,
+   "output_token_throughput": 51.073596232208374,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.44,
+    "max": 12.85,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 1.7364658115280918,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-gather-tuned/rate-0.2973": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.181958583998494,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 925.8703480321709,
+   "offered_rate": 0.326404055985893,
+   "request_throughput": 0.324019448983991,
+   "output_token_throughput": 55.464569212249636,
+   "send_lag_ms": {
+    "p50": 2.15,
+    "p99": 3.51,
+    "max": 16.26,
+    "over_5ms": 2
+   },
+   "p99_ttft_from_schedule_s": 2.1821209481259984,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-gather-tuned/rate-0.3536": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 3.2292740409611724,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 791.137143923486,
+   "offered_rate": 0.3882155203384183,
+   "request_throughput": 0.37920100491326975,
+   "output_token_throughput": 64.91036401770381,
+   "send_lag_ms": {
+    "p50": 1.23,
+    "p99": 5.89,
+    "max": 157.17,
+    "over_5ms": 4
+   },
+   "p99_ttft_from_schedule_s": 3.2305633474143747,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-gather-tuned/rate-0.5": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 96.40999879204901,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 682.8882280682761,
+   "offered_rate": 0.548947285546406,
+   "request_throughput": 0.43931054551727544,
+   "output_token_throughput": 75.19971481316216,
+   "send_lag_ms": {
+    "p50": 1.37,
+    "p99": 64.25,
+    "max": 403.23,
+    "over_5ms": 10
+   },
+   "p99_ttft_from_schedule_s": 96.41122078382227,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.25": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.2922011250047944,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1089.526821845565,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.2753488890634429,
+   "output_token_throughput": 47.13330500024994,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 2.4,
+    "max": 3.12,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.2943361300365268,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.3536": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.8698835410177708,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 774.0300484655232,
+   "offered_rate": 0.3882155203384183,
+   "request_throughput": 0.38758185240319204,
+   "output_token_throughput": 66.3449695548704,
+   "send_lag_ms": {
+    "p50": 2.09,
+    "p99": 2.44,
+    "max": 2.47,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 1.8721979597813743,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.3856": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.9816792919882573,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 712.8236397254803,
+   "offered_rate": 0.4233481466133882,
+   "request_throughput": 0.4208614631741657,
+   "output_token_throughput": 72.04166239460977,
+   "send_lag_ms": {
+    "p50": 2.1,
+    "p99": 2.47,
+    "max": 5.08,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 1.9837535375092443,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.4205": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.110620875027962,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 657.8130554370056,
+   "offered_rate": 0.46166466714452753,
+   "request_throughput": 0.4560566220454544,
+   "output_token_throughput": 78.06625237300074,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 2.38,
+    "max": 20.69,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 2.1127217468929302,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.5": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.352417125017382,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 558.6989114432678,
+   "offered_rate": 0.548947285546406,
+   "request_throughput": 0.5369618480641394,
+   "output_token_throughput": 91.9153392787925,
+   "send_lag_ms": {
+    "p50": 2.11,
+    "p99": 2.31,
+    "max": 2.45,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.3545479185457907,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.5453": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.460022834013216,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 517.975661682069,
+   "offered_rate": 0.5986819096169108,
+   "request_throughput": 0.5791777919174483,
+   "output_token_throughput": 99.14172382778908,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.35,
+    "max": 4.31,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 2.4621013191289762,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.5946": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 4.762950834003277,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 484.3428718495779,
+   "offered_rate": 0.652808111971786,
+   "request_throughput": 0.6193959226743216,
+   "output_token_throughput": 106.0261293903148,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.43,
+    "max": 2.83,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 4.7652539066634745,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-tuned/rate-0.7071": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 24.518156708043534,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 430.721949410199,
+   "offered_rate": 0.7763212512197267,
+   "request_throughput": 0.6965050200269556,
+   "output_token_throughput": 119.22540764481417,
+   "send_lag_ms": {
+    "p50": 2.14,
+    "p99": 2.47,
+    "max": 3.3,
+    "over_5ms": 0
+   },
+   "p99_ttft_from_schedule_s": 24.520497191617665,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3/search-slipstream-tuned/rate-1": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 102.43779754202114,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 397.0225326381781,
+   "offered_rate": 1.097894571092812,
+   "request_throughput": 0.7556246191029201,
+   "output_token_throughput": 129.34530354930752,
+   "send_lag_ms": {
+    "p50": 2.13,
+    "p99": 2.36,
+    "max": 7.84,
+    "over_5ms": 1
+   },
+   "p99_ttft_from_schedule_s": 102.43986523966606,
+   "pass_from_schedule": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   }
+  },
+  "b3i/search-mlx_lm/rate-0.25": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.09359914481621,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 1089.536749887576,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.27534638003808093,
+   "output_token_throughput": 47.132875513651896
+  },
+  "b3i/search-mlx_lm/rate-0.2973": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 3.819068193317918,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 916.2297929061605,
+   "offered_rate": 0.326404055985893,
+   "request_throughput": 0.3274287764081972,
+   "output_token_throughput": 56.0481665163005
+  },
+  "b3i/search-mlx_lm/rate-0.3242": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 3.9685756771123124,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 840.1893498797725,
+   "offered_rate": 0.3559374199482897,
+   "request_throughput": 0.3570623693848639,
+   "output_token_throughput": 61.12074618340306
+  },
+  "b3i/search-mlx_lm/rate-0.3536": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 9.451473046386923,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 771.7855045064858,
+   "offered_rate": 0.3882155203384183,
+   "request_throughput": 0.38870903670552015,
+   "output_token_throughput": 66.53791720646193
+  },
+  "b3i/search-mlx_lm/rate-0.5": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 34.52572324336211,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 583.0820023182629,
+   "offered_rate": 0.548947285546406,
+   "request_throughput": 0.5145073914256256,
+   "output_token_throughput": 88.0716602396005
+  },
+  "b3i/search-slipstream/rate-0.25": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.4740571167708367,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 1089.5060246365076,
+   "offered_rate": 0.274473642773203,
+   "request_throughput": 0.2753541451045111,
+   "output_token_throughput": 47.134204711839864
+  },
+  "b3i/search-slipstream/rate-0.3536": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.8424158766757444,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 773.8431917984777,
+   "offered_rate": 0.3882155203384183,
+   "request_throughput": 0.38767544016608113,
+   "output_token_throughput": 66.36098959616255
+  },
+  "b3i/search-slipstream/rate-0.3856": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 1.90542720454431,
+   "pass": {
+    "1.0": false,
+    "2.0": true,
+    "4.0": true
+   },
+   "duration_s": 713.160992684512,
+   "offered_rate": 0.4233481466133882,
+   "request_throughput": 0.420662379290722,
+   "output_token_throughput": 72.00758387905482
+  },
+  "b3i/search-slipstream/rate-0.4205": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.1224522458396677,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 656.2967761859237,
+   "offered_rate": 0.46166466714452753,
+   "request_throughput": 0.4571102752377567,
+   "output_token_throughput": 78.24661321428174
+  },
+  "b3i/search-slipstream/rate-0.5": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.2659095766914987,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": true
+   },
+   "duration_s": 559.0537322772749,
+   "offered_rate": 0.548947285546406,
+   "request_throughput": 0.5366210485313574,
+   "output_token_throughput": 91.85700235076932
+  },
+  "b3i/search-slipstream/rate-0.5453": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 2.484136777137735,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 518.8726155991193,
+   "offered_rate": 0.5986819096169108,
+   "request_throughput": 0.5781765909029585,
+   "output_token_throughput": 98.97034157546541
+  },
+  "b3i/search-slipstream/rate-0.5946": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 4.086783780659516,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 483.74755472355895,
+   "offered_rate": 0.652808111971786,
+   "request_throughput": 0.6201581735569437,
+   "output_token_throughput": 106.15660895556577
+  },
+  "b3i/search-slipstream/rate-0.7071": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 21.640246798439193,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 428.0031615351725,
+   "offered_rate": 0.7763212512197267,
+   "request_throughput": 0.7009294018388846,
+   "output_token_throughput": 119.98275857544081
+  },
+  "b3i/search-slipstream/rate-1": {
+   "valid": true,
+   "requests": 300,
+   "p99_ttft_s": 102.98661805919107,
+   "pass": {
+    "1.0": false,
+    "2.0": false,
+    "4.0": false
+   },
+   "duration_s": 397.99921755517545,
+   "offered_rate": 1.097894571092812,
+   "request_throughput": 0.7537703260896748,
+   "output_token_throughput": 129.0278918522769
+  }
+ }
+}
