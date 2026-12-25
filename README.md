@@ -9,9 +9,8 @@ holds the memory of every chat, above a race between slipstream, mlx-lm and llam
 `open demo/index.html` plays this demo in a browser. It replays a recorded run and the committed benchmark
 results, so it needs no model and no network.
 
-A small LLM inference engine for Apple silicon, written from scratch on
-[MLX](https://github.com/ml-explore/mlx). It has its own transformer forward pass over standard safetensors
-checkpoints ([Qwen3](https://huggingface.co/Qwen/Qwen3-0.6B) and
+slipstream runs on Apple silicon through [MLX](https://github.com/ml-explore/mlx). It has its own
+transformer forward pass over standard safetensors checkpoints ([Qwen3](https://huggingface.co/Qwen/Qwen3-0.6B) and
 [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct)), a paged KV cache read by Metal
 kernels that compile at run time, continuous batching, prefix caching, speculative decoding with a draft
 model, and an OpenAI-compatible streaming server. [mlx-lm](https://github.com/ml-explore/mlx-lm) and
