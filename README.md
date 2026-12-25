@@ -715,6 +715,24 @@ process on B1 mixed and on B7m. No slipstream point did (largest 8.91 GiB). Swap
 23 points, among them all of the mlx-lm B1 mixed and B7m runs, so those mlx-lm timings may be
 slower than the engine is with more memory.
 
+**Lid closed at the end of the pass.** The power log of macOS (`results/quiet/power_events.txt`)
+shows the lid closed at 23:48:47 on 2026-12-23, 29 minutes before the pass ended. The Mac was on
+AC power and did not sleep. `bench/conditions.py` lists what ran with the lid closed: the last 458
+of the 1166 s of the mlx-lm memory run of B3i, both B7 points and all 9 B7m points. **So
+all of C3 was measured with the lid closed, and no repetition of B7 or B7m has it open.** Two
+indirect checks are possible:
+
+- The mlx-lm memory run repeats the schedule of a rate-search run made with the lid open. For the 142
+  requests that arrived after the lid closed, the median ratio to the same request with the lid
+  open is 1.002 for time to first token (quartiles 0.973 and 1.015) and 1.000 for time per output token
+  (0.991 and 1.003).
+- One B7m shape was also run in pass 2 with the lid open, one prompt of 1024 tokens with the
+  kernel: 22.28, 23.00 and 21.41 ms per decode step closed, 22.04 and 22.14 ms open.
+
+Neither shows an effect of the lid. They cover one mlx-lm run and one of the 7 shapes, so
+they do not prove that the other B7 and B7m numbers are free of one. The lid was also closed for
+1 s at 11:32:51 on 2026-12-23, during an mlx_lm.server confirmation run that is invalid anyway.
+
 **Load client.** The check of the load client's own timing (O12) fails on this machine: in the
 suite run after the pass (`results/quiet/pytest_report.json`) requests reached the mock server
 later than the 5 ms gate allows, by less than another 5 ms. That is small against a 2 s limit, but
@@ -724,7 +742,7 @@ the gate is not met, and time to first token over HTTP carries that error.
 |---|---|---|
 | C1: at least 1.2x the request rate of tuned mlx-lm at p99 TTFT 2 s | HTTP: void. In process: lower end 1.54, upper end unknown, because mlx-lm missed 2 s at the lowest rate (p99 2.09 s); at 4 s, 1.41 to 1.68. Search brackets only, against an untuned mlx-lm | not established |
 | C2: mlx-lm uses at least 2x the KV memory | footprint delta 2113 MiB against 3689 MiB, ratio 1.75, at 0.25 req/s | fails |
-| C3: cost of the block-table kernel, bf16, attention only | 1.53x to 2.19x dense on uniform batches of 8 or more; 0.91x and 1.04x on the two mixed-length shapes; gather is slower than the kernel on every shape | above the 1.5x line |
+| C3: cost of the block-table kernel, bf16, attention only | 1.53x to 2.19x dense on uniform batches of 8 or more; 0.91x and 1.04x on the two mixed-length shapes; gather is slower than the kernel on every shape. All measured with the lid closed (above) | above the 1.5x line |
 
 Closed-loop output tokens per second at batch 32 (B1, median of 3):
 
@@ -736,6 +754,95 @@ Closed-loop output tokens per second at batch 32 (B1, median of 3):
 With the kernel, slipstream is slower than mlx-lm at every uniform batch size and faster at every
 mixed batch size from 2 up. llama-server, which runs f16 weights, has the highest throughput at
 every batch size from 2 up in both variants.
+
+### Quiet pass 2 (2026-12-24)
+
+The secondary pass (`--pass secondary`: B2, B4, B5, B6) ran detached from 11:09:30 to 19:47:47, 8 h
+38 min of wall time, and finished 22 of 22 points. The gate held back 6 points with 134 waits of
+30 s, 67 minutes in total. All 22 started above the original 1.0 load line and none above 2.2. No
+point crossed the memory limit (largest process 9.17 GiB). The power log shows no sleep and no lid
+event. Tables T2 and T5 and figures F4 and F5 are in `docs/figures/`. An earlier start at 11:06
+recorded a tree with an uncommitted file; its six B2 points were set aside unread and B2 ran again.
+
+**The last two ablations are noisier.** The gate checks the start of a point only. The display was
+on for 52.2 of the 77.7 minutes of `block_size` and 23.1 of the 38.9 minutes of `weights`, so
+the Mac was probably in use, and `block_size` ended at a load of 4.37. The slowest runs of the default
+engine are in these two points. Swap use grew during `speculation` (1066 MB) and `weights`
+(1322 MB).
+
+**Time to first token, in process (B2, T5).** Seconds, median of 3:
+
+| Engine | State | 64 tokens | 256 tokens | 1024 tokens | 2048 tokens |
+|---|---|---|---|---|---|
+| slipstream, 256-token chunks (default) | idle | 0.044 | 0.128 | 0.496 | 1.111 |
+| mlx-lm | idle | 0.083 | 0.175 | 0.578 | 1.369 |
+| slipstream, 64-token chunks | 8 decoding | 0.076 | 0.307 | 1.318 | 2.993 |
+| slipstream, 256-token chunks (default) | 8 decoding | 0.075 | 0.163 | 0.693 | 1.573 |
+| slipstream, 1024-token chunks | 8 decoding | 0.078 | 0.162 | 0.533 | 1.181 |
+| mlx-lm | 8 decoding | 0.186 | 0.307 | 0.747 | 1.640 |
+
+Under load, small chunks cost the new request time: with 64-token chunks slipstream is slower than
+mlx-lm from 1024 tokens up. B2 does not record what a larger chunk does to the gaps between
+the tokens of the 8 running sequences. For 8 prompts submitted together, all first tokens are out
+after 1.036 s against 4.281 s (one prompt of 1024 tokens and seven of 128) and 1.646 s against
+10.598 s (one of 2048). That mlx-lm is the default one, which pads 8 prompts to the longest; a
+prompt concurrency of 1 avoids the padding and was not measured on these shapes.
+
+**Prefix cache (B4, F4).** First 200 calls of each Mooncake trace, lengths divided by 16, one run
+per arm:
+
+| Trace | Cache | Hit ratio | Prompt tokens computed | TTFT p50 | TTFT p99 |
+|---|---|---|---|---|---|
+| conversation | on | 3.5% | 167897 | 42.9 s | 71.6 s |
+| conversation | off | 0% | 173977 | 45.2 s | 77.5 s |
+| toolagent | on | 26.0% | 94070 | 22.4 s | 53.6 s |
+| toolagent | off | 0% | 127062 | 35.6 s | 78.1 s |
+
+The calls arrive faster than this machine serves them, so these times are mostly queueing: with one
+call in flight the p50 is 0.28 s on conversation and 0.07 s on toolagent (lru, whole pool). On
+toolagent, 128 cached blocks give a hit ratio of 21.8% with lru and 17.2% with fifo; 1024
+blocks with lru reach 27.2%, the same as the whole pool. On conversation the cache size does not
+matter with lru (3.7% at every size).
+
+**Speculative decoding (B5, F5).** Output tokens per second over the same engine without a draft,
+median of 3, best of K = 2, 4 and 7:
+
+| Pair | Temperature | 1 sequence | 2 | 4 | 8 | 16 |
+|---|---|---|---|---|---|---|
+| P2, smol135 for smol1.7b | 0 | 0.85 | 1.58 | 1.38 | 1.20 | 0.97 |
+| P2 | 0.8 | 0.91 | 1.64 | 1.30 | 1.05 | 0.90 |
+| P3, qwen3-0.6b for qwen3-1.7b | 0 | 1.01 | 1.49 | 1.20 | 0.86 | 0.84 |
+| P3 | 0.8 | 0.81 | 1.09 | 0.96 | 0.85 | 0.72 |
+
+Picking the best K per cell flatters speculation; F5 and the point files show every K. With its best
+K, speculation helps P2 from 2 to 8 sequences and P3 at 2 (at temperature 0 also at 4). At 16 every
+configuration loses. Part of the peak at 2 is a slow baseline: without a draft, 2 sequences produce
+no more tokens per second in total than 1 (19.8 against 21.7 for smol1.7b, 17.3 against 19.7 for
+qwen3-1.7b, greedy). B1 shows little or no gain from 1 to 2 uniform prompts for slipstream (48.1
+to 50.7) and mlx-lm (62.8 to 60.8) as well, and a large one for llama-server (62.8 to 109.1).
+Acceptance rates are equal in all 3 repetitions because prompts and seeds are fixed; they differ
+between batch sizes because each batch size has its own prompts.
+
+**Ablations (B6, T2).** The default engine runs as the first arm of every switch, so on qwen3-0.6b
+T2 holds 12 runs of one configuration: 91.4 to 130.0 output tokens per second and a p99 TTFT of
+1.57 to 5.49 s. With 2 runs per arm, only a change larger than that range can be read as an effect:
+
+- Gather instead of the kernel costs throughput: 82.5 and 80.8 against 124.3 and 112.5 tok/s.
+- One prompt at a time, a bare loop over a contiguous cache reaches 45.0 tok/s and the
+  engine 38.8. The difference includes the scheduler's work per step, not only paging.
+- Speculation at K = 4 lowers a batch of 8 on qwen3-1.7b from 59.0 to 38.8 tok/s, the same direction as B5.
+- Pool dtype, chunked prefill, prefix cache, block size and weight dtype: no arm has both runs
+  outside the range, so this pass does not show an effect. The `weights` arm keeps a bfloat16 pool, so
+  it does not repeat the provisional A/B above, which changed both.
+
+Two more limits. The open loop runs at 0.386 req/s, the pass rate of the in-process search, which was
+never confirmed; 11 of the 12 default runs miss 2 s there. Near saturation p99 swings widely, so the
+p99 column of T2 says little. And that rate overloads qwen3-1.7b (p99 110 s without a draft), so the
+p99 of the `speculation` row measures a growing queue, not latency. In all 7 switches with an open
+loop, the default arm's first closed batch was faster than its last; the cause was not looked into, and
+the ABBA order only cancels it if the drift is steady.
+
+### What each benchmark does
 
 | Benchmark | What it measures | Engines |
 |---|---|---|
@@ -807,9 +914,14 @@ both sizes, `full` is read and `smoke` ignored.
 | F5 | `fig_spec.py` | b5 | speed-up over no draft and acceptance rate against concurrency for each pair and K, per temperature |
 | F6 | `fig_memory.py` | b3i, b1 | needed, held and footprint-delta KV bytes on the B3i schedule; held KV against batch size on B1 mixed |
 | T1 | `table_oracles.py` | `pytest_report.json` | O1 to O11: what each checks, its gate, tests passed, result, and the values its tests printed |
-| T2 | `table_ablation.py` | b6 | one row per switch and arm: change in output tokens per second and in p99 TTFT against the default arm |
+| T2 | `table_ablation.py` | b6 | one row per switch and arm: change in output tokens per second and in p99 TTFT against the default arm, every run, and the range of the default engine over all switches |
 | T3 | `table_env.py` | every point, `models.toml` | machine, versions, power, thermal, load and swap over the result set; model and data revisions with sha256 |
 | T4 | `table_decomposition.py` | b3, b3i | mlx-lm default and tuned, slipstream gather and kernel: sustained brackets at 1, 2 and 4 s, p99 TTFT at the highest rate all four measured, footprint delta |
+| T5 | `table_ttft.py` | b2 | time to first token against prompt length, idle and under 8 decoding sequences, and for ragged batches, median and range |
+
+`bench/conditions.py` reads the points of `results/quiet` and `power_events.txt` and writes
+`conditions.json`: wall time and gate waits per pass, the points that ran with the lid closed, and
+the two checks of the lid.
 
 `headline.py` prints C1 (rate ratio against tuned mlx-lm), C2 (footprint ratio) and C3 (kernel
 and gather against dense, and the in-model decode step), then whether each kill criterion
