@@ -22,3 +22,9 @@ def test_clean_file_and_exit_codes(tmp_path: Path):
     assert dashcheck.scan(clean) == []
     assert dashcheck.main([str(clean)]) == 0
     assert dashcheck.main([str(clean), str(dirty)]) == 1
+
+
+def test_binary_files_are_skipped(tmp_path: Path):
+    image = tmp_path / "hero.gif"
+    image.write_bytes(b"GIF89a\x00\x01" + chr(0x2013).encode() + b"\x00")
+    assert dashcheck.scan(image) == []

@@ -28,7 +28,7 @@ def scan(path: Path) -> list[str]:
         data = path.read_bytes()
     except (FileNotFoundError, IsADirectoryError):
         return []
-    if not any(b in data for b in BANNED_BYTES):
+    if b"\0" in data or not any(b in data for b in BANNED_BYTES):  # a NUL byte means binary
         return []
     hits = []
     for i, line in enumerate(data.split(b"\n"), start=1):
