@@ -12,6 +12,7 @@ Google Chrome.
 from __future__ import annotations
 
 import argparse
+import math
 import subprocess
 import tempfile
 from pathlib import Path
@@ -68,7 +69,7 @@ def gif(out: Path) -> int:
         bottom = page.locator("footer").bounding_box()["y"]
         clip = {"x": 0, "y": 0, "width": WIDTH, "height": round(bottom)}
         seconds = max(page.evaluate("demo.duration"), page.evaluate("demo.raceEnd()"))
-        frames = int(seconds * FPS) + 1
+        frames = math.ceil(seconds * FPS) + 1
         for i in range(frames):
             page.evaluate(f"demo.show({i / FPS})")
             page.screenshot(path=f"{tmp}/{i:04d}.png", clip=clip)
