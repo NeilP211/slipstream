@@ -12,6 +12,7 @@ from slipstream.engine import Engine
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "demo"))
+import build  # noqa: E402
 import record as rec  # noqa: E402
 
 BS, POOL = 4, 24
@@ -89,3 +90,67 @@ def test_written_blocks_belong_to_a_request_that_ran(run):
         done = set(s.get("finished", []))
         for b in s.get("written", []):
             assert isinstance(truth[n][b], list) or done
+
+
+# The page
+
+
+@pytest.fixture(scope="module")
+def page() -> str:
+    return build.PAGE.read_text()
+
+
+def test_committed_page_matches_its_sources_and_the_readme():
+    assert build.check() == []
+
+
+def test_page_shows_the_headline_numbers_of_the_results(page):
+    memory = json.loads((ROOT / build.VERDICT).read_text())["result"]["memory"]
+    shown = {m[1]: m[3] for m in build.MARKED.findall(page) if m[2] == "mib"}
+    assert shown == {f"result.memory.{e}.footprint_delta_bytes":
+                     f"{memory[e]['footprint_delta_bytes'] / 2**20:.0f}"
+                     for e in ("slipstream", "mlx_lm")}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ('data-fmt="mib">2113<', 'data-fmt="mib">2013<', "page says '2013'"),
+        ('"tok_s":128.', '"tok_s":138.', "race mixed 8 slipstream-kernel"),
+        ('"wall_s":7.9', '"wall_s":6.9', "race mixed 8 slipstream-kernel"),
+        ('"cached_tokens":80', '"cached_tokens":96', "embedded recording"),
+        ("<h2>Race</h2>", "<h2>Race, 2.5x faster</h2>", "number without a source"),
+        ("With equal lengths", "At 32 requests", "number without a source"),
+        ("`step ${", "`step 7 ${", "number typed into a script string"),
+        ("</footer>", '<img src="https://example.com/a.png"></footer>', "outside reference"),
+        ("</footer>", f"a {chr(0x2014)} b</footer>", "banned dash"),
+    ],
+)
+def test_check_catches_a_changed_page(page, old, new, problem):
+    assert build.check_page(page) == []
+    assert old in page
+    bad = build.check_page(page.replace(old, new, 1))
+    assert any(problem in b for b in bad), bad
+
+
+def test_sentences_about_the_race_are_checked_against_the_data():
+    races = build.races(ROOT)
+    build.check_verdicts(ROOT, races)
+    for shape, batch, engine in [("uniform", 8, build.MLX), ("mixed", 2, build.MLX)]:
+        changed = json.loads(json.dumps(races))
+        race = next(r for r in changed if (r["shape"], r["batch"]) == (shape, batch))
+        lane = next(x for x in race["lanes"] if x["engine"] == engine)
+        lane["tok_s"] = 1.0 if shape == "uniform" else 1e6
+        with pytest.raises(build.Problem):
+            build.check_verdicts(ROOT, changed)
+
+
+def test_recording_is_a_whole_run_of_the_real_engine():
+    recording = json.loads(build.RECORDING.read_text())
+    states = replay(recording)
+    assert all(len(s) == recording["pool_blocks"] for s in states)
+    assert not any(isinstance(b, list) for b in states[-1])  # everything finished
+    for r in recording["requests"]:
+        tokens = sum(q == r["req_id"] for s in recording["steps"] for q, _ in s.get("tokens", []))
+        assert tokens == r["output_tokens"]
+        assert r["cached_tokens"] % recording["block_size"] == 0

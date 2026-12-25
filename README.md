@@ -1,4 +1,13 @@
-# slipstream
+<h1 align="center"><img src="docs/brand/wordmark.svg" alt="slipstream"></h1>
+
+<p align="center">An LLM inference engine written from scratch for the Mac. It served the same requests in
+2113 MiB of working memory where mlx-lm needed 3689 MiB.</p>
+
+<p align="center"><img src="docs/hero.gif" alt="The demo page: a chat streams next to the block pool that
+holds the memory of every chat, above a race between slipstream, mlx-lm and llama.cpp"></p>
+
+`open demo/index.html` plays this demo in a browser. It replays a recorded run and the committed benchmark
+results, so it needs no model and no network.
 
 A small LLM inference engine for Apple silicon, written from scratch on
 [MLX](https://github.com/ml-explore/mlx). It has its own transformer forward pass over standard safetensors
@@ -138,7 +147,8 @@ tests/core/      runs anywhere, also on hosted Linux CI
 tests/metal/     needs Apple silicon and the downloaded models
 bench/           benchmark runner, load client, baselines, figures and tables
 results/quiet/   the runs behind every number above; results/provisional/ is development data
-docs/            RESULTS.md, DESIGN.md, REPRODUCE.md, figures/
+demo/            the demo page, its recorded run, and the scripts that build and check it
+docs/            RESULTS.md, DESIGN.md, REPRODUCE.md, figures/, brand/
 ```
 
 [docs/DESIGN.md](docs/DESIGN.md) explains the architecture and the decisions behind it.
