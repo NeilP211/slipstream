@@ -43,11 +43,15 @@ US, MLX, LLAMA = "slipstream-kernel", "mlx_lm", "llama-server"
 LABELS = {US: "slipstream", MLX: "mlx-lm", LLAMA: "llama.cpp (f16)"}
 SHAPES = {"mixed": "Mixed lengths", "uniform": "Equal lengths"}
 START_BATCH = 8
+LIKE_FOR_LIKE = {US, MLX}  # the same prompts, in process; see NOT_ALIKE for the third
+NOT_ALIKE = ("The llama.cpp lane is not like for like: its prompts have the same lengths but other "
+             "text, and it ran as an HTTP server.")
 VERDICTS = {
-    "mixed": "With mixed lengths slipstream beats mlx-lm as soon as requests share a batch, and "
-             "trails llama.cpp. mlx-lm grew swap in these runs, so it may do better with more "
-             "memory.",
-    "uniform": "With equal lengths slipstream comes last at every batch size.",
+    "mixed": "With mixed lengths slipstream beats mlx-lm as soon as requests share a batch. mlx-lm "
+             "went over the benchmark's memory budget and grew swap in these runs, so it may do "
+             "better with more memory. " + NOT_ALIKE,
+    "uniform": "With equal lengths slipstream is slower than mlx-lm at every batch size. "
+               + NOT_ALIKE,
 }  # fmt: skip
 
 HOOK = (
@@ -62,6 +66,8 @@ SLOTS = {
     "mem_slipstream": (VERDICT, MEM.format("slipstream"), "mib"),
     "mem_mlx": (VERDICT, MEM.format("mlx_lm"), "mib"),
     "mem_requests": (f"{RESULTS}/b3i/memory-mlx_lm.json", "result.run.verdict.requests", "int"),
+    # the first timed request is number 20, after requests 0 to 19
+    "mem_warmups": (f"{RESULTS}/b3i/memory-mlx_lm.json", "result.run.records.0.i", "int"),
     "block_tokens": ("demo/recording.json", "block_size", "int"),
     "chip": (B1, "environment.static.chip", "text"),
     "ram": (B1, "environment.static.ram_bytes", "gib"),
@@ -83,7 +89,7 @@ class Problem(Exception):
 def lookup(root: Path, file: str, path: str):
     obj = json.loads((root / file).read_text())
     for key in path.split("."):
-        obj = obj[key]
+        obj = obj[int(key) if isinstance(obj, list) else key]
     return obj
 
 
@@ -97,6 +103,16 @@ def b1_runs(root: Path, engine: str, shape: str) -> list[tuple[str, dict]]:
     """(file, point) of every repetition of one engine and prompt shape in B1."""
     files = sorted((root / RESULTS / "b1").glob(f"{engine}-{shape}-rep*.json"))
     return [(str(f.relative_to(root)), json.loads(f.read_text())) for f in files]
+
+
+def lane_note(engine: str, points: list[dict]) -> str:
+    """What a reader has to know next to the number of a lane."""
+    if engine not in LIKE_FOR_LIKE:
+        return "other prompts, over HTTP"
+    over = [p["memory"]["under_limit"] is False for p in points]
+    if any(over) != all(over):
+        raise Problem(f"only some runs of {engine} went over the memory limit")
+    return "over the memory budget" if over[0] else ""
 
 
 def races(root: Path) -> list[dict]:
@@ -114,9 +130,10 @@ def races(root: Path) -> list[dict]:
                 row, file = rows[len(rows) // 2]
                 prompts.add((*sorted(row["lens"]), row["output_tokens"]))
                 lanes.append({"engine": engine, "label": label, "src": file,
-                              "tok_s": row["output_tokens_per_s"], "wall_s": row["wall_s"]})
+                              "tok_s": row["output_tokens_per_s"], "wall_s": row["wall_s"],
+                              "note": lane_note(engine, [p for _, p in runs[engine, shape]])})
             if len(prompts) != 1:
-                raise Problem(f"{shape} {b}: the engines did not get the same work")
+                raise Problem(f"{shape} {b}: the prompt lengths or output counts differ")
             *lens, tokens = prompts.pop()
             if len(lens) > 1 and len(set(lens[:-1])) != 1:
                 raise Problem(f"{shape} {b}: more than one short length")
@@ -130,14 +147,18 @@ def check_verdicts(root: Path, all_races: list[dict]) -> None:
     for r in all_races:
         speed = {x["engine"]: x["tok_s"] for x in r["lanes"]}
         where = f"{r['shape']} batch {r['batch']}"
-        if r["shape"] == "uniform" and min(speed, key=speed.get) != US:
-            raise Problem(f"slipstream is not last at {where}")
+        if r["shape"] == "uniform" and not speed[US] < speed[MLX]:
+            raise Problem(f"slipstream is not slower than mlx-lm at {where}")
         if r["shape"] == "mixed" and r["batch"] > 1 and not speed[MLX] < speed[US]:
             raise Problem(f"slipstream does not beat mlx-lm at {where}")
-        if r["shape"] == "mixed" and not speed[US] < speed[LLAMA]:
-            raise Problem(f"slipstream does not trail llama.cpp at {where}")
-    if not all(p["environment"]["swap_growth_mb"] > 0 for _, p in b1_runs(root, MLX, "mixed")):
+    mixed = [p for _, p in b1_runs(root, MLX, "mixed")]
+    if not all(p["environment"]["swap_growth_mb"] > 0 for p in mixed):
         raise Problem("a mixed mlx-lm run did not grow swap")
+    if any(p["memory"]["under_limit"] for p in mixed):
+        raise Problem("a mixed mlx-lm run stayed under the memory limit")
+    sent = {p["result"].get("client") for _, p in b1_runs(root, LLAMA, "mixed")}
+    if not all("over HTTP" in (s or "") for s in sent):
+        raise Problem("the page says llama.cpp ran as an HTTP server")
     if not lookup(root, VERDICT, "result.footprint_ratio_mlx_lm_over_slipstream") < 2:
         raise Problem("the page says the memory goal was missed")
 
@@ -199,8 +220,10 @@ def check_page(page: str, root: Path = ROOT) -> list[str]:
             speeds = [p["result"]["batches"][str(r["batch"])]["output_tokens_per_s"]
                       for _, p in b1_runs(root, lane["engine"], r["shape"])]  # fmt: skip
             row = lookup(root, lane["src"], f"result.batches.{r['batch']}")
+            note = lane_note(lane["engine"], [p for _, p in b1_runs(root, lane["engine"],
+                                                                    r["shape"])])  # fmt: skip
             if lane["tok_s"] != statistics.median(speeds) or lane["wall_s"] != row["wall_s"] \
-                    or lane["tok_s"] != row["output_tokens_per_s"]:  # fmt: skip
+                    or lane["tok_s"] != row["output_tokens_per_s"] or lane["note"] != note:
                 bad.append(f"race {r['shape']} {r['batch']} {lane['engine']}: not {lane['src']}")
     if data["recording"] != json.loads(RECORDING.read_text()):
         bad.append("the embedded recording is not demo/recording.json")

@@ -118,6 +118,7 @@ def test_page_shows_the_headline_numbers_of_the_results(page):
         ('data-fmt="mib">2113<', 'data-fmt="mib">2013<', "page says '2013'"),
         ('"tok_s":128.', '"tok_s":138.', "race mixed 8 slipstream-kernel"),
         ('"wall_s":7.9', '"wall_s":6.9', "race mixed 8 slipstream-kernel"),
+        ('"note":"over the memory budget"', '"note":""', "race mixed 1 mlx_lm"),
         ('"cached_tokens":80', '"cached_tokens":96', "embedded recording"),
         ("<h2>Race</h2>", "<h2>Race, 2.5x faster</h2>", "number without a source"),
         ("With equal lengths", "At 32 requests", "number without a source"),
@@ -143,6 +144,15 @@ def test_sentences_about_the_race_are_checked_against_the_data():
         lane["tok_s"] = 1.0 if shape == "uniform" else 1e6
         with pytest.raises(build.Problem):
             build.check_verdicts(ROOT, changed)
+
+
+def test_lanes_say_what_is_not_comparable():
+    for r in build.races(ROOT):
+        note = {x["engine"]: x["note"] for x in r["lanes"]}
+        assert note[build.LLAMA] == "other prompts, over HTTP"
+        assert note[build.MLX] == ("over the memory budget" if r["shape"] == "mixed" else "")
+        assert note[build.US] == ""
+    assert all("not like for like" in v for v in build.VERDICTS.values())
 
 
 def test_recording_is_a_whole_run_of_the_real_engine():

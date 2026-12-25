@@ -77,6 +77,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .lanes .r { text-align: right; min-width: 88px; }
 .lanes .t { text-align: right; min-width: 52px; color: var(--mute); }
 .lanes .us { font-weight: 600; }
+.lanes small { display: block; font-size: 12px; line-height: 1.2; color: var(--mute); }
 footer { margin: 16px 4px 0; color: var(--mute); font-size: 14px; display: grid; gap: 5px; max-width: 92ch; }
 code { font: 13px ui-monospace, Menlo, monospace; }
 @media (max-width: 960px) {
@@ -125,14 +126,14 @@ code { font: 13px ui-monospace, Menlo, monospace; }
     </div>
   </section>
   <section aria-label="Memory against mlx-lm">
-    <h2>Working memory for the same {{mem_requests}} requests</h2>
+    <h2>Working memory for the same requests</h2>
     <div class="mem">
       <div><span>slipstream</span><b class="n">{{mem_slipstream}} MiB</b></div>
       <div class="bar us" style="width: {{mem_width}}%"></div>
       <div><span>mlx-lm</span><span class="n">{{mem_mlx}} MiB</span></div>
       <div class="bar"></div>
     </div>
-    <p class="sub">Peak process memory beyond the loaded model. mlx-lm could not be tuned here. The goal was half of its memory, and slipstream missed it.</p>
+    <p class="sub">Peak process memory beyond the loaded model, over {{mem_warmups}} warm-up requests and {{mem_requests}} timed ones. mlx-lm could not be tuned here. The goal was half of its memory, and slipstream missed it.</p>
   </section>
   <section aria-label="Race">
     <div class="racehead">
@@ -281,7 +282,9 @@ function setRace() {
     const us = l.engine === DATA.us ? " us" : "", track = el("div", "track"), fill = el("div", "bar" + us);
     track.append(fill);
     const time = el("span", "t n");
-    $("lanes").append(el("span", us, l.label), track, el("span", "r n" + us, `${num(l.tok_s, 1)} tok/s`), time);
+    const label = el("span", us, l.label);
+    if (l.note) label.append(el("small", "", l.note));
+    $("lanes").append(label, track, el("span", "r n" + us, `${num(l.tok_s, 1)} tok/s`), time);
     return { l, fill, time };
   });
   raceClock.t = 0;
