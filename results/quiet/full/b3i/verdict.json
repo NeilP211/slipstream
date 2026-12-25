@@ -109,38 +109,56 @@
     "1.0": {
      "r_pass": null,
      "r_fail": 0.25,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "2.0": {
      "r_pass": 0.3856,
      "r_fail": 0.4205,
-     "width": 0.09050829875518662
+     "width": 0.09050829875518662,
+     "state": "search",
+     "why": "no confirmation runs at 0.386 req/s",
+     "confirmed": null
     },
     "4.0": {
      "r_pass": 0.5,
      "r_fail": 0.5453,
-     "width": 0.09060000000000001
+     "width": 0.09060000000000001,
+     "state": "search",
+     "why": "no confirmation runs at 0.500 req/s",
+     "confirmed": null
     }
    },
    "mlx_lm": {
     "1.0": {
      "r_pass": null,
      "r_fail": 0.25,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "2.0": {
      "r_pass": null,
      "r_fail": 0.25,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "4.0": {
      "r_pass": 0.3242,
      "r_fail": 0.3536,
-     "width": 0.09068476249228885
+     "width": 0.09068476249228885,
+     "state": "search",
+     "why": "no confirmation runs at 0.324 req/s",
+     "confirmed": null
     }
    }
   },
-  "ratio_slipstream_over_mlx_lm": {
+  "search_ratio_slipstream_over_mlx_lm": {
    "1.0": [
     null,
     null
@@ -154,6 +172,7 @@
     1.6819864281307835
    ]
   },
+  "ratio_confirmed": false,
   "memory": {
    "slipstream": {
     "needed_bytes": 1239891968,
@@ -180,20 +199,18 @@
   },
   "footprint_ratio_mlx_lm_over_slipstream": 1.7458335085894385,
   "http_ratio": {
-   "slipstream-tuned / mlx_lm.server-tuned": {
-    "1.0": [
-     null,
-     null
-    ],
-    "2.0": [
-     1.5424,
-     null
-    ],
-    "4.0": [
-     2.0,
-     null
-    ]
-   }
+   "1.0": [
+    null,
+    null
+   ],
+   "2.0": [
+    null,
+    null
+   ],
+   "4.0": [
+    null,
+    null
+   ]
   },
   "overlap": {
    "1.0": null,
@@ -201,5 +218,6 @@
    "4.0": null
   }
  },
- "complete": true
+ "complete": true,
+ "recomputed_by": "bench/recompute.py"
 }

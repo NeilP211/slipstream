@@ -115,14 +115,14 @@
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 0.2726,
      "r_fail": 0.2973,
-     "confirmed": false,
      "confirm_pass_rate_passed": false,
      "confirm_fail_rate_failed": true,
      "confirm": {
@@ -200,14 +200,18 @@
         "4.0": true
        }
       }
-     }
+     },
+     "state": "unconfirmed",
+     "why": "0.273 req/s failed its confirmation runs (pooled p99 TTFT 2.37 s)",
+     "confirmed": false
     },
     "4.0": {
      "r_pass": 0.5,
      "r_fail": 0.5453,
      "width": 0.09060000000000001,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.500 req/s",
+     "confirmed": null
     }
    },
    "slipstream-tuned": {
@@ -215,14 +219,14 @@
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 0.3856,
      "r_fail": 0.4205,
-     "confirmed": false,
      "confirm_pass_rate_passed": false,
      "confirm_fail_rate_failed": true,
      "confirm": {
@@ -300,14 +304,18 @@
         "4.0": true
        }
       }
-     }
+     },
+     "state": "unconfirmed",
+     "why": "0.386 req/s failed its confirmation runs (pooled p99 TTFT 2.40 s)",
+     "confirmed": false
     },
     "4.0": {
      "r_pass": 0.5,
      "r_fail": 0.5453,
      "width": 0.09060000000000001,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.500 req/s",
+     "confirmed": null
     }
    },
    "slipstream-gather-tuned": {
@@ -315,14 +323,14 @@
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 0.2726,
      "r_fail": 0.2973,
-     "confirmed": false,
      "confirm_pass_rate_passed": false,
      "confirm_fail_rate_failed": true,
      "confirm": {
@@ -400,14 +408,18 @@
         "4.0": true
        }
       }
-     }
+     },
+     "state": "unconfirmed",
+     "why": "0.273 req/s failed its confirmation runs (pooled p99 TTFT 2.15 s)",
+     "confirmed": false
     },
     "4.0": {
      "r_pass": 0.2726,
      "r_fail": 0.2973,
      "width": 0.09060895084372711,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.273 req/s",
+     "confirmed": null
     }
    },
    "mlx_lm.server-default": {
@@ -415,14 +427,14 @@
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "invalid",
+     "why": "only 2% of requests came back full length in the worst run at 0.250 req/s (needs 99%)",
+     "confirmed": false
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": null,
      "r_fail": 0.25,
-     "confirmed": true,
      "confirm_pass_rate_passed": null,
      "confirm_fail_rate_failed": true,
      "confirm": {
@@ -464,14 +476,18 @@
         "4.0": false
        }
       }
-     }
+     },
+     "state": "invalid",
+     "why": "only 2% of requests came back full length in the worst run at 0.250 req/s (needs 99%)",
+     "confirmed": false
     },
     "4.0": {
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "invalid",
+     "why": "only 2% of requests came back full length in the worst run at 0.250 req/s (needs 99%)",
+     "confirmed": false
     }
    },
    "mlx_lm.server-tuned": {
@@ -479,14 +495,14 @@
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "invalid",
+     "why": "only 2% of requests came back full length in the worst run at 0.250 req/s (needs 99%)",
+     "confirmed": false
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": null,
      "r_fail": 0.25,
-     "confirmed": true,
      "confirm_pass_rate_passed": null,
      "confirm_fail_rate_failed": true,
      "confirm": {
@@ -528,14 +544,18 @@
         "4.0": false
        }
       }
-     }
+     },
+     "state": "invalid",
+     "why": "only 2% of requests came back full length in the worst run at 0.250 req/s (needs 99%)",
+     "confirmed": false
     },
     "4.0": {
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "invalid",
+     "why": "only 2% of requests came back full length in the worst run at 0.250 req/s (needs 99%)",
+     "confirmed": false
     }
    },
    "llama-server-default": {
@@ -543,14 +563,14 @@
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 0.3536,
      "r_fail": 0.3856,
-     "confirmed": false,
      "confirm_pass_rate_passed": false,
      "confirm_fail_rate_failed": true,
      "confirm": {
@@ -628,14 +648,18 @@
         "4.0": false
        }
       }
-     }
+     },
+     "state": "unconfirmed",
+     "why": "0.354 req/s failed its confirmation runs (pooled p99 TTFT 2.37 s)",
+     "confirmed": false
     },
     "4.0": {
      "r_pass": 0.3856,
      "r_fail": 0.4205,
      "width": 0.09050829875518662,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.386 req/s",
+     "confirmed": null
     }
    },
    "llama-server-tuned": {
@@ -643,14 +667,14 @@
      "r_pass": null,
      "r_fail": 0.25,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 0.250 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 0.3536,
      "r_fail": 0.3856,
-     "confirmed": false,
      "confirm_pass_rate_passed": false,
      "confirm_fail_rate_failed": true,
      "confirm": {
@@ -728,14 +752,18 @@
         "4.0": true
        }
       }
-     }
+     },
+     "state": "unconfirmed",
+     "why": "0.354 req/s failed its confirmation runs (pooled p99 TTFT 2.67 s)",
+     "confirmed": false
     },
     "4.0": {
      "r_pass": 0.5946,
      "r_fail": 0.6484,
      "width": 0.09048099562731249,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "invalid",
+     "why": "only 89% of requests came back full length in the worst run at 0.648 req/s (needs 99%)",
+     "confirmed": false
     }
    }
   },
@@ -746,11 +774,11 @@
      null
     ],
     "2.0": [
-     1.0904,
+     null,
      null
     ],
     "4.0": [
-     2.0,
+     null,
      null
     ]
    },
@@ -760,11 +788,181 @@
      null
     ],
     "2.0": [
-     1.0904,
+     null,
      null
     ],
     "4.0": [
-     2.0,
+     null,
+     null
+    ]
+   },
+   "slipstream-default / llama-server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-default / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-tuned / mlx_lm.server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-tuned / mlx_lm.server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-tuned / llama-server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-tuned / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-gather-tuned / mlx_lm.server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-gather-tuned / mlx_lm.server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-gather-tuned / llama-server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-gather-tuned / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   }
+  },
+  "search_ratios": {
+   "slipstream-default / mlx_lm.server-default": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-default / mlx_lm.server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
      null
     ]
    },
@@ -792,8 +990,8 @@
      0.8407805429864253
     ],
     "4.0": [
-     0.7711289327575571,
-     0.9170871173898419
+     null,
+     null
     ]
    },
    "slipstream-tuned / mlx_lm.server-default": {
@@ -802,11 +1000,11 @@
      null
     ],
     "2.0": [
-     1.5424,
+     null,
      null
     ],
     "4.0": [
-     2.0,
+     null,
      null
     ]
    },
@@ -816,11 +1014,11 @@
      null
     ],
     "2.0": [
-     1.5424,
+     null,
      null
     ],
     "4.0": [
-     2.0,
+     null,
      null
     ]
    },
@@ -848,8 +1046,8 @@
      1.1891968325791853
     ],
     "4.0": [
-     0.7711289327575571,
-     0.9170871173898419
+     null,
+     null
     ]
    },
    "slipstream-gather-tuned / mlx_lm.server-default": {
@@ -858,11 +1056,11 @@
      null
     ],
     "2.0": [
-     1.0904,
+     null,
      null
     ],
     "4.0": [
-     1.0904,
+     null,
      null
     ]
    },
@@ -872,11 +1070,11 @@
      null
     ],
     "2.0": [
-     1.0904,
+     null,
      null
     ],
     "4.0": [
-     1.0904,
+     null,
      null
     ]
    },
@@ -904,11 +1102,13 @@
      0.8407805429864253
     ],
     "4.0": [
-     0.42041949413942015,
-     0.5
+     null,
+     null
     ]
    }
-  }
+  },
+  "ratio_rule": "ratios: both brackets valid and confirmed; search_ratios: both brackets valid, not confirmed, not a result"
  },
- "complete": true
+ "complete": true,
+ "recomputed_by": "bench/recompute.py"
 }

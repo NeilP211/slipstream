@@ -104,38 +104,56 @@
     "1.0": {
      "r_pass": 4.0,
      "r_fail": null,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     },
     "2.0": {
      "r_pass": 4.0,
      "r_fail": null,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     },
     "4.0": {
      "r_pass": 4.0,
      "r_fail": null,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     }
    },
    "mlx_lm": {
     "1.0": {
      "r_pass": 1.0,
      "r_fail": 1.414,
-     "width": 0.4139999999999999
+     "width": 0.4139999999999999,
+     "state": "search",
+     "why": "no confirmation runs at 1.000 req/s",
+     "confirmed": null
     },
     "2.0": {
      "r_pass": 4.0,
      "r_fail": null,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     },
     "4.0": {
      "r_pass": 4.0,
      "r_fail": null,
-     "width": null
+     "width": null,
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     }
    }
   },
-  "ratio_slipstream_over_mlx_lm": {
+  "search_ratio_slipstream_over_mlx_lm": {
    "1.0": [
     2.828854314002829,
     null
@@ -149,6 +167,7 @@
     null
    ]
   },
+  "ratio_confirmed": false,
   "memory": {
    "slipstream": {
     "needed_bytes": 218710016,
@@ -175,20 +194,18 @@
   },
   "footprint_ratio_mlx_lm_over_slipstream": 2.4170530583588272,
   "http_ratio": {
-   "slipstream-tuned / mlx_lm.server-tuned": {
-    "1.0": [
-     2.828854314002829,
-     null
-    ],
-    "2.0": [
-     null,
-     null
-    ],
-    "4.0": [
-     null,
-     null
-    ]
-   }
+   "1.0": [
+    null,
+    null
+   ],
+   "2.0": [
+    null,
+    null
+   ],
+   "4.0": [
+    null,
+    null
+   ]
   },
   "overlap": {
    "1.0": null,
@@ -196,5 +213,6 @@
    "4.0": null
   }
  },
- "complete": true
+ "complete": true,
+ "recomputed_by": "bench/recompute.py"
 }

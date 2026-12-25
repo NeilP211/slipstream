@@ -106,14 +106,14 @@
      "r_pass": 4.0,
      "r_fail": null,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 4.0,
      "r_fail": null,
-     "confirmed": true,
      "confirm_pass_rate_passed": true,
      "confirm_fail_rate_failed": null,
      "confirm": {
@@ -145,14 +145,18 @@
        }
       },
       "r_fail": null
-     }
+     },
+     "state": "confirmed",
+     "why": "both ends kept their verdict",
+     "confirmed": true
     },
     "4.0": {
      "r_pass": 4.0,
      "r_fail": null,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     }
    },
    "mlx_lm.server-tuned": {
@@ -160,14 +164,14 @@
      "r_pass": 1.0,
      "r_fail": 1.414,
      "width": 0.4139999999999999,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 1.000 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 4.0,
      "r_fail": null,
-     "confirmed": true,
      "confirm_pass_rate_passed": true,
      "confirm_fail_rate_failed": null,
      "confirm": {
@@ -199,14 +203,18 @@
        }
       },
       "r_fail": null
-     }
+     },
+     "state": "confirmed",
+     "why": "both ends kept their verdict",
+     "confirmed": true
     },
     "4.0": {
      "r_pass": 4.0,
      "r_fail": null,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     }
    },
    "llama-server-tuned": {
@@ -214,14 +222,14 @@
      "r_pass": 4.0,
      "r_fail": null,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     },
     "2.0": {
      "level_s": 2.0,
      "r_pass": 4.0,
      "r_fail": null,
-     "confirmed": true,
      "confirm_pass_rate_passed": true,
      "confirm_fail_rate_failed": null,
      "confirm": {
@@ -253,18 +261,52 @@
        }
       },
       "r_fail": null
-     }
+     },
+     "state": "confirmed",
+     "why": "both ends kept their verdict",
+     "confirmed": true
     },
     "4.0": {
      "r_pass": 4.0,
      "r_fail": null,
      "width": null,
-     "confirmed": null,
-     "note": "search bracket, not confirmed"
+     "state": "search",
+     "why": "no confirmation runs at 4.000 req/s",
+     "confirmed": null
     }
    }
   },
   "ratios": {
+   "slipstream-tuned / mlx_lm.server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   },
+   "slipstream-tuned / llama-server-tuned": {
+    "1.0": [
+     null,
+     null
+    ],
+    "2.0": [
+     null,
+     null
+    ],
+    "4.0": [
+     null,
+     null
+    ]
+   }
+  },
+  "search_ratios": {
    "slipstream-tuned / mlx_lm.server-tuned": {
     "1.0": [
      2.828854314002829,
@@ -293,7 +335,9 @@
      null
     ]
    }
-  }
+  },
+  "ratio_rule": "ratios: both brackets valid and confirmed; search_ratios: both brackets valid, not confirmed, not a result"
  },
- "complete": true
+ "complete": true,
+ "recomputed_by": "bench/recompute.py"
 }
