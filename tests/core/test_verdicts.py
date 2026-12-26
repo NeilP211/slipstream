@@ -160,6 +160,15 @@ def test_the_in_process_ratio_is_labelled_as_a_search_result(tmp_path, S):
     assert v["search_ratio_slipstream_over_mlx_lm"]["2.0"][0] > 1.2
 
 
+def test_the_in_process_verdict_is_provisional_when_the_http_one_is(tmp_path, S):
+    out = results(tmp_path, S, FAST, SLOW, {})
+    store, p = run.Store(out, "full"), run.Point("b3i", "verdict")
+    assert run.pt_b3i_verdict(p, store, S)[1]["provisional_inputs"] is False
+    http = run.Point("b3", "verdict")
+    store.write(http, {**store.read(http), "provisional": True})
+    assert run.pt_b3i_verdict(p, store, S)[1]["provisional_inputs"] is True
+
+
 @pytest.mark.parametrize("folder", ["quiet", "provisional"])
 def test_committed_verdicts_are_what_the_committed_records_give(folder):
     store = run.Store(ROOT / "results" / folder, "full" if folder == "quiet" else "smoke")

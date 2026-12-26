@@ -1149,7 +1149,8 @@ def pt_b3i_verdict(p: Point, store: Store, S: dict) -> tuple[dict, dict]:
         out["http_ratio"] = hr
         out["overlap"] = {lvl: rs.overlap(ratio[lvl], hr[lvl]) for lvl in ratio}
     return out, {"engine_config": {"engines": S["b3i"]},
-                 "provisional_inputs": provisional_inputs(store, p)}  # fmt: skip
+                 "provisional_inputs": provisional_inputs(store, p)
+                 or bool(http and http["provisional"])}  # fmt: skip
 
 
 # closed-loop benchmarks
