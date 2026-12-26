@@ -98,6 +98,7 @@ TUNING_SEED, REPORTING_SEED = 1, 2
 QUIET_MAX_LOAD = 2.2
 VENV_BIN = ROOT / ".venv" / "bin"
 PORT = 8110
+LOG_DIR = ROOT / ".scratch" / "bench-logs"  # output of the servers
 MLX_CACHE_MB = 512  # MLX buffer cache limit for both MLX servers (slipstream's default)
 REQUIRED_KEYS = ("provisional", "environment", "model", "weight_dtype", "pool_dtype",
                  "engine_config", "seed")  # fmt: skip
@@ -435,7 +436,7 @@ def point_doc(p: Point, size: str, quiet: dict | None, env_start: dict, result: 
         "provisional": quiet is None or bool(meta.get("provisional_inputs")),
         "quiet_gate": quiet,
         "date": date.today().isoformat(),
-        "command": "uv run python bench/run.py " + " ".join(sys.argv[1:]),
+        "command": f"uv run python bench/{Path(sys.argv[0]).name} " + " ".join(sys.argv[1:]),
         "environment": {"static": benv.static_info(), "start": env_start, "end": env_end,
                         "swap_growth_mb": benv.swap_growth_mb(env_start, env_end)},
         "model": meta.get("model"), "weight_dtype": meta.get("weight_dtype"),
@@ -495,8 +496,8 @@ def server_cmd(engine: str, cfg: dict, model: str, port: int, L: dict) -> list[s
                "--decode-concurrency", str(cfg["decode_concurrency"]),
                "--prefill-step-size", str(cfg["prefill_step_size"])]  # fmt: skip
         if L["mlx_prompt_cache_size"] is not None:
-            # smoke only: the prompt cache held 5 to 6 GB after a 10-request smoke run, past
-            # the 3 GB wave budget, and --prompt-cache-bytes did not bound it
+            # smoke, where the prompt cache held 5 to 6 GB after 10 requests, past the 3 GB
+            # wave budget, and --prompt-cache-bytes did not bound it; and docs/FOLLOWUP.md
             cmd += ["--prompt-cache-size", str(L["mlx_prompt_cache_size"])]
         return cmd
     if engine == "llama-server":
@@ -531,10 +532,9 @@ def serve(engine: str, cfg: dict, model: str, L: dict, logname: str):
     if not sanity._port_free(port):
         raise RuntimeError(f"port {port} is in use")
     eng_cfg = sanity.engines_config(model, _model_dir(model), {e: port for e in SERVERS})[engine]
-    logdir = ROOT / ".scratch" / "bench-logs"
-    logdir.mkdir(parents=True, exist_ok=True)
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
     cmd = server_cmd(engine, cfg, model, port, L)
-    with open(logdir / f"{logname}.log", "w") as log:
+    with open(LOG_DIR / f"{logname}.log", "w") as log:
         env = dict(os.environ)
         if engine == "mlx_lm.server":
             env["MLX_CACHE_MB"] = str(MLX_CACHE_MB)
@@ -1850,9 +1850,11 @@ def point_func(p: Point):
     return POINT_FUNCS[p.bench]
 
 
-def execute_point(p: Point, store: Store, size: str, quiet: dict | None, fresh: bool) -> None:
+def execute_point(p: Point, store: Store, size: str, quiet: dict | None, fresh: bool,
+                  func=None) -> None:  # fmt: skip
     """Run one point and write its JSON. `fresh` (a run without --resume) first deletes the
-    point's per-rate files, so only --resume reuses measurements of an earlier run."""
+    point's per-rate files, so only --resume reuses measurements of an earlier run. `func`
+    replaces the function that measures the point (bench/followup.py)."""
     store.quiet = quiet
     if fresh and store.subdir(p).is_dir():
         shutil.rmtree(store.subdir(p))
@@ -1863,7 +1865,7 @@ def execute_point(p: Point, store: Store, size: str, quiet: dict | None, fresh: 
 
         sampler = mem.Sampler(os.getpid()).start()
     try:
-        result, meta = point_func(p)(p, store, SIZES[size])
+        result, meta = (func or point_func(p))(p, store, SIZES[size])
     finally:
         if sampler is not None:
             sampler.stop()
