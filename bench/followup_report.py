@@ -157,7 +157,8 @@ def conditions(points: dict[str, dict], events: list[cond.Event]) -> dict:
                               if cond.overlap(lid, a, b) > 0 or True in read[n]],
         "lid_readings": {str(k): sum(k in r for r in read.values()) for k in (True, False, None)},
         "sleeps": cond.sleeps(events, start, end),
-        "display_on_min": round(cond.overlap(display, start, end) / 60, 1),
+        # None: the log has no display entry, so the display stayed as it was
+        "display_on_min": round(cond.overlap(display, start, end) / 60, 1) if shown else None,
         "power_sources_in_points": sorted({str((e.get("power") or {}).get("source")) for e in env}),
         "power_sources_in_log": sorted({m for _, kind, m in events if kind == "Source"}),
         "thermal_limit_readings": sum(bool((e.get("therm") or {}).get("throttled")) for e in env),
@@ -180,12 +181,15 @@ def build(root: Path, registered: Path = REGISTERED) -> dict:
     c1 = hl.c1(root, fl.load_points(root, "b3"), fl.load_points(root, "b3i"))
     was = hl.c1(registered, fl.load_points(registered, "b3"), fl.load_points(registered, "b3i"))
     reps = sorted({p["params"]["rep"] for n, p in points.items() if n.startswith("b3/confirm")})
+    twin = points.get("b3i/verdict", {}).get("result", {}).get("brackets", {})
     tune = points.get("tune/mlx_lm.server", {}).get("result", {})
     return {
         "label": "follow-up, not part of the registered study",
         "provisional": fl.provisional(points.values()),
         "c1": {"outcome": outcome(c1), "ratio_interval": c1["interval"], "http": c1["http"],
                "in_process": c1["in_process"], "note": c1["note"], "lines": c1["lines"],
+               "in_process_brackets": {e: [b[k] for k in ("r_pass", "r_fail")] for e, lv in
+                                       twin.items() if (b := lv.get(str(fu.LEVEL)))},
                "walks": points.get("b3/verdict", {}).get("result", {}).get("walks"),
                "rates": {cfg: rates(root, cfg, reps) for cfg in (hl.SLIP, hl.MLX)},
                "registered": {"outcome": outcome(was), "note": was["note"]}},
@@ -199,8 +203,9 @@ def build(root: Path, registered: Path = REGISTERED) -> dict:
 def show(doc: dict) -> list[str]:
     c1, f = doc["c1"], fl.fmt
     out = [f"FOLLOW-UP ({doc['label']})" + ("  PROVISIONAL" if doc["provisional"] else ""),
-           f"C1 registered: {c1['registered']['outcome']} ({c1['registered']['note']})",
+           f"C1 registered: {c1['registered']['note']}",
            f"C1 follow-up: {c1['outcome']}, walks {c1['walks']}", *c1["lines"]]  # fmt: skip
+    out.append(f"  in-process search brackets at 2 s: {c1['in_process_brackets']}")
     for cfg, rows in c1["rates"].items():
         for r in rows:
             alone, ci = (", ".join(f(x) for x in r[k]) for k in ("p99_ttft_alone_s",

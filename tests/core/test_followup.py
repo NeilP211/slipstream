@@ -244,7 +244,10 @@ def test_report_of_a_pass(tmp_path):
     c = rep.conditions(points, [(60.0, "Sleep", "Entering Sleep state due to 'Clamshell Sleep'"),
                                 (61.0, "Source", "AC"), (90.0, "Wake", "x")])  # fmt: skip
     assert "b7/float16-rep1" in c["lid_closed_points"] and c["lid_closed_s"] == 30
-    assert c["sleeps"] == 1 and c["power_sources_in_log"] == ["AC"] and c["revisions"] == ["abc"]
+    assert c["display_on_min"] is None and c["sleeps"] == 1
+    assert c["power_sources_in_log"] == ["AC"] and c["revisions"] == ["abc"]
+    c = rep.conditions(points, [(120.0, "Notification", "Display is turned off")])
+    assert c["display_on_min"] == 2.0  # on from the start of the pass
     rows = rep.rates(p.store.root, SLIP, [3, 4, 5])
     assert [(r["rate"], r["passes_2s"], r["p99_ttft_s"], r["runs"]) for r in rows] == [
         (0.3536, True, 1.5, 3), (0.3856, False, 2.5, 3)]  # fmt: skip
