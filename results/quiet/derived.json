@@ -55,10 +55,10 @@
    "result.winner": null
   },
   "b3i/search-mlx_lm": {
-   "result.config_from": "first of the tuning grid, not tuned (tune/mlx_lm.server had no valid run)"
+   "result.config_from": "first of the tuning grid, not tuned (tune/mlx_lm.server has no valid winner)"
   },
   "b3i/memory-mlx_lm": {
-   "result.config_from": "first of the tuning grid, not tuned (tune/mlx_lm.server had no valid run)"
+   "result.config_from": "first of the tuning grid, not tuned (tune/mlx_lm.server has no valid winner)"
   }
  },
  "rates": {

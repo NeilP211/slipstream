@@ -212,7 +212,7 @@
      "decode_concurrency": 8,
      "prefill_step_size": 2048
     },
-    "from": "first of the tuning grid, not tuned (tune/mlx_lm.server had no valid run)"
+    "from": "first of the tuning grid, not tuned (tune/mlx_lm.server has no valid winner)"
    }
   },
   "footprint_ratio_mlx_lm_over_slipstream": 1.7458335085894385,

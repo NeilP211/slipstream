@@ -854,7 +854,7 @@ def inproc_cfg(store: Store, engine: str) -> tuple[dict, str]:
         return dict(DEFAULTS[server]), "default (no tune result)"
     cfg, tuned = rs.tuned_config(t["result"])
     return cfg, (f"tuned (tune/{server})" if tuned else
-                 f"first of the tuning grid, not tuned (tune/{server} had no valid run)")
+                 f"first of the tuning grid, not tuned (tune/{server} has no valid winner)")
 
 
 def token_requests(model: str, reqs: list[dict]) -> list[tuple[list[int], int]]:
