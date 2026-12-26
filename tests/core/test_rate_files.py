@@ -3,7 +3,9 @@ the tuning outcome read from such files."""
 
 import json
 import sys
+from contextlib import nullcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -158,6 +160,31 @@ def test_a_stored_winner_that_was_not_valid_counts_as_no_winner():
                                    "prefill_step_size": 2048}, False)  # fmt: skip
     r = json.loads((ROOT / "results/quiet/full/tune/slipstream.json").read_text())["result"]
     assert rs.tuned_config(r) == (r["winner"]["config"], True)
+
+
+@pytest.mark.parametrize("dies", [False, True])
+def test_a_tuning_point_names_its_weights_its_rate_and_whether_it_found_a_winner(
+        tmp_path, monkeypatch, dies):  # fmt: skip
+    """llama-server's default passes 2 s only up to 0.5, or dies in every run."""
+    srv = SimpleNamespace(memory=lambda: {"max_process_bytes": 1}, launch={})
+
+    def measure(srv, reqs, rate, seed, warm, levels, timeout):
+        good = {"ttft_s": 1.0 if rate <= 0.5 else 9.0}
+        dead = {"ok": False, "output_tokens": 0, "ttft_s": None, "tpot_s": None}
+        records = [rec(i, **(dead if dies and i else good)) for i in range(50)]
+        return run.rate_doc(rate, seed, records, 0, levels, {})
+
+    monkeypatch.setattr(run, "load_requests",
+                        lambda *a: ([{"prompt": "a", "max_tokens": 10}], {}))  # fmt: skip
+    monkeypatch.setattr(run, "serve", lambda *a: nullcontext(srv))
+    monkeypatch.setattr(run, "http_rate", measure)
+    monkeypatch.setattr(run, "model_meta", lambda model: {})
+    p = run.Point("tune", "llama-server", {"engine": "llama-server"})
+    result, meta = run.pt_tune(p, run.Store(tmp_path, "full"), run.SIZES["full"])
+    assert meta["weight_dtype"].startswith("f16")
+    assert result["rate"] == (0.25 if dies else 0.5)
+    assert bool(result["rate_note"]) == bool(result["winner_note"]) == dies
+    assert (result["winner"] is None) == dies
 
 
 # the prompts of B1
