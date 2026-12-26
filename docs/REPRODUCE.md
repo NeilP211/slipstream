@@ -91,15 +91,15 @@ atomically and only when it finished. `--resume` skips points whose file exists,
 detached and survive an interrupted session; a rate search also keeps one file per measured rate and a
 resumed search reads them back instead of measuring again. Each of these files records where it came from
 (quiet or not, git revision, engine configuration, a hash of the workload), and a resumed run stops with an
-error at one that does not match its own: rates measured on a busy machine cannot end up in a quiet point. The
-committed passes ran before this check existed, and their rate files carry no such record. A run without
-`--resume` measures everything again. `--status` compares the files with the plan recorded when the run started and prints `complete` or
-what is missing. `--smoke` uses small shapes that keep every process under 3 GB on a shared machine;
-`--full` uses the sizes in `SIZES["full"]`. `--pass headline` is tune, B1, B3, B3i, B7 and B7m; `--pass
-secondary` is B2, B4, B5 and B6. `--quiet` waits before each point until the 1-minute load average is at
-most 2.2 and `pmset -g therm` reports no limit, and only then writes `"provisional": false`. Each point
-records the load it started at and the line it was held to (`quiet_gate`), and table T3 counts the points
-that started above 1.0.
+error at one that does not match its own: rates measured on a busy machine cannot end up in a quiet point.
+The committed passes ran before this check existed, and their rate files carry no such record. A run without
+`--resume` measures everything again. `--status` compares the files with the plan recorded when the run
+started and prints `complete` or what is missing. `--smoke` uses small shapes that keep every process under
+3 GB on a shared machine; `--full` uses the sizes in `SIZES["full"]`. `--pass headline` is tune, B1, B3,
+B3i, B7 and B7m; `--pass secondary` is B2, B4, B5 and B6. `--quiet` waits before each point until the
+1-minute load average is at most 2.2 and `pmset -g therm` reports no limit, and only then writes
+`"provisional": false`. Each point records the load it started at and the line it was held to
+(`quiet_gate`), and table T3 counts the points that started above 1.0.
 
 ### What each benchmark does
 
@@ -125,9 +125,10 @@ repetitions meet it alone. A bracket is confirmed, and called a sustained rate, 
 passed again, the failing rate failed again, and every run behind it was valid. A run is valid if at least
 99% of its requests returned every token asked for and at least 99% of the answers report the prompt length
 that was sent, within 1 token. Ratios between engines are intervals, `[r_pass_a / r_fail_b, r_fail_a /
-r_pass_b]`, and exist only between confirmed brackets. Every point JSON carries the environment block (git sha, versions, macOS, chip, RAM, load
-average, swap, thermal and power before and after), the model revision, weight and pool dtype, the engine
-configuration and the seed, and the peak memory of every process the point ran.
+r_pass_b]`, and exist only between confirmed brackets. Every point JSON carries the environment block (git
+sha, versions, macOS, chip, RAM, load average, swap, thermal and power before and after), the model
+revision, weight and pool dtype, the engine configuration and the seed, and the peak memory of every process
+the point ran.
 
 Two launch choices apply to every run: both MLX servers run with a 512 MB MLX buffer cache limit
 (slipstream's default; `MLX_CACHE_MB` in `mlx_lm_server.sh`, since mlx_lm.server sets none), and
@@ -142,11 +143,11 @@ B5 runs each batch of wikitext continuation prompts to completion with EOS ignor
 no-draft row of the same batch and temperature, and `decode_speedup` counts only tokens after the last
 request's first token. B6 arms differ from the reference arm (`evict lru`, the tuned slipstream
 configuration if there is one: 1024 prefill tokens per step here, where the engine's default is 256) in one
-knob each. Notes that bound what a row says: block-size arms keep the pool's token
-capacity; the weight-dtype arm keeps the pool in bfloat16; the BurstGPT prompts share no prefixes, so the
-prefix-cache row is the cost of the cache without reuse (B4 measures reuse); the speculation row runs on a
-pair's target model; and the contiguous arm of the paged row is the bare model loop over a preallocated
-cache with no scheduler, so its difference from the paged arm includes the engine's per-step host work.
+knob each. Notes that bound what a row says: block-size arms keep the pool's token capacity; the
+weight-dtype arm keeps the pool in bfloat16; the BurstGPT prompts share no prefixes, so the prefix-cache row
+is the cost of the cache without reuse (B4 measures reuse); the speculation row runs on a pair's target
+model; and the contiguous arm of the paged row is the bare model loop over a preallocated cache with no
+scheduler, so its difference from the paged arm includes the engine's per-step host work.
 
 ## Measurement conditions
 
@@ -193,8 +194,8 @@ possible, and neither isolates the lid:
   and the prefix cache (off and on).
 
 Both comparisons gave similar timings. They cover one mlx-lm run and one of the 7 shapes, and other things
-than the lid changed too, so they cannot rule out an effect on the B7 and B7m numbers. The lid was also closed for 1 s at 11:32:51 on
-2026-12-23, during an mlx_lm.server confirmation run that is invalid anyway.
+than the lid changed too, so they cannot rule out an effect on the B7 and B7m numbers. The lid was also
+closed for 1 s at 11:32:51 on 2026-12-23, during an mlx_lm.server confirmation run that is invalid anyway.
 
 ### The mlx_lm.server runs with and without the prompt cache
 
@@ -207,11 +208,11 @@ timing claim and changes no result. `bench/baselines/probe_prompt_cache.py` repe
 | default (10 entries) | 43 of 200 | died, Metal out of memory | 11.27 GiB | 1.13 GiB |
 | `--prompt-cache-size 0` | 200 of 200 | stayed up | 3.51 GiB | 0 GiB |
 
-So turning the prompt cache off prevented the failure in this diagnostic. Each arm ran once, in this order, on
-one configuration. The cache counted at most 1.13 GiB for its own entries, far less than the difference
+So turning the prompt cache off prevented the failure in this diagnostic. Each arm ran once, in this order,
+on one configuration. The cache counted at most 1.13 GiB for its own entries, far less than the difference
 between the two arms, and the probe does not show where the rest is held, so the source of the extra memory
-is not identified. The registered runs keep the server's default, so the request-rate
-claim stays without a valid HTTP baseline. Data: `results/diagnostic/mlx_server_prompt_cache.json`.
+is not identified. The registered runs keep the server's default, so the request-rate claim stays without a
+valid HTTP baseline. Data: `results/diagnostic/mlx_server_prompt_cache.json`.
 
 ## Load client and workloads
 
@@ -376,23 +377,23 @@ the files. When a result folder holds both sizes, `full` is read and `smoke` ign
 checks of the lid.
 
 `headline.py` prints C1 (rate ratio against tuned mlx-lm), C2 (footprint ratio), C3 (kernel and gather
-against dense, and the in-model decode step) and the B1 medians, then whether each kill criterion fires, does not fire, or
-cannot be decided from the files present. The rules are applied as written before any measurement: C1 holds
-only if both brackets are confirmed, the in-process check exists, and the conservative end of the ratio
-interval is at least 1.2; an unknown end (the baseline never failed in the searched range) does not count; if
-the HTTP and in-process intervals do not overlap, the lower one is used; the headline level is p99 TTFT 2 s unless no engine meets it at the lowest searched rate. K4
-reads `checkpoint.json`.
+against dense, and the in-model decode step) and the B1 medians, then whether each kill criterion fires,
+does not fire, or cannot be decided from the files present. The rules are applied as written before any
+measurement: C1 holds only if both brackets are confirmed, the in-process check exists, and the conservative
+end of the ratio interval is at least 1.2; an unknown end (the baseline never failed in the searched range)
+does not count; if the HTTP and in-process intervals do not overlap, the lower one is used; the headline
+level is p99 TTFT 2 s unless no engine meets it at the lowest searched rate. K4 reads `checkpoint.json`.
 
 T1 is built from the JSON that `--report-json` makes pytest write: each test's outcome and the measurement
 lines it reported. An oracle passes when every one of its tests that ran passed.
 
-`check_readme_numbers.py` checks `README.md` and `docs/RESULTS.md` against `bench/figures/claims.py`. That file
-holds every table row and every sentence with a number as a template, and fills in each number from a named
-field of a named result file, with its aggregation and unit. The check fails if a filled-in row or sentence
-is not in the document, or if the document has a number that no such text covers. So a wrong number fails even
-if the same value stands somewhere else in the results. Numbers may not be typed into a template. Code, link
-targets, dates, version strings, and numbers glued to letters (model names, shape names like `B8` or
-`1x1024`) are not checked. This file is not checked either.
+`check_readme_numbers.py` checks `README.md` and `docs/RESULTS.md` against `bench/figures/claims.py`. That
+file holds every table row and every sentence with a number as a template, and fills in each number from a
+named field of a named result file, with its aggregation and unit. The check fails if a filled-in row or
+sentence is not in the document, or if the document has a number that no such text covers. So a wrong number
+fails even if the same value stands somewhere else in the results. Numbers may not be typed into a template.
+Code, link targets, dates, version strings, and numbers glued to letters (model names, shape names like `B8`
+or `1x1024`) are not checked. This file is not checked either.
 
 ## Demo page
 

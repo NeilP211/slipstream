@@ -56,8 +56,8 @@ verdict again in 3 confirmation runs of 500 requests each, and none did.
   [REPRODUCE.md](REPRODUCE.md#the-mlx_lmserver-runs-with-and-without-the-prompt-cache)).
 - **Tuning ran at different rates.** Each engine was tuned at the last rate its default configuration
   passed: 0.5 req/s for llama-server. slipstream's default missed 2 s at the lowest rate (p99 2.03 s at 0.25
-  req/s) and mlx_lm.server crashed there, so both were tuned at that rate, which neither had passed. The gather row was not tuned on its
-  own; it takes the configuration that won with the kernel.
+  req/s) and mlx_lm.server crashed there, so both were tuned at that rate, which neither had passed. The
+  gather row was not tuned on its own; it takes the configuration that won with the kernel.
 - **In process**, mlx-lm's batch generator finished every request on the same schedule. There slipstream's
   search rate over mlx-lm's is at least 1.54 at 2 s, with no upper end because mlx-lm missed 2 s at the
   lowest rate (p99 2.09 s), and 1.41 to 1.68 at 4 s. These are search brackets, against the same untuned
@@ -294,8 +294,8 @@ Failed or not established:
   a 16 GB machine. A point above it is flagged; nothing is stopped, dropped or rerun. 24 points crossed it,
   at 10.59 to 12.18 GiB: every mlx_lm.server and llama-server point of the tuning and load runs, and mlx-lm
   in process on B1 mixed and B7m. No slipstream point did (largest 9.17 GiB). Swap use grew during 25 of the
-  94 points. The over-budget mlx-lm numbers of B1 and B7m stay in the tables above, marked. The
-  verdicts of C2 and C3 rest on no such point; for C1, every mlx_lm.server point is one.
+  94 points. The over-budget mlx-lm numbers of B1 and B7m stay in the tables above, marked. The verdicts of
+  C2 and C3 rest on no such point; for C1, every mlx_lm.server point is one.
 - **Stored fields that are wrong.** The tuning file of llama-server gives its weights as bfloat16; they are
   f16. The one of mlx_lm.server names a winner although none of its runs was valid. The raw files stay as
   they were written, and `results/quiet/derived.json` lists the corrections.
