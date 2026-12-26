@@ -13,6 +13,7 @@ for _p in (ROOT / "bench", ROOT / "bench" / "load", ROOT / "bench" / "figures"):
         sys.path.insert(0, str(_p))
 import figlib as fl  # noqa: E402
 import followup as fu  # noqa: E402
+import followup_report as rep  # noqa: E402
 import headline as hl  # noqa: E402
 import ratesearch as rs  # noqa: E402
 import run  # noqa: E402
@@ -220,3 +221,73 @@ def test_status_names_the_next_point_and_ignores_a_stale_pid(tmp_path, monkeypat
 def test_the_committed_study_is_not_touched_by_the_new_sizes():
     assert json.loads((ROOT / "results/quiet/full/plan.json").read_text())["size"] == "full"
     assert run.SIZES["full"]["load"]["mlx_prompt_cache_size"] is None
+
+
+# the report
+def test_outcome_words():
+    c = {"ok": False, "interval": None}
+    assert rep.outcome(c) == "not established"
+    assert rep.outcome({"ok": True, "interval": [1.3, None]}) == "established"
+    assert rep.outcome(c | {"interval": [0.9, 1.1]}) == "refuted"
+    assert rep.outcome(c | {"interval": [1.1, 1.3]}) == "not established"  # contains the bar
+    assert rep.outcome(c | {"interval": [1.19, None]}) == "not established"  # no upper end
+
+
+def test_report_of_a_pass(tmp_path):
+    p = Pass(tmp_path, {SLIP: 0.36, MLX: 0.1})
+    points = fl.all_points(p.store.root)
+    for doc in points.values():
+        doc["quiet_gate"]["load_at_start"] = 1.5
+        doc["environment"] |= {"static": {"git_sha": "abc", "git_dirty": False}}
+        doc["environment"]["end"]["lid_closed"] = False
+    points["b7/float16-rep1"]["environment"]["end"]["lid_closed"] = True
+    c = rep.conditions(points, [(60.0, "Sleep", "Entering Sleep state due to 'Clamshell Sleep'"),
+                                (61.0, "Source", "AC"), (90.0, "Wake", "x")])  # fmt: skip
+    assert "b7/float16-rep1" in c["lid_closed_points"] and c["lid_closed_s"] == 30
+    assert c["sleeps"] == 1 and c["power_sources_in_log"] == ["AC"] and c["revisions"] == ["abc"]
+    rows = rep.rates(p.store.root, SLIP, [3, 4, 5])
+    assert [(r["rate"], r["passes_2s"], r["p99_ttft_s"], r["runs"]) for r in rows] == [
+        (0.3536, True, 1.5, 3), (0.3856, False, 2.5, 3)]  # fmt: skip
+
+
+def b7(dtype: str, kernel: float) -> dict:
+    ratio = {"kernel_over_dense": kernel, "gather_over_dense": 2.0}
+    return {"params": {"dtype": dtype},
+            "result": {"decode": [{"name": "B8 T1024", "attention_only_ratio_of_medians": ratio}]}}
+
+
+def test_b7_rows_put_the_registered_ratio_beside_the_open_range():
+    now = {f"r{i}": b7("bfloat16", x) for i, x in enumerate((1.4, 1.45, 1.6))}
+    kernel, gather = rep.b7_rows({"bfloat16": b7("bfloat16", 1.53)}, now)
+    assert kernel["lid_open_median"] == 1.45 and kernel["closed_inside_open_range"]
+    assert kernel["above_1.5"] == {"lid_closed": True, "lid_open_median": False}
+    assert gather["lid_closed"] == 2.0 and "above_1.5" not in gather
+    assert rep.b7_rows({"bfloat16": b7("bfloat16", 1.53)}, {}) == []
+
+
+def test_b7m_rows():
+    def pts(*ms):
+        return {str(i): {"result": {"engine": "e", "shapes": {
+            "s": {"decode": {"median_ms": x}}, "none": {"decode": None}}}}
+            for i, x in enumerate(ms)}  # fmt: skip
+
+    (r,) = rep.b7m_rows(pts(10.0, 11.0, 12.0), pts(12.5, 13.2, 14.0))
+    assert r["open_over_closed"] == pytest.approx(1.2) and not r["ranges_overlap"]
+    assert rep.b7m_rows(pts(10.0, 11.0, 12.0), pts(9.0, 10.5, 11.0))[0]["ranges_overlap"]
+
+
+def test_power_events_keeps_only_sleep_display_and_source():
+    log = """PM ASL data store: /var/log/powermanagement
+2026-12-26 20:00:00 -0500 Assertions  \tSummary- [System: PrevIdle] Using AC(Charge: 100)
+2026-12-26 20:01:00 -0500 Assertions  \tPID 1(app) Created X "private name" 00:00:00
+2026-12-26 20:02:00 -0500 Notification\tDisplay is turned off
+2026-12-26 20:03:00 -0500 Sleep      \tEntering Sleep state due to 'Clamshell Sleep' Using AC (1%)
+2026-12-26 20:04:00 -0500 Wake Requests\t[process=x]
+2026-12-26 20:05:00 -0500 Wake       \tDarkWake to FullWake Using BATT (Charge:80%)
+2026-12-26 23:00:00 -0500 Notification\tDisplay is turned on
+"""
+    t0 = rep.cond.parse_events("2026-12-26 20:00:00 -0500 a b")[0][0]
+    got = [x.split("-0500 ")[1] for x in rep.power_events(log, t0, t0 + 3600)]
+    assert got == ["Source AC", "Notification Display is turned off",
+                   "Sleep Entering Sleep state due to 'Clamshell Sleep' Using AC (1%)",
+                   "Wake DarkWake to FullWake Using BATT (Charge:80%)", "Source BATT"]  # fmt: skip
