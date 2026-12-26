@@ -120,19 +120,9 @@ def _load(p: Path) -> dict | None:
     return json.loads(p.read_text()) if p.exists() else None
 
 
-def report(results: Path) -> list[str]:
-    b3 = fl.load_points(results, "b3")
-    b3i = fl.load_points(results, "b3i")
-    b7 = fl.load_points(results, "b7")
-    b7m = fl.load_points(results, "b7m")
-    b1 = fl.load_points(results, "b1")
-    checkpoint = _load(results / "checkpoint.json")
-    used = [*b3.values(), *b3i.values(), *b7.values(), *b7m.values()]
-    out = [f"results: {results} ({fl.size_dir(results).name})",
-           "status: " + ("PROVISIONAL (not final numbers)" if fl.provisional(used) else
-                         "final (every input point has provisional false)")]  # fmt: skip
-
-    # C1 rate
+def c1(results: Path, b3: dict[str, dict], b3i: dict[str, dict]) -> dict:
+    """C1 from the B3 and B3i points: the ratio interval that counts (None unless both brackets
+    are valid and confirmed), whether the claim holds, the reason, and the report lines."""
     v3 = (b3.get("verdict") or {}).get("result", {})
     sustained = v3.get("sustained", {})
     level, level_note = headline_level(sustained) if sustained else (2.0, "p99 TTFT 2 s")
@@ -158,11 +148,11 @@ def report(results: Path) -> list[str]:
         problems.append("no valid in-process check (B3i)")
     iv, pick_note = pick_c1_interval(http, inproc)
     c1_ok, c1_note = c1_verdict(iv, problems)
-    out += [f"SLO level: {level_note}",
-            f"C1 rate: {SLIP} {_br(ours)}, {MLX} {_br(base)} (search brackets); ratio HTTP "
-            f"{_iv(http) if http else 'none'}, in process {_iv(inproc)} (a search result, not "
-            f"confirmed); {pick_note}",
-            f"C1 verdict: {c1_note} (needs >= {C1_MIN})"]  # fmt: skip
+    out = [f"SLO level: {level_note}",
+           f"C1 rate: {SLIP} {_br(ours)}, {MLX} {_br(base)} (search brackets); ratio HTTP "
+           f"{_iv(http) if http else 'none'}, in process {_iv(inproc)} (a search result, not "
+           f"confirmed); {pick_note}",
+           f"C1 verdict: {c1_note} (needs >= {C1_MIN})"]  # fmt: skip
     if ratios_i:
         out.append("C1 cross-check, in-process ratio per level (search brackets, no confirmation "
                    "runs): " + ", ".join(f"{lv} s {_iv(r)}" for lv, r in ratios_i.items()))
@@ -171,6 +161,28 @@ def report(results: Path) -> list[str]:
         if not any(c["valid"] for c in cfgs):
             out.append(f"C1 caveat: tune/{name}: all {len(cfgs)} configurations were invalid, so "
                        f"its tuned configuration is only the first of the grid")  # fmt: skip
+    return {"level_s": level, "sustained": sustained, "interval": iv, "http": http,
+            "in_process": inproc, "ok": c1_ok, "note": c1_note, "lines": out}  # fmt: skip
+
+
+def report(results: Path) -> list[str]:
+    b3 = fl.load_points(results, "b3")
+    b3i = fl.load_points(results, "b3i")
+    b7 = fl.load_points(results, "b7")
+    b7m = fl.load_points(results, "b7m")
+    b1 = fl.load_points(results, "b1")
+    checkpoint = _load(results / "checkpoint.json")
+    used = [*b3.values(), *b3i.values(), *b7.values(), *b7m.values()]
+    out = [f"results: {results} ({fl.size_dir(results).name})",
+           "status: " + ("PROVISIONAL (not final numbers)" if fl.provisional(used) else
+                         "final (every input point has provisional false)")]  # fmt: skip
+
+    # C1 rate
+    rate = c1(results, b3, b3i)
+    c1_ok, c1_note, sustained, level = (rate[k] for k in ("ok", "note", "sustained", "level_s"))
+    L = _lvl(level)
+    out += rate["lines"]
+    v3i = (b3i.get("verdict") or {}).get("result", {})
 
     # C2 memory
     mem = v3i.get("memory", {})
