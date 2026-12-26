@@ -5,7 +5,8 @@ Two parts:
   static_info()  what does not change during a run: git sha and dirty flag, Python, MLX and
                  mlx-lm versions, macOS version, chip, RAM, model revisions are added by callers
   snapshot()     what can change between points: load average, swap use, pageouts and swapouts
-                 (`vm_stat`), thermal limits (`pmset -g therm`), power source and low power mode
+                 (`vm_stat`), thermal limits (`pmset -g therm`), power source, low power mode, and
+                 whether a laptop's lid is closed
 
 Every probe degrades to None when its command is missing (Linux CI, a sandbox), so callers can
 record whatever is available and never crash on it. The parsers are pure functions over the
@@ -93,7 +94,17 @@ def parse_power(batt: str | None, settings: str | None) -> dict:
     }
 
 
+def parse_lid(text: str | None) -> bool | None:
+    """`ioreg -r -k AppleClamshellState -d 1` -> whether the lid is closed (None: no lid)."""
+    m = re.search(r'"AppleClamshellState" = (Yes|No)', text or "")
+    return m.group(1) == "Yes" if m else None
+
+
 # capture
+def lid_closed() -> bool | None:
+    return parse_lid(sh("ioreg", "-r", "-k", "AppleClamshellState", "-d", "1"))
+
+
 def _version(pkg: str) -> str | None:
     try:
         return metadata.version(pkg)
@@ -134,6 +145,7 @@ def snapshot() -> dict:
         "vm": parse_vm_stat(sh("vm_stat")),
         "therm": parse_therm(sh("pmset", "-g", "therm")),
         "power": parse_power(sh("pmset", "-g", "batt"), sh("pmset", "-g")),
+        "lid_closed": lid_closed(),
     }
 
 

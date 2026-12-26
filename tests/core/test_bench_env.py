@@ -77,12 +77,19 @@ def test_power():
     assert env.parse_power("", " lowpowermode 1")["low_power_mode"] is True
 
 
+def test_lid():
+    text = '      "AppleClamshellCausesSleep" = Yes\n      "AppleClamshellState" = {}\n'
+    assert env.parse_lid(text.format("No")) is False
+    assert env.parse_lid(text.format("Yes")) is True
+    assert env.parse_lid("") is None and env.parse_lid(None) is None
+
+
 def test_capture_never_raises_without_tools(monkeypatch):
     # On a machine without sysctl, pmset or git every probe degrades to None.
     monkeypatch.setattr(env, "sh", lambda *cmd: None)
     snap = env.snapshot()
     assert set(snap) >= {"loadavg", "swap", "therm", "vm"}
-    assert snap["swap"] is None and snap["therm"] is None
+    assert snap["swap"] is None and snap["therm"] is None and snap["lid_closed"] is None
     info = env.static_info()
     assert info["git_sha"] is None and info["chip"] is None
     assert "python" in info
