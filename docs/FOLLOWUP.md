@@ -39,10 +39,12 @@ gives it nothing here. Its cache reuses whole blocks of 16 tokens, and within th
 within the 520 requests of each of the three confirmation draws no two prompts begin with the same block.
 
 **Why a walk.** In the registered study a rate found with 300 requests of one draw failed when it was judged
-on 1500 requests of three draws, for every engine that had one. Repeating that procedure would repeat the
-outcome. The walk drops the short search and lets the registered confirmation rule find the bracket. The
-rule is not touched. The price is that each rate is judged once, by three runs of 500 requests, where the
-registered procedure asked for a pass in the search as well.
+on 1500 requests of three draws, for every engine that had one. Repeating that procedure would most
+likely repeat the outcome. The walk drops the short search and lets the registered confirmation rule find the
+bracket. The rule is not touched. The price is that each rate is judged once, by three runs of 500 requests,
+where the registered procedure asked for a pass in the search as well. A walk stops at the first rate whose
+verdict changes, so chance can end it a step early. All rates use the same three request samples, for both
+engines, which makes that less likely and the comparison between the engines a paired one.
 
 ## Gate and conditions
 
