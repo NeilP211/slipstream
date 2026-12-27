@@ -78,6 +78,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .lanes .t { text-align: right; min-width: 52px; color: var(--mute); }
 .lanes .us { font-weight: 600; }
 .lanes small { display: block; font-size: 12px; line-height: 1.2; color: var(--mute); }
+.wide { grid-column: 1 / -1; }
+.wide .sub { max-width: 100ch; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 11px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-top: 1px solid var(--line); font-weight: 400; }
+thead th { border-top: 0; padding-top: 0; color: var(--mute); font-size: 14px; }
+tbody th { font-weight: 500; width: 34%; }
+tbody th .sub { display: block; font-weight: 400; }
+table code { white-space: nowrap; }
+td b { font-weight: 600; }
 footer { margin: 16px 4px 0; color: var(--mute); font-size: 14px; display: grid; gap: 5px; max-width: 92ch; }
 code { font: 13px ui-monospace, Menlo, monospace; }
 @media (max-width: 960px) {
@@ -91,6 +100,13 @@ code { font: 13px ui-monospace, Menlo, monospace; }
   .pool { gap: 2px; }
   .lanes { grid-template-columns: 1fr max-content max-content; grid-auto-flow: row dense; }
   .lanes .track { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  table, tbody, tr, tbody th, td { display: block; width: auto; }
+  thead { display: none; }
+  tr { border-top: 1px solid var(--line); padding: 8px 0; }
+  th, td { border: 0; padding: 2px 0; }
+  td[data-label]::before { content: attr(data-label); color: var(--mute); margin-right: 6px; }
 }
 </style>
 </head>
@@ -146,11 +162,32 @@ code { font: 13px ui-monospace, Menlo, monospace; }
     <div class="lanes" id="lanes"></div>
     <p class="sub" id="verdict"></p>
   </section>
+  <section class="wide" aria-label="Request rate">
+    <h2>Requests per second with a p99 time to first token within {{level}} s</h2>
+    <table class="n">
+      <thead><tr><th></th><th>slipstream</th><th>mlx_lm.server</th><th>slipstream at least {{target}}x higher?</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Registered study<span class="sub">planned before anything was measured</span></th>
+          <td data-label="slipstream">{{reg_rate}} in the search, but p99 {{reg_p99}} s when run again</td>
+          <td data-label="mlx_lm.server">ran out of memory in every run</td>
+          <td><b>Not established</b></td>
+        </tr>
+        <tr>
+          <th scope="row">Follow-up<span class="sub">mlx_lm.server with <code>{{fu_flag}} {{fu_flag_value}}</code></span></th>
+          <td data-label="slipstream">passes at {{fu_rate}} (p99 {{fu_p99}} s)</td>
+          <td data-label="mlx_lm.server">fails at {{fu_base_rate}} (p99 {{fu_base_p99}} s)</td>
+          <td><b>Established, narrowly</b>: at least {{fu_ratio}}x</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="sub">The follow-up was designed after the registered results were known. It used new requests and a setting that is not mlx_lm.server's default. slipstream had {{fu_over}} of {{fu_requests}} requests over {{level}} s, and one more would have failed the rate.</p>
+  </section>
 </div>
 <footer>
   <p>The race replays benchmark runs of {{model}} on an {{chip}} with {{ram}} GB. Each bar is the median of {{reps}} runs and moves at that run's average speed, in real time.</p>
   <p>The chats replay one recorded slipstream run of the same model. Block and token counts are exact, the answers are unedited, and the playback speed is not a measurement.</p>
-  <p>Every result, including the runs that failed, is in <code>docs/RESULTS.md</code>.</p>
+  <p>Every result, including the runs that failed, is in <code>docs/RESULTS.md</code>, and the follow-up in <code>docs/FOLLOWUP.md</code>.</p>
 </footer>
 </div>
 <script id="data" type="application/json">{{data}}</script>

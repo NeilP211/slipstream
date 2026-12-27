@@ -3,9 +3,10 @@
     uv run python demo/build.py            write demo/index.html
     uv run python demo/build.py --check    exit 1 if a number on the page is not from its source
 
-The page is one file with no outside requests. Its numbers come from two committed sources:
-`results/quiet` (memory, throughput, conditions) and `demo/recording.json` (block and token
-counts of the chats, written by demo/record.py). Numbers in the page text are written as
+The page is one file with no outside requests. Its numbers come from committed files:
+`results/quiet` (memory, throughput, conditions, the registered request rate), `results/followup`
+(the request rate of the follow-up) and `demo/recording.json` (block and token counts of the
+chats, written by demo/record.py). Numbers in the page text are written as
 `<span data-src="FILE#PATH" data-fmt="FMT">`; the race numbers are in the embedded JSON, each
 lane with the result file it came from.
 
@@ -30,6 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bench" / "figures"))
+import headline as hl  # noqa: E402
 from numbers_in_text import extract_numbers  # noqa: E402
 
 TEMPLATE = ROOT / "demo" / "template.html"
@@ -62,6 +64,12 @@ HOOK = (
 VERDICT = f"{RESULTS}/b3i/verdict.json"
 B1 = f"{RESULTS}/b1/{US}-mixed-rep0.json"
 MEM = "result.memory.{}.footprint_delta_bytes"
+FOLLOWUP = "results/followup/summary.json"
+LEVEL = hl.rs.HEADLINE_LEVEL_S
+# the registered rates of slipstream at the 2 s level; "/" because one of the keys is "2.0"
+RATE = (f"{RESULTS}/b3/verdict.json", f"result/sustained/{hl.SLIP}/{LEVEL}/")
+OURS, BASE = f"c1/rates/{hl.SLIP}/1/", f"c1/rates/{hl.MLX}/0/"  # see check_rate_sentences
+BASE_RUN = f"results/followup/b3/confirm-{hl.MLX}-0.25-rep3.json"
 SLOTS = {
     "mem_slipstream": (VERDICT, MEM.format("slipstream"), "mib"),
     "mem_mlx": (VERDICT, MEM.format("mlx_lm"), "mib"),
@@ -72,11 +80,26 @@ SLOTS = {
     "chip": (B1, "environment.static.chip", "text"),
     "ram": (B1, "environment.static.ram_bytes", "gib"),
     "model": (B1, "model.repo", "name"),
+    "level": (RATE[0], RATE[1] + "level_s", "g"),
+    "reg_rate": (RATE[0], RATE[1] + "r_pass", "s3"),
+    "reg_p99": (RATE[0], RATE[1] + "confirm/r_pass/pooled/p99_ttft_s", "s2"),
+    "fu_rate": (FOLLOWUP, OURS + "rate", "s3"),
+    "fu_p99": (FOLLOWUP, OURS + "p99_ttft_s", "s3"),
+    "fu_over": (FOLLOWUP, OURS + "over_2s", "int"),
+    "fu_requests": (FOLLOWUP, OURS + "requests", "int"),
+    "fu_base_rate": (FOLLOWUP, BASE + "rate", "s3"),
+    "fu_base_p99": (FOLLOWUP, BASE + "p99_ttft_s", "s2"),
+    "fu_ratio": (FOLLOWUP, "c1/ratio_interval/0", "s2"),
+    "fu_flag": (BASE_RUN, "result/launch/cmd/-2", "text"),
+    "fu_flag_value": (BASE_RUN, "result/launch/cmd/-1", "text"),
 }
 FORMATS = {
     "mib": lambda v: f"{v / 2**20:.0f}",
     "gib": lambda v: f"{v / 2**30:.0f}",
     "int": lambda v: f"{v:d}",
+    "g": lambda v: f"{v:g}",
+    "s2": lambda v: f"{v:.2f}",
+    "s3": lambda v: f"{v:.3f}",
     "text": str,
     "name": lambda v: v.split("/")[-1],
 }
@@ -88,7 +111,7 @@ class Problem(Exception):
 
 def lookup(root: Path, file: str, path: str):
     obj = json.loads((root / file).read_text())
-    for key in path.split("."):
+    for key in path.split("/" if "/" in path else "."):
         obj = obj[int(key) if isinstance(obj, list) else key]
     return obj
 
@@ -163,6 +186,26 @@ def check_verdicts(root: Path, all_races: list[dict]) -> None:
         raise Problem("the page says the memory goal was missed")
 
 
+def check_rate_sentences(root: Path, c1: dict) -> None:
+    """The words of the request rate panel, as conditions on the data. `c1` is the follow-up's."""
+    if (c1["registered"]["outcome"], c1["outcome"]) != ("not established", "established"):
+        raise Problem("the panel says not established, then established in the follow-up")
+    if f"{hl.MLX} invalid" not in c1["registered"]["note"]:
+        raise Problem("the panel says mlx_lm.server failed in every registered run")
+    file, path = RATE
+    registered = lookup(root, file, path + "r_pass")
+    if lookup(root, file, path + "confirm/r_pass/pass/" + str(LEVEL)):
+        raise Problem("the panel says slipstream's registered rate did not hold")
+    ours, base = c1["rates"][hl.SLIP][1], c1["rates"][hl.MLX][0]
+    if not ours["passes_2s"] or base["passes_2s"] or ours["rate"] != registered:
+        raise Problem("the panel says slipstream passed at its registered rate and mlx_lm.server "
+                      "failed")
+    n, over = ours["requests"], ours["over_2s"]
+    p99 = [hl.rs.percentile([0.0] * (n - k) + [LEVEL + 1] * k, 99) for k in (over, over + 1)]
+    if not p99[0] <= LEVEL < p99[1]:
+        raise Problem("the panel says one more slow request would have failed the rate")
+
+
 def hook(root: Path, mark: bool) -> str:
     names = ("mem_slipstream", "mem_mlx")
     vals = {n: slot(root, n) for n in names}
@@ -177,6 +220,7 @@ def build(root: Path = ROOT) -> str:
         raise Problem("the recording and the benchmark used different models")
     all_races = races(root)
     check_verdicts(root, all_races)
+    check_rate_sentences(root, lookup(root, FOLLOWUP, "c1"))
     slip, mlx = (lookup(root, *SLOTS[n][:2]) for n in ("mem_slipstream", "mem_mlx"))
     data = {
         "us": US, "start_batch": START_BATCH, "shape_labels": SHAPES, "verdicts": VERDICTS,
@@ -186,6 +230,7 @@ def build(root: Path = ROOT) -> str:
     fill = {n: slot(root, n) for n in SLOTS} | {
         "hook": hook(root, mark=True),
         "mem_width": f"{100 * slip / mlx:.2f}",
+        "target": f'<span data-src="C1_MIN" data-fmt="target">{hl.C1_MIN}</span>',
         "reps": f'<span data-src="{RESULTS}/b1" data-fmt="reps">{reps}</span>',
         "wordmark": (BRAND / "wordmark.svg").read_text().strip(),
         "favicon": "data:image/svg+xml," + urllib.parse.quote((BRAND / "logo.svg").read_text()),
@@ -208,6 +253,8 @@ def check_page(page: str, root: Path = ROOT) -> list[str]:
     for file, path, fmt, text in MARKED.findall(page):
         if fmt == "reps":
             want = str(len(b1_runs(root, US, "mixed")))
+        elif fmt == "target":
+            want = str(hl.C1_MIN)
         else:
             want = html.escape(FORMATS[fmt](lookup(root, file, path)))
         if text != want:

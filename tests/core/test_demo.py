@@ -104,6 +104,15 @@ def test_committed_page_matches_its_sources_and_the_readme():
     assert build.check() == []
 
 
+def test_page_shows_both_outcomes_of_the_rate_comparison(page):
+    c1 = json.loads((ROOT / build.FOLLOWUP).read_text())["c1"]
+    panel = page[page.index('<section class="wide"'):]
+    panel = " ".join(build.re.sub(r"<[^>]+>", " ", panel[:panel.index("</section>")]).split())
+    registered = panel.index(f"{c1['registered']['outcome'].capitalize()}")
+    assert registered < panel.index(f"{c1['outcome'].capitalize()}, narrowly")
+    assert "--prompt-cache-size 0" in panel
+
+
 def test_page_shows_the_headline_numbers_of_the_results(page):
     memory = json.loads((ROOT / build.VERDICT).read_text())["result"]["memory"]
     shown = {m[1]: m[3] for m in build.MARKED.findall(page) if m[2] == "mib"}
@@ -120,6 +129,8 @@ def test_page_shows_the_headline_numbers_of_the_results(page):
         ('"wall_s":7.9', '"wall_s":6.9', "race mixed 8 slipstream-kernel"),
         ('"note":"over the memory budget"', '"note":""', "race mixed 1 mlx_lm"),
         ('"cached_tokens":80', '"cached_tokens":96', "embedded recording"),
+        ('data-fmt="s3">1.998<', 'data-fmt="s3">1.979<', "page says '1.979'"),
+        ('data-fmt="int">1500<', 'data-fmt="int">500<', "page says '500'"),
         ("<h2>Race</h2>", "<h2>Race, 2.5x faster</h2>", "number without a source"),
         ("With equal lengths", "At 32 requests", "number without a source"),
         ("`step ${", "`step 7 ${", "number typed into a script string"),
@@ -144,6 +155,26 @@ def test_sentences_about_the_race_are_checked_against_the_data():
         lane["tok_s"] = 1.0 if shape == "uniform" else 1e6
         with pytest.raises(build.Problem):
             build.check_verdicts(ROOT, changed)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda c1, us, mlx: c1.update(outcome="refuted"),
+        lambda c1, us, mlx: c1["registered"].update(outcome="established"),
+        lambda c1, us, mlx: us.update(over_2s=5),
+        lambda c1, us, mlx: us.update(passes_2s=False),
+        lambda c1, us, mlx: mlx.update(passes_2s=True),
+        lambda c1, us, mlx: us.update(rate=0.3536),
+    ],
+)
+def test_sentences_about_the_rate_are_checked_against_the_data(change):
+    c1 = json.loads((ROOT / build.FOLLOWUP).read_text())["c1"]
+    build.check_rate_sentences(ROOT, c1)
+    rates = c1["rates"]
+    change(c1, rates["slipstream-tuned"][1], rates["mlx_lm.server-tuned"][0])
+    with pytest.raises(build.Problem):
+        build.check_rate_sentences(ROOT, c1)
 
 
 def test_lanes_say_what_is_not_comparable():
