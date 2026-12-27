@@ -1,0 +1,415 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b3",
+ "point": "verdict",
+ "size": "followup",
+ "params": {},
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.654296875,
+  "max_load": 2.2,
+  "waited_s": 0.0,
+  "polls": 0
+ },
+ "date": "2026-12-27",
+ "command": "uv run python bench/followup.py --point b3/verdict --size followup --out ./results --quiet-gate {\"load_at_start\": 1.654296875, \"max_load\": 2.2, \"waited_s\": 0.0, \"polls\": 0}",
+ "environment": {
+  "static": {
+   "git_sha": "b7f7e32",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798370676.434,
+   "loadavg": [
+    1.65,
+    1.66,
+    1.61
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 2828.31,
+    "free_mb": 1267.69
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 289083945,
+    "pageouts": 5298340,
+    "swapins": 27099707,
+    "swapouts": 102491940
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   },
+   "lid_closed": false
+  },
+  "end": {
+   "time_unix": 1798370676.529,
+   "loadavg": [
+    1.65,
+    1.66,
+    1.61
+   ],
+   "swap": {
+    "total_mb": 4096.0,
+    "used_mb": 2828.31,
+    "free_mb": 1267.69
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 289083952,
+    "pageouts": 5298340,
+    "swapins": 27099707,
+    "swapouts": 102491940
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   },
+   "lid_closed": false
+  },
+  "swap_growth_mb": 0.0
+ },
+ "model": null,
+ "weight_dtype": null,
+ "pool_dtype": null,
+ "engine_config": {
+  "configs": [
+   "slipstream-tuned",
+   "mlx_lm.server-tuned"
+  ]
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 21447160,
+  "point_process_footprint_peak_bytes": 21447160,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "sustained": {
+   "slipstream-tuned": {
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": 0.3856,
+     "r_fail": 0.4205,
+     "confirm_pass_rate_passed": true,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 1.9976707089226693,
+        "mean_tpot_s": 0.05902184342160217,
+        "pass": {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.0295121249509975,
+        "mean_tpot_s": 0.06539363369322768,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     },
+     "rates": {
+      "0.3536": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 1.9794400420505553,
+        "mean_tpot_s": 0.056274062521938034,
+        "pass": {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "0.3856": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 1.9976707089226693,
+        "mean_tpot_s": 0.05902184342160217,
+        "pass": {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": true,
+        "4.0": true
+       }
+      },
+      "0.4205": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.0295121249509975,
+        "mean_tpot_s": 0.06539363369322768,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": true,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     },
+     "state": "confirmed",
+     "why": "both ends kept their verdict",
+     "confirmed": true
+    }
+   },
+   "mlx_lm.server-tuned": {
+    "2.0": {
+     "level_s": 2.0,
+     "r_pass": null,
+     "r_fail": 0.25,
+     "confirm_pass_rate_passed": null,
+     "confirm_fail_rate_failed": true,
+     "confirm": {
+      "r_pass": null,
+      "r_fail": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.682440417003818,
+        "mean_tpot_s": 0.04184831012703705,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     },
+     "rates": {
+      "0.25": {
+       "reps": 3,
+       "need_alone": 2,
+       "pooled": {
+        "requests": 1500,
+        "failures": 0,
+        "p99_ttft_s": 2.682440417003818,
+        "mean_tpot_s": 0.04184831012703705,
+        "pass": {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       },
+       "alone": [
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        },
+        {
+         "1.0": false,
+         "2.0": false,
+         "4.0": true
+        }
+       ],
+       "pass": {
+        "1.0": false,
+        "2.0": false,
+        "4.0": true
+       }
+      }
+     },
+     "state": "confirmed",
+     "why": "both ends kept their verdict",
+     "confirmed": true
+    }
+   }
+  },
+  "ratios": {
+   "slipstream-tuned / mlx_lm.server-tuned": {
+    "2.0": [
+     1.5424,
+     null
+    ]
+   }
+  },
+  "walks": "done",
+  "spent_s": 36955
+ },
+ "complete": true
+}
