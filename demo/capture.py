@@ -66,8 +66,9 @@ def check(shot: Path | None) -> int:
 def gif(out: Path) -> int:
     with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         browser, page = open_page(p, 900, [])
-        bottom = page.locator("footer").bounding_box()["y"]
-        clip = {"x": 0, "y": 0, "width": WIDTH, "height": round(bottom)}
+        # down to the race, the last panel that moves, and the gap below it
+        race = page.locator("section[aria-label=Race]").bounding_box()
+        clip = {"x": 0, "y": 0, "width": WIDTH, "height": round(race["y"] + race["height"] + 16)}
         seconds = max(page.evaluate("demo.duration"), page.evaluate("demo.raceEnd()"))
         frames = math.ceil(seconds * FPS) + 1
         for i in range(frames):
