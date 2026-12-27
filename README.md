@@ -26,9 +26,16 @@ bfloat16 weights:
 - **Cost of paging.** The attention path (K and V projections, cache write and read) takes 1.53x to 2.19x as
   long through a block table as with a dense contiguous cache on uniform batches of 8 or more. On two
   batches that mix long and short contexts it takes 0.91x and 1.04x.
-- **Request rate.** Not established. slipstream passed a p99 time to first token of 2 s at 0.386 requests
-  per second in the rate search and failed at 0.420, but 0.386 did not hold when it was run again (p99 2.40
-  s). The mlx_lm.server baseline ran out of memory in every run, so there is no valid rate to compare with.
+- **Request rate.** Not established in the registered study, whose claims, targets and protocol were fixed
+  before anything was measured. slipstream passed a p99 time to first token of 2 s at 0.386 requests per
+  second in the rate search and failed at 0.420, but 0.386 did not hold when it was run again (p99 2.40 s).
+  The mlx_lm.server baseline ran out of memory in every run, so there is no valid rate to compare with.
+
+  **Follow-up: established, narrowly.** A second pass, designed with those results known, ran both servers
+  on new draws of requests and started mlx_lm.server with `--prompt-cache-size 0`, which is not its default.
+  slipstream passed 2 s at 0.386 requests per second (p99 1.998 s) and mlx_lm.server failed at 0.25
+  (p99 2.68 s), a ratio of at least 1.54 where the target was 1.2. slipstream had 15 of 1500 requests over
+  2 s, the most that still passes. See [docs/FOLLOWUP.md](docs/FOLLOWUP.md).
 
 Throughput in output tokens per second, closed loop, median of 3 runs:
 
@@ -47,8 +54,9 @@ memory budget (10.59 to 10.78 GiB against 9.31) and grew swap, so mlx-lm may do 
 memory. llama-server shows the highest numbers from batch 2 up, but it ran as an HTTP server and got other
 prompts of the same lengths, so that column is a rough reference and not a controlled comparison.
 
-The targets for memory and request rate were fixed before anything was measured, and neither was met.
-[docs/RESULTS.md](docs/RESULTS.md) has every number, the verdicts, and the runs that failed.
+The registered study met neither of its two targets, memory and request rate, and the follow-up does not
+change its verdicts. [docs/RESULTS.md](docs/RESULTS.md) has every number, the verdicts, and the runs that
+failed.
 
 ## Reproduce
 
@@ -60,8 +68,9 @@ uv run slipstream fetch --set dev     # three small models and a text sample, 2.
 uv run pytest -q
 ```
 
-`uv run python bench/figures/headline.py --results results/quiet` computes every number above from the
-committed runs. Measuring them again takes close to two days on an idle machine;
+`uv run python bench/figures/headline.py --results results/quiet` computes the registered numbers above from
+the committed runs, and `uv run python bench/followup_report.py` those of the follow-up. Measuring them again
+takes close to two days on an idle machine, and about 10 hours more for the follow-up;
 [docs/REPRODUCE.md](docs/REPRODUCE.md) has the commands, the baselines and the protocol.
 
 To try the engine:
@@ -84,10 +93,10 @@ curl -sN localhost:8080/v1/completions \
 
 ![Time to first token and time per output token against request rate](docs/figures/F3_load.png)
 
-The second figure is an open-loop load over HTTP with prompt and output lengths from the
-[BurstGPT](https://github.com/HPMLL/BurstGPT) trace. Shaded bands are the 2 s brackets of the rate search;
-none of them passed its confirmation runs, so they are not sustained rates. mlx_lm.server is missing because
-none of its runs was valid.
+Both figures show the registered study only. The second is an open-loop load over HTTP with prompt and output
+lengths from the [BurstGPT](https://github.com/HPMLL/BurstGPT) trace. Shaded bands are the 2 s brackets of
+the rate search; none of them passed its confirmation runs, so they are not sustained rates. mlx_lm.server is
+missing because none of its runs was valid.
 
 ## How it differs from mlx-lm and vllm-metal
 
@@ -110,13 +119,18 @@ To serve models on a Mac, use one of those projects or llama.cpp.
 
 What failed, or was not run:
 
-- The request-rate comparison has no valid HTTP baseline. In a separate diagnostic, one run per arm,
-  mlx_lm.server ran out of memory again with its prompt cache on and finished with the cache off.
-- No engine, slipstream included, has a confirmed request rate at a p99 time to first token of 2 s.
-- The memory comparison uses an mlx-lm that could not be tuned, for the same reason.
+- The registered request-rate comparison has no valid HTTP baseline, and no engine in it, slipstream
+  included, has a confirmed request rate at a p99 time to first token of 2 s. In a separate diagnostic, one
+  run per arm, mlx_lm.server ran out of memory again with its prompt cache on and finished with the cache
+  off. The follow-up rests on that change of the baseline.
+- slipstream's pass in the follow-up is marginal. The 95% interval of its p99 at 0.386 requests per second is
+  1.75 to 2.13 s, and the same rate failed on the requests of the registered study. Its tokens also came more
+  slowly, 59 ms each against 42 ms for mlx_lm.server at 0.25. llama-server was not part of the follow-up.
+- The memory comparison uses an mlx-lm that could not be tuned, because every tuning run of its server failed.
+  It was not repeated in the follow-up.
 - llama-server was not given the prompts of the other two engines in the throughput table above.
-- The attention-cost runs were all made with the laptop lid closed. Two indirect comparisons gave similar
-  timings, but they differ in more than the lid and cannot rule out an effect.
+- The registered attention-cost runs were all made with the laptop lid closed. The follow-up repeated them with
+  the lid open, days later, and got 1.53x to 1.82x on uniform batches of 8 or more.
 - The load client sent 99% of its requests within 3.88 ms of their time and the latest one 903 ms late. No
   verdict changes when latency is counted from the scheduled time instead of the send.
 - mlx-lm and llama-server went over the runner's memory limit in some runs. Those numbers are kept and
@@ -154,9 +168,10 @@ src/slipstream/
 tests/core/      runs anywhere, also on hosted Linux CI
 tests/metal/     needs Apple silicon and the downloaded models
 bench/           benchmark runner, load client, baselines, figures and tables
-results/quiet/   the runs behind every number above; results/provisional/ is development data
+results/         quiet/ holds the registered runs, followup/ those of the follow-up, provisional/
+                 development data
 demo/            the demo page, its recorded run, and the scripts that build and check it
-docs/            RESULTS.md, DESIGN.md, REPRODUCE.md, figures/, brand/
+docs/            RESULTS.md, FOLLOWUP.md, DESIGN.md, REPRODUCE.md, figures/, brand/
 ```
 
 [docs/DESIGN.md](docs/DESIGN.md) explains the architecture and the decisions behind it.
