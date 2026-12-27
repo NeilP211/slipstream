@@ -211,9 +211,9 @@ before rounding.
 
 - The bfloat16 kernel on uniform batches of 8 or more is above 1.5 in both sets: 1.53, 2.05 and 2.19 registered,
   1.53, 1.80 and 1.82 in the follow-up. The two larger ones came out lower with the lid open.
-- 8 of the 28 registered ratios lie inside the follow-up range. On batches of 8 or more that range is
-  less than 0.05 wide in 13 of 20 cases, so lying outside it can be a small difference. Not every one goes the same way: gather on the bfloat16 batch of 32 with mixed
-  lengths is 4.02 against 3.33.
+- 8 of the 28 registered ratios lie inside the follow-up range. On batches of 8 or more that range is less than
+  0.05 wide in 13 of 20 cases, so lying outside it can be a small difference. The differences do not all go the
+  same way: gather on the bfloat16 batch of 32 with mixed lengths is 4.02 against 3.33.
 - At batch 1 the follow-up runs disagree with each other (1.83, 2.86 and 2.88 for the bfloat16 kernel at 1024
   tokens), so the comparison says nothing there.
 
