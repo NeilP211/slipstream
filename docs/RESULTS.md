@@ -51,7 +51,7 @@ number and the conditions; `uv run python bench/followup_report.py` prints them.
 - slipstream's tokens came more slowly, 59 ms each at 0.386 req/s against 42 ms for mlx_lm.server at 0.250.
 - C2 was not repeated.
 
-The rest of this document is the registered study.
+The rest of this document is the registered study; where it mentions the follow-up, it says so.
 
 ### C1: request rate (B3, B3i)
 
@@ -166,8 +166,8 @@ Decode step inside the real model, ms, median of 3 runs, bf16:
 - **Every B7 and B7m run of the registered study, all repetitions included, was made with the laptop lid
   closed.** Two indirect comparisons gave similar timings with the lid open, but they differ in more than the
   lid and cannot rule out an effect; see [REPRODUCE.md](REPRODUCE.md#conditions-during-the-quiet-passes). The
-  follow-up ran both again with the lid open. At batch 1 the decode step changed by at most 2%, and on batches of
-  8 or more the kernel's took 0.85 to 0.90 of the time above
+  follow-up ran both again with the lid open. At batch 1 the decode step changed by at most 2%, and on
+  batches of 8 or more the kernel's took 0.85 to 0.90 of the time above
   ([tables](FOLLOWUP.md#c3-the-verdict-does-not-move)).
 - The mlx-lm runs of B7m went over the memory budget (10.78 to 10.83 GiB against 9.31) and grew swap, so its
   step times may be too high.
