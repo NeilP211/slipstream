@@ -60,6 +60,7 @@ def rates(root: Path, cfg: str, reps: Sequence[int]) -> list[dict]:
         ci = fl.bootstrap_ci(ttft, 99)
         out.append({"rate": rate, "runs": len(docs), "passes_2s": rs.passes_at(c, fu.LEVEL),
                     "p99_ttft_s": c["pooled"]["p99_ttft_s"],
+                    "requests": len(ttft), "over_2s": sum(x > fu.LEVEL for x in ttft),
                     "p99_ttft_ci95_s": [None if math.isinf(x) else x for x in ci],
                     "p99_ttft_alone_s": [d["verdict"]["p99_ttft_s"] for d in docs],
                     "mean_tpot_s": c["pooled"]["mean_tpot_s"],
@@ -152,6 +153,7 @@ def conditions(points: dict[str, dict], events: list[cond.Event]) -> dict:
         "waited_min": round(sum(g.get("waited_s", 0) for g in gates) / 60, 1),
         "points_that_waited": sum(g.get("waited_s", 0) > 0 for g in gates),
         "load_at_start_max": max((g["load_at_start"] for g in gates if g), default=None),
+        "load_at_end_max": max(p["environment"]["end"]["loadavg"][0] for p in points.values()),
         "lid_closed_s": round(cond.overlap(lid, start, end)),
         "lid_closed_points": [n for n, (a, b) in spans.items()
                               if cond.overlap(lid, a, b) > 0 or True in read[n]],
@@ -179,6 +181,8 @@ def build(root: Path, registered: Path = REGISTERED) -> dict:
                 if f"{bench}/{n}" not in c["lid_closed_points"]}  # fmt: skip
 
     c1 = hl.c1(root, fl.load_points(root, "b3"), fl.load_points(root, "b3i"))
+    # the shared code calls every bracket a search bracket; these come from the walks
+    lines = [x.replace("(search brackets)", "(brackets of the walks)") for x in c1["lines"]]
     was = hl.c1(registered, fl.load_points(registered, "b3"), fl.load_points(registered, "b3i"))
     reps = sorted({p["params"]["rep"] for n, p in points.items() if n.startswith("b3/confirm")})
     twin = points.get("b3i/verdict", {}).get("result", {}).get("brackets", {})
@@ -187,7 +191,7 @@ def build(root: Path, registered: Path = REGISTERED) -> dict:
         "label": "follow-up, not part of the registered study",
         "provisional": fl.provisional(points.values()),
         "c1": {"outcome": outcome(c1), "ratio_interval": c1["interval"], "http": c1["http"],
-               "in_process": c1["in_process"], "note": c1["note"], "lines": c1["lines"],
+               "in_process": c1["in_process"], "note": c1["note"], "lines": lines,
                "in_process_brackets": {e: [b[k] for k in ("r_pass", "r_fail")] for e, lv in
                                        twin.items() if (b := lv.get(str(fu.LEVEL)))},
                "walks": points.get("b3/verdict", {}).get("result", {}).get("walks"),
@@ -211,8 +215,9 @@ def show(doc: dict) -> list[str]:
             alone, ci = (", ".join(f(x) for x in r[k]) for k in ("p99_ttft_alone_s",
                                                                  "p99_ttft_ci95_s"))  # fmt: skip
             out.append(f"  {cfg} at {r['rate']} req/s: {'pass' if r['passes_2s'] else 'fail'}, p99 "
-                       f"TTFT {f(r['p99_ttft_s'])} s (95% bootstrap {ci}), runs {alone}, mean time "
-                       f"per token {f(r['mean_tpot_s'], 4)} s, valid {r['valid']}")  # fmt: skip
+                       f"TTFT {f(r['p99_ttft_s'], 3)} s (95% bootstrap {ci}), {r['over_2s']} of "
+                       f"{r['requests']} requests over 2 s, runs {alone}, mean time per token "
+                       f"{f(r['mean_tpot_s'], 4)} s, valid {r['valid']}")  # fmt: skip
     for c in doc["mlx_lm_tuning"]["configs"] or []:
         out.append(f"  mlx_lm.server tuning {c['config']}: p99 {f(c['p99_ttft_s'])} s, valid "
                    f"{c['valid']}")  # fmt: skip
