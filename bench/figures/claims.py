@@ -1,5 +1,6 @@
-"""Every table row and every sentence with a number in README.md and docs/RESULTS.md, with the
-numbers filled in from the result files. `check_readme_numbers.py` compares it with the documents.
+"""Every table row and every sentence with a number of the registered study in README.md and
+docs/RESULTS.md, with the numbers filled in from the result files. `claims_followup.py` does the same
+for the follow-up, and `check_readme_numbers.py` compares both with the documents.
 
 A number enters a text only as a field of `say` or a cell of `row`, computed here from a named
 file, or taken from the benchmark's own settings. A number typed into a template is an error.

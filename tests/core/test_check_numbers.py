@@ -15,29 +15,29 @@ import check_readme_numbers as crn  # noqa: E402
 import claims  # noqa: E402
 from numbers_in_text import extract_numbers  # noqa: E402
 
-QUIET = ROOT / "results" / "quiet"
-README, RESULTS = "README.md", "docs/RESULTS.md"
+QUIET, FOLLOWUP_RUNS = ROOT / "results" / "quiet", ROOT / "results" / "followup"
+README, RESULTS, FOLLOWUP = "README.md", "docs/RESULTS.md", "docs/FOLLOWUP.md"
 
 
 @pytest.fixture(scope="module")
 def expected() -> dict[str, list[str]]:
-    return claims.claims(QUIET)
+    return crn.expected(QUIET, FOLLOWUP_RUNS)
 
 
 def nums(text):
     return [(n.text, n.unit) for n in extract_numbers(text)]
 
 
-@pytest.mark.parametrize("doc", [README, RESULTS])
+@pytest.mark.parametrize("doc", [README, RESULTS, FOLLOWUP])
 def test_the_committed_documents_agree_with_the_results(doc, expected):
-    text = (ROOT / doc).read_text()
+    text = crn.document(doc)
     assert crn.problems(text, expected[doc]) == []
     assert len(extract_numbers(text)) >= 50
 
 
 @functools.cache
 def values_in_results() -> set[str]:
-    """Every number of the quiet results, rounded to 0 to 3 digits, and in MiB."""
+    """Every number of the two result sets, rounded to 0 to 3 digits, and in MiB."""
     out: set[str] = set()
 
     def walk(x):
@@ -50,7 +50,7 @@ def values_in_results() -> set[str]:
         elif isinstance(x, int | float) and not isinstance(x, bool):
             out.update((*(f"{x:.{n}f}" for n in range(4)), f"{x / 2**20:.0f}"))
 
-    for f in QUIET.rglob("*.json"):
+    for f in (*QUIET.rglob("*.json"), *FOLLOWUP_RUNS.rglob("*.json")):
         walk(json.loads(f.read_text()))
     return out
 
@@ -67,14 +67,46 @@ def values_in_results() -> set[str]:
         (RESULTS, "ratio 1.75", "ratio 1.54"),
         (RESULTS, "25 of the\n  94 points", "24 of the\n  94 points"),
         (RESULTS, "1.036 s against 4.281 s", "1.646 s against 4.281 s"),
+        (README, "at least 1.54", "at least 1.68"),
+        (README, "15 of 1500", "17 of 1500"),
+        (README, "(p99 1.998 s)", "(p99 1.979 s)"),
+        (RESULTS, "| 1.53x to 1.82x", "| 1.53x to 2.19x"),
+        (RESULTS, "2.31 to 3.18 s", "1.75 to 3.18 s"),
+        (FOLLOWUP, "| 1.998 s (1.75 to 2.13)", "| 1.979 s (1.75 to 2.13)"),
+        (FOLLOWUP, "| bfloat16 B8 T2048 | 2.05 | 1.80", "| bfloat16 B8 T2048 | 1.80 | 1.80"),
+        (FOLLOWUP, "67.1 / 57.0, 0.85", "67.1 / 57.0, 0.86"),
+        (FOLLOWUP, "24.5 minutes", "12.0 minutes"),
     ],
 )
 def test_another_value_from_the_results_in_the_wrong_place_fails(doc, right, wrong, expected):
-    text = (ROOT / doc).read_text()
+    text = crn.document(doc)
     assert right in text
     changed = next((w for r, w in zip(nums(right), nums(wrong), strict=True) if r != w), None)
     assert changed is None or changed[0] in values_in_results()  # the old check let these pass
     assert crn.problems(text.replace(right, wrong, 1), expected[doc])
+
+
+def test_the_readme_puts_the_registered_outcome_first_and_names_the_changed_setting():
+    text = " ".join((ROOT / README).read_text().split())
+    rate = text[text.index("**Request rate.**"):text.index("Throughput in output tokens")]
+    registered, followup = (rate.index(x) for x in ("Not established", "Follow-up: established"))
+    assert registered < followup < rate.index("`--prompt-cache-size 0`")
+    assert "narrowly" in rate[followup:] and "not its default" in rate[followup:]
+
+
+def test_a_changed_baseline_flag_fails(expected):
+    """The flag stands in inline code, where the search for unsourced numbers does not look."""
+    for doc in (README, RESULTS):
+        text = (ROOT / doc).read_text()
+        assert crn.problems(text.replace("--prompt-cache-size 0", "--prompt-cache-size 10"),
+                            expected[doc])  # fmt: skip
+
+
+def test_the_design_part_of_the_followup_document_is_not_read_as_results():
+    whole, results = (ROOT / FOLLOWUP).read_text(), crn.document(FOLLOWUP)
+    at = whole.index("\n## Results (")
+    assert results[at:] == whole[at:] and not results[:at].strip()
+    assert results.count("\n") == whole.count("\n")  # so the reported line numbers hold
 
 
 def test_a_number_without_a_source_fails(expected):
@@ -98,9 +130,10 @@ def test_cli_exit_codes(tmp_path):
     script = str(ROOT / "bench" / "figures" / "check_readme_numbers.py")
     good = subprocess.run([sys.executable, script], capture_output=True, text=True)
     assert good.returncode == 0, good.stdout + good.stderr
-    missing = subprocess.run([sys.executable, script, "--results", str(tmp_path)],
-                             capture_output=True, text=True)
-    assert missing.returncode == 2
+    for flag in ("--results", "--followup"):
+        missing = subprocess.run([sys.executable, script, flag, str(tmp_path)],
+                                 capture_output=True, text=True)  # fmt: skip
+        assert missing.returncode == 2
 
 
 def test_extraction_skips_code_dates_versions_identifiers_and_links():
