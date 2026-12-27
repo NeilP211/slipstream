@@ -239,18 +239,18 @@ def test_report_of_a_pass(tmp_path):
     for doc in points.values():
         doc["quiet_gate"]["load_at_start"] = 1.5
         doc["environment"] |= {"static": {"git_sha": "abc", "git_dirty": False}}
-        doc["environment"]["end"]["lid_closed"] = False
+        doc["environment"]["end"] |= {"lid_closed": False, "loadavg": [1.0, 1.0, 1.0]}
     points["b7/float16-rep1"]["environment"]["end"]["lid_closed"] = True
     c = rep.conditions(points, [(60.0, "Sleep", "Entering Sleep state due to 'Clamshell Sleep'"),
                                 (61.0, "Source", "AC"), (90.0, "Wake", "x")])  # fmt: skip
     assert "b7/float16-rep1" in c["lid_closed_points"] and c["lid_closed_s"] == 30
-    assert c["display_on_min"] is None and c["sleeps"] == 1
+    assert c["display_on_min"] is None and c["sleeps"] == 1 and c["load_at_end_max"] == 1.0
     assert c["power_sources_in_log"] == ["AC"] and c["revisions"] == ["abc"]
     c = rep.conditions(points, [(120.0, "Notification", "Display is turned off")])
     assert c["display_on_min"] == 2.0  # on from the start of the pass
     rows = rep.rates(p.store.root, SLIP, [3, 4, 5])
-    assert [(r["rate"], r["passes_2s"], r["p99_ttft_s"], r["runs"]) for r in rows] == [
-        (0.3536, True, 1.5, 3), (0.3856, False, 2.5, 3)]  # fmt: skip
+    got = [(r["rate"], r["passes_2s"], r["p99_ttft_s"], r["runs"], r["over_2s"]) for r in rows]
+    assert got == [(0.3536, True, 1.5, 3, 0), (0.3856, False, 2.5, 3, 15)]
 
 
 def b7(dtype: str, kernel: float) -> dict:
@@ -294,3 +294,39 @@ def test_power_events_keeps_only_sleep_display_and_source():
     assert got == ["Source AC", "Notification Display is turned off",
                    "Sleep Entering Sleep state due to 'Clamshell Sleep' Using AC (1%)",
                    "Wake DarkWake to FullWake Using BATT (Charge:80%)", "Source BATT"]  # fmt: skip
+
+
+# the committed pass
+RESULTS = ROOT / "results" / "followup"
+
+
+def test_the_committed_verdicts_are_what_the_committed_records_give():
+    store = fu.FollowupStore(ROOT / "results", "followup")
+    pts = fu.plan(store, S)
+    assert all(store.done(p) for p in pts) and fu.rounds(store, S)[2] == "done"
+    for p, fn in ((pts[-2], fu.pt_verdict), (pts[-1], fu.pt_twin_verdict)):
+        got, want = json.loads(json.dumps(fn(p, store, S)[0])), store.read(p)["result"]
+        for doc in (got, want):  # the B3 verdict was written before the last two points
+            doc.pop("spent_s", None)
+        assert got == want
+
+
+def test_the_committed_runs_followed_the_design():
+    points = fl.all_points(RESULTS)
+    assert not any(p["provisional"] for p in points.values())
+    assert all(p["quiet_gate"]["load_at_start"] <= 2.2 for p in points.values())
+    runs = [json.loads(f.read_text()) for f in RESULTS.glob("tune/mlx_lm.server/cfg*.json")]
+    runs += [p["result"] for n, p in points.items() if n.startswith("b3/confirm-mlx")]
+    assert len(runs) == 7 + 3
+    assert all(r["launch"]["cmd"][-2:] == ["--prompt-cache-size", "0"] for r in runs)
+    for k, seed in ((3, 14), (4, 18), (5, 22)):  # both engines got the same requests
+        docs = [d for c in (SLIP, MLX) for d in fl.load_rates(RESULTS, "b3", f"confirm-{c}-rep{k}")]
+        assert {d["seed"] for d in docs} == {seed} and all(d["valid"] for d in docs)
+        assert len({d["origin"]["workload"]["prompts_sha256"] for d in docs}) == 1
+
+
+def test_the_committed_summary_is_current():
+    doc = json.loads(json.dumps(rep.build(RESULTS)))
+    assert doc == json.loads((RESULTS / "summary.json").read_text())
+    assert doc["c1"]["outcome"] == "established"
+    assert doc["c1"]["registered"]["outcome"] == "not established"
