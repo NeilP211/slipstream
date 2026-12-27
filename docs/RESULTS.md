@@ -1,12 +1,17 @@
 # Results
 
-All numbers here come from the two quiet passes in `results/quiet` (2026-12-22 to 2026-12-24) on one
-machine: Apple M2, 16 GB of memory, macOS 26.5.1, [MLX](https://github.com/ml-explore/mlx) 0.32.5,
+These are the results of the registered study, the one whose claims, targets and protocol were fixed before
+anything was measured: two quiet passes in `results/quiet` (2026-12-22 to 2026-12-24) on one machine: Apple
+M2, 16 GB of memory, macOS 26.5.1, [MLX](https://github.com/ml-explore/mlx) 0.32.5,
 [mlx-lm](https://github.com/ml-explore/mlx-lm) 0.32.2. They say nothing about larger models or larger
-hardware. The protocol, the conditions during the passes and the commands are in
-[REPRODUCE.md](REPRODUCE.md); [table T3](figures/T3_environment.md) has versions, model revisions and
-checksums. `uv run python bench/figures/check_readme_numbers.py` recomputes every number in this file and in
-the README from its source in `results/quiet`, and fails on a number that has none.
+hardware. A follow-up pass of 2026-12-26 and 2026-12-27 repeated two parts under changed conditions, on the
+same machine and versions. Its numbers come from `results/followup`, are called follow-up wherever they
+appear, and change no verdict of the registered study.
+
+The protocol, the conditions during the passes and the commands are in [REPRODUCE.md](REPRODUCE.md); [table
+T3](figures/T3_environment.md) has versions, model revisions and checksums. `uv run python
+bench/figures/check_readme_numbers.py` recomputes every number in this file, in the README and in the results
+of [FOLLOWUP.md](FOLLOWUP.md) from its source in the two result folders, and fails on a number that has none.
 
 Unless a section says otherwise, the model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), both MLX
 engines use its published bfloat16 weights, llama-server
@@ -26,6 +31,27 @@ C3 is a cost with no target, only a line above which it had to be reported as hi
 
 `uv run python bench/figures/headline.py --results results/quiet` prints these verdicts with the rule
 applied to each number.
+
+### Follow-up to C1 and C3
+
+Not part of the registered study. The follow-up was designed on 2026-12-26 with all results below known, and
+its design was committed before any of its numbers existed. [FOLLOWUP.md](FOLLOWUP.md) has the design, every
+number and the conditions; `uv run python bench/followup_report.py` prints them.
+
+| Claim | Changed in the follow-up | Registered | Follow-up |
+|---|---|---|---|
+| C1 | mlx_lm.server runs with `--prompt-cache-size 0`; new draws of requests; every rate is judged by the confirmation rule, without a search before it | not established | established: slipstream passes at 0.386 req/s, mlx_lm.server fails at 0.250, ratio at least 1.54 (target 1.2) |
+| C3 | lid open, 3 runs per dtype instead of one | 1.53x to 2.19x on uniform batches of 8 or more | 1.53x to 1.82x; the registered verdict stays |
+
+- **slipstream's pass is narrow.** At 0.386 req/s its p99 TTFT is 1.998 s (95% interval 1.75 to 2.13 s), with
+  15 of 1500 requests over 2 s, the most that still passes. On the registered draws the same rate failed with
+  2.40 s. mlx_lm.server's fail at 0.250 req/s is clear: 2.68 s (2.31 to 3.18 s).
+- **The baseline does not run its default.** With its default prompt cache the server failed in every
+  registered run, and the follow-up did not try that configuration again.
+- slipstream's tokens came more slowly, 59 ms each at 0.386 req/s against 42 ms for mlx_lm.server at 0.250.
+- C2 was not repeated.
+
+The rest of this document is the registered study.
 
 ### C1: request rate (B3, B3i)
 
@@ -137,9 +163,12 @@ Decode step inside the real model, ms, median of 3 runs, bf16:
   are still being read, so only four steps produced a token for all 32. That leaves three gaps between
   steps, and the benchmark drops the first four gaps of every run as warm-up. A longer output would make
   this shape measurable.
-- **Every B7 and B7m run, all repetitions included, was made with the laptop lid closed.** Two indirect
-  comparisons gave similar timings with the lid open, but they differ in more than the lid and cannot rule
-  out an effect; see [REPRODUCE.md](REPRODUCE.md#conditions-during-the-quiet-passes).
+- **Every B7 and B7m run of the registered study, all repetitions included, was made with the laptop lid
+  closed.** Two indirect comparisons gave similar timings with the lid open, but they differ in more than the
+  lid and cannot rule out an effect; see [REPRODUCE.md](REPRODUCE.md#conditions-during-the-quiet-passes). The
+  follow-up ran both again with the lid open. At batch 1 the decode step changed by at most 2%, and on batches of
+  8 or more the kernel's took 0.85 to 0.90 of the time above
+  ([tables](FOLLOWUP.md#c3-the-verdict-does-not-move)).
 - The mlx-lm runs of B7m went over the memory budget (10.78 to 10.83 GiB against 9.31) and grew swap, so its
   step times may be too high.
 
@@ -289,7 +318,8 @@ the timing check of the load client (O12), listed below. The skipped tests are t
 
 Failed or not established:
 
-- C1 is not established and C2 misses its target (above).
+- C1 is not established and C2 misses its target (above). The follow-up established C1 against a baseline with
+  one changed setting; that is a second result, not a correction of the first.
 - **Memory limit.** The runner's limit is 10 GB (9.31 GiB) per process, a budget chosen before the pass for
   a 16 GB machine. A point above it is flagged; nothing is stopped, dropped or rerun. 24 points crossed it,
   at 10.59 to 12.18 GiB: every mlx_lm.server and llama-server point of the tuning and load runs, and mlx-lm
@@ -314,7 +344,8 @@ Not run:
 - [vllm-metal](https://github.com/vllm-project/vllm-metal). It appears in the README as related work only.
 - llama-server on the prompts of the other engines in B1.
 - Automatic choice of the draft length K. It was planned and not built.
-- Any repeat of B7 and B7m with the lid open.
+- C2 against a tuned mlx-lm. The follow-up found a valid tuning for its server with the prompt cache off, but
+  did not repeat the memory runs.
 
 ## Files
 
@@ -326,3 +357,4 @@ Not run:
 | [T4](figures/T4_decomposition.md), [T5](figures/T5_ttft.md) | MLX configurations on the load test; time to first token |
 | `results/quiet/full/` | one JSON per point, with the environment at its start and end; the two `verdict.json` are computed from the others |
 | `results/quiet/derived.json` | throughput without the warm-ups, send delays, latency from the scheduled time, corrections (`bench/recompute.py`) |
+| `results/followup/` | the points of the follow-up, its `summary.json` (`bench/followup_report.py`) and its power log |
