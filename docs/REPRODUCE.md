@@ -38,13 +38,16 @@ step-time ratio in `tests/metal/test_pool_inplace.py`.
 ```
 uv run python bench/figures/headline.py --results results/quiet
 uv run python bench/figures/make_all.py --results results/quiet --out docs/figures
+uv run python bench/followup_report.py
 uv run python bench/figures/check_readme_numbers.py
 ```
 
-The first prints the three claims with their verdicts and the B1 table, the second rebuilds every figure and
-table, and the third recomputes every number in the README and in RESULTS.md from `results/quiet`. K4, an
-early warning, was judged on the development run, so `headline.py` calls it undetermined here and needs
-`--results results/provisional` to print it.
+The first prints the three claims with their verdicts, one line on the follow-up, and the B1 table. The second
+rebuilds every figure and table. The third prints the follow-up next to the registered results and rewrites
+`results/followup/summary.json`, which stays the same. The last recomputes every number in the README, in
+RESULTS.md and in the results of FOLLOWUP.md from `results/quiet` and `results/followup`. K4, an early
+warning, was judged on the development run, so `headline.py` calls it undetermined here and needs `--results
+results/provisional` to print it.
 
 `uv run python bench/recompute.py --results results/quiet` rewrites the two `verdict.json` files and
 `derived.json` from the committed rate files. It measures nothing, and leaves the tree unchanged unless the
@@ -180,8 +183,9 @@ the one at the top level of the point.
 shows the lid closed at 23:48:47 on 2026-12-23, 29 minutes before the pass ended. The Mac was on AC power
 and did not sleep. `bench/conditions.py` lists what ran with the lid closed: the last 458 of the 1166 s of
 the mlx-lm memory run of B3i, both B7 points and all 9 B7m points. **So the whole attention-cost claim (C3)
-was measured with the lid closed, and no repetition of B7 or B7m has it open.** Two indirect comparisons are
-possible, and neither isolates the lid:
+was measured with the lid closed, and no registered repetition of B7 or B7m has it open.** The follow-up ran
+both again with the lid open ([FOLLOWUP.md](FOLLOWUP.md#c3-the-verdict-does-not-move)). Within the registered
+passes two indirect comparisons are possible, and neither isolates the lid:
 
 - The mlx-lm memory run repeats the schedule of a rate-search run made with the lid open. For the 142
   requests that arrived after the lid closed, the median ratio to the same request with the lid open is
@@ -211,8 +215,10 @@ timing claim and changes no result. `bench/baselines/probe_prompt_cache.py` repe
 So turning the prompt cache off prevented the failure in this diagnostic. Each arm ran once, in this order,
 on one configuration. The cache counted at most 1.13 GiB for its own entries, far less than the difference
 between the two arms, and the probe does not show where the rest is held, so the source of the extra memory
-is not identified. The registered runs keep the server's default, so the request-rate claim stays without a
-valid HTTP baseline. Data: `results/diagnostic/mlx_server_prompt_cache.json`.
+is not identified. The registered runs keep the server's default, so the registered request-rate claim stays
+without a valid HTTP baseline. The follow-up runs the server with `--prompt-cache-size 0`
+([FOLLOWUP.md](FOLLOWUP.md), which also has its commands). Data:
+`results/diagnostic/mlx_server_prompt_cache.json`.
 
 ## Load client and workloads
 
@@ -348,7 +354,7 @@ comparison uses the delta after load. `--selftest` starts helpers that allocate 
 ```
 uv run python bench/figures/make_all.py --results results/quiet --out docs/figures
 uv run python bench/figures/headline.py --results results/quiet
-uv run python bench/figures/check_readme_numbers.py --results results/quiet
+uv run python bench/figures/check_readme_numbers.py
 uv run pytest -q tests --report-json .scratch/pytest_report.json    # the input of T1, in a results folder
 ```
 
@@ -387,19 +393,21 @@ level is p99 TTFT 2 s unless no engine meets it at the lowest searched rate. K4 
 T1 is built from the JSON that `--report-json` makes pytest write: each test's outcome and the measurement
 lines it reported. An oracle passes when every one of its tests that ran passed.
 
-`check_readme_numbers.py` checks `README.md` and `docs/RESULTS.md` against `bench/figures/claims.py`. That
-file holds every table row and every sentence with a number as a template, and fills in each number from a
+`check_readme_numbers.py` checks `README.md`, `docs/RESULTS.md` and the results section of `docs/FOLLOWUP.md`
+against `bench/figures/claims.py` (registered numbers) and `claims_followup.py` (follow-up numbers). These
+files hold every table row and every sentence with a number as a template, and fill in each number from a
 named field of a named result file, with its aggregation and unit. The check fails if a filled-in row or
 sentence is not in the document, or if the document has a number that no such text covers. So a wrong number
 fails even if the same value stands somewhere else in the results. Numbers may not be typed into a template.
 Code, link targets, dates, version strings, and numbers glued to letters (model names, shape names like `B8`
-or `1x1024`) are not checked. This file is not checked either.
+or `1x1024`) are not checked. Neither are this file and the design part of FOLLOWUP.md, which is a plan and
+stays as it was committed.
 
 ## Demo page
 
 `demo/index.html` is one file with no outside requests. Its race and memory numbers come from
-`results/quiet`, its chats from `demo/recording.json`. The recording holds block tables, token counts and
-text, and no times.
+`results/quiet`, its request rates from `results/quiet` and `results/followup`, its chats from
+`demo/recording.json`. The recording holds block tables, token counts and text, and no times.
 
 In this order after a change, since each step reads what the one before it wrote:
 
