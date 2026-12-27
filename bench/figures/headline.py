@@ -11,6 +11,9 @@ the headline SLO is p99 TTFT 2 s unless no engine meets it at the lowest searche
 The HTTP ratio exists only between two confirmed brackets (ratesearch.bracket_state): every run
 valid, and both ends of each bracket with the same verdict when they were run again. Without it,
 or without the in-process check, C1 is not established.
+
+For `results/quiet` one line on the follow-up of docs/FOLLOWUP.md comes after C1. It is read from
+results/followup/summary.json and changes nothing here; bench/followup_report.py prints the rest.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ K3_MAX = 1.5
 K3_MIN_BATCH = 8
 K4_DECODE_MAX = 1.3
 SLIP, MLX = "slipstream-tuned", "mlx_lm.server-tuned"
+QUIET, FOLLOWUP = fl.ROOT / "results" / "quiet", fl.ROOT / "results" / "followup"
 GATHER = "slipstream-gather-tuned"
 
 
@@ -165,6 +169,13 @@ def c1(results: Path, b3: dict[str, dict], b3i: dict[str, dict]) -> dict:
             "in_process": inproc, "ok": c1_ok, "note": c1_note, "lines": out}  # fmt: skip
 
 
+def followup_line(summary: dict) -> str:
+    """The outcome of the follow-up of C1, to stand next to the registered one."""
+    c1 = summary["c1"]
+    return (f"Follow-up, not part of the registered study, with --prompt-cache-size 0 on "
+            f"mlx_lm.server: C1 {c1['outcome']} ({c1['note']}); see docs/FOLLOWUP.md")  # fmt: skip
+
+
 def report(results: Path) -> list[str]:
     b3 = fl.load_points(results, "b3")
     b3i = fl.load_points(results, "b3i")
@@ -176,12 +187,16 @@ def report(results: Path) -> list[str]:
     out = [f"results: {results} ({fl.size_dir(results).name})",
            "status: " + ("PROVISIONAL (not final numbers)" if fl.provisional(used) else
                          "final (every input point has provisional false)")]  # fmt: skip
+    if results.resolve() == FOLLOWUP:
+        out.append("status: follow-up, not part of the registered study")
 
     # C1 rate
     rate = c1(results, b3, b3i)
     c1_ok, c1_note, sustained, level = (rate[k] for k in ("ok", "note", "sustained", "level_s"))
     L = _lvl(level)
     out += rate["lines"]
+    if results.resolve() == QUIET and (summary := _load(FOLLOWUP / "summary.json")):
+        out.append(followup_line(summary))
     v3i = (b3i.get("verdict") or {}).get("result", {})
 
     # C2 memory

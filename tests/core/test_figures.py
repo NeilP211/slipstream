@@ -315,6 +315,18 @@ def test_headline_prints_the_b1_table_with_its_caveats():
     assert "llama-server (over HTTP, other prompts of the same lengths): 1: 62.8" in out
 
 
+def test_headline_keeps_the_registered_c1_and_labels_the_followup():
+    out = hl.report(ROOT / "results" / "quiet")
+    verdict = next(i for i, x in enumerate(out) if x.startswith("C1 verdict: not established"))
+    note = next(i for i, x in enumerate(out) if x.startswith("Follow-up"))
+    assert note > verdict
+    assert "established" in out[note] and "--prompt-cache-size 0" in out[note]
+    assert not any(x.startswith("Follow-up") for x in hl.report(ROOT / "results" / "provisional"))
+    label = "status: follow-up, not part of the registered study"
+    assert label in hl.report(ROOT / "results" / "followup")
+    assert label not in out
+
+
 def test_the_llama_server_note_goes_away_only_with_equal_prompt_hashes():
     def pts(ours, theirs):
         return {e: {"result": {"variant": "mixed", "batches": {"8": {"prompts_sha256": h}}}}
