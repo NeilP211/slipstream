@@ -1,0 +1,300 @@
+{
+ "schema": "slipstream.bench.point/v1",
+ "bench": "b7m",
+ "point": "slipstream-gather-rep1",
+ "size": "followup",
+ "params": {
+  "engine": "slipstream-gather",
+  "rep": 1
+ },
+ "provisional": false,
+ "quiet_gate": {
+  "load_at_start": 1.9697265625,
+  "max_load": 2.2,
+  "waited_s": 60.0,
+  "polls": 2
+ },
+ "date": "2026-12-26",
+ "command": "uv run python bench/followup.py --point b7m/slipstream-gather-rep1 --size followup --out ./results --quiet-gate {\"load_at_start\": 1.9697265625, \"max_load\": 2.2, \"waited_s\": 60.0, \"polls\": 2}",
+ "environment": {
+  "static": {
+   "git_sha": "b7f7e32",
+   "git_dirty": false,
+   "python": "3.12.2",
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "macos": "26.5.1",
+   "chip": "Apple M2",
+   "ram_bytes": 17179869184,
+   "cpu_count": 8
+  },
+  "start": {
+   "time_unix": 1798336112.528,
+   "loadavg": [
+    1.97,
+    2.2,
+    2.18
+   ],
+   "swap": {
+    "total_mb": 5120.0,
+    "used_mb": 4479.5,
+    "free_mb": 640.5
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 282422434,
+    "pageouts": 5261038,
+    "swapins": 26954805,
+    "swapouts": 102437839
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   },
+   "lid_closed": false
+  },
+  "end": {
+   "time_unix": 1798336195.773,
+   "loadavg": [
+    2.04,
+    2.17,
+    2.17
+   ],
+   "swap": {
+    "total_mb": 5120.0,
+    "used_mb": 4447.5,
+    "free_mb": 672.5
+   },
+   "vm": {
+    "page_size": 16384,
+    "pageins": 282531105,
+    "pageouts": 5261038,
+    "swapins": 26956993,
+    "swapouts": 102437839
+   },
+   "therm": {
+    "limits": {},
+    "throttled": false,
+    "raw": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+   },
+   "power": {
+    "source": "AC Power",
+    "battery_percent": 100,
+    "low_power_mode": false
+   },
+   "lid_closed": false
+  },
+  "swap_growth_mb": -32.0
+ },
+ "model": {
+  "name": "qwen3-0.6b",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+ },
+ "weight_dtype": "bfloat16",
+ "pool_dtype": "bfloat16",
+ "engine_config": {
+  "block_size": 16,
+  "max_seqs": 32,
+  "prefill_tokens_per_step": 256,
+  "prefill_tokens_idle": 1024,
+  "max_prefill_segments": 4,
+  "evict": "none",
+  "attn_mode": "gather",
+  "kernel_max_q": 2,
+  "pool_dtype": "bfloat16",
+  "pool": "sized per shape: batch blocks plus the 2% watermark",
+  "cache_mb": 512
+ },
+ "seed": null,
+ "memory": {
+  "max_process_bytes": 4322560688,
+  "point_process_footprint_peak_bytes": 4322560688,
+  "limit_bytes": 10000000000,
+  "under_limit": true
+ },
+ "result": {
+  "engine": "slipstream-gather",
+  "new_tokens": 64,
+  "shapes": {
+   "B1 T1024": {
+    "lens": [
+     1024
+    ],
+    "decode": {
+     "median_ms": 24.52720806468278,
+     "min_ms": 23.45116704236716,
+     "steps": 59
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 1831255716,
+    "wall_s": 2.030149708967656
+   },
+   "B1 T4096": {
+    "lens": [
+     4096
+    ],
+    "decode": {
+     "median_ms": 38.20737497881055,
+     "min_ms": 37.35508397221565,
+     "steps": 59
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 2161131100,
+    "wall_s": 5.015789040946402
+   },
+   "B8 T1024": {
+    "lens": [
+     1024,
+     1024,
+     1024,
+     1024,
+     1024,
+     1024,
+     1024,
+     1024
+    ],
+    "decode": {
+     "median_ms": 77.94870797079057,
+     "min_ms": 76.04366692248732,
+     "steps": 31
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 2580331104,
+    "wall_s": 9.809939958970062
+   },
+   "B8 T2048": {
+    "lens": [
+     2048,
+     2048,
+     2048,
+     2048,
+     2048,
+     2048,
+     2048,
+     2048
+    ],
+    "decode": {
+     "median_ms": 114.60658302530646,
+     "min_ms": 112.56387492176145,
+     "steps": 3
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 3513865748,
+    "wall_s": 18.269220791058615
+   },
+   "B32 T512": {
+    "lens": [
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512,
+     512
+    ],
+    "decode": null,
+    "full_length": true,
+    "mlx_peak_bytes": 3775795040,
+    "wall_s": 17.40868341701571
+   },
+   "B8 1x4096+7x256": {
+    "lens": [
+     4096,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256,
+     256
+    ],
+    "decode": {
+     "median_ms": 128.9624580531381,
+     "min_ms": 119.83762495219707,
+     "steps": 52
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 2522547808,
+    "wall_s": 11.635076917009428
+   },
+   "B32 2x2048+30x128": {
+    "lens": [
+     2048,
+     2048,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128,
+     128
+    ],
+    "decode": {
+     "median_ms": 195.20025001838803,
+     "min_ms": 186.0092499991879,
+     "steps": 36
+    },
+    "full_length": true,
+    "mlx_peak_bytes": 3418576896,
+    "wall_s": 16.334833416040055
+   }
+  },
+  "method": "decode step = median gap between full-batch steps, first 4 dropped"
+ },
+ "complete": true
+}
