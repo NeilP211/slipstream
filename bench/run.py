@@ -436,7 +436,8 @@ def point_doc(p: Point, size: str, quiet: dict | None, env_start: dict, result: 
         "provisional": quiet is None or bool(meta.get("provisional_inputs")),
         "quiet_gate": quiet,
         "date": date.today().isoformat(),
-        "command": f"uv run python bench/{Path(sys.argv[0]).name} " + " ".join(sys.argv[1:]),
+        "command": f"uv run python bench/{Path(sys.argv[0]).name} "
+                   + " ".join(sys.argv[1:]).replace(str(ROOT), "."),
         "environment": {"static": benv.static_info(), "start": env_start, "end": env_end,
                         "swap_growth_mb": benv.swap_growth_mb(env_start, env_end)},
         "model": meta.get("model"), "weight_dtype": meta.get("weight_dtype"),

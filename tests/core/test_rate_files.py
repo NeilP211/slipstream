@@ -131,6 +131,12 @@ def test_a_verdict_over_provisional_inputs_stays_provisional():
     assert run.point_doc(*args, {"provisional_inputs": True})["provisional"] is True
 
 
+def test_a_recorded_command_is_relative_to_the_checkout(monkeypatch):
+    monkeypatch.setattr(run.sys, "argv", [str(ROOT / "bench/run.py"), "--out", f"{ROOT}/results"])
+    doc = run.point_doc(run.Point("b3", "verdict"), "full", None, run.benv.snapshot(), {}, {})
+    assert doc["command"] == "uv run python bench/run.py --out ./results"
+
+
 # tuning
 
 
