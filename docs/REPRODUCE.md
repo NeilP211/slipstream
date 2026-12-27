@@ -14,7 +14,7 @@ uv run pytest -q                      # 6 to 10 minutes on an M2
 `models.toml` pins every model and data file to a full revision with its size and sha256 (regenerate with
 `uv run python tools/pin_models.py`). `slipstream fetch` resumes partial files and refuses any file whose
 size or sha256 does not match; a second run only rehashes what is on disk. Set `SLIPSTREAM_CACHE` to use
-another folder. On 2026-12-25 a fresh clone passed 778 tests and skipped the 5 slow ones, which need
+another folder. On 2026-12-27 a fresh clone passed 833 tests and skipped the 5 slow ones, which need
 `--runslow`; the run takes longer when the machine is busy.
 
 | Name | Source | Set | License |
